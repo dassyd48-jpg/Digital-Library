@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DASSY Digital Library - Module 3: Attachment Styles & Relationship Dynamics</title>
+  <style>
+    :root {
+      --bg:#090514; --bg2:#160a29;
+      --gold:#e9d8a6; --gold-d:#c9a95c; --violet:#b892ff;
+      --text:#f3efe2; --muted:rgba(243,239,226,.68);
+      --glass:rgba(255,255,255,.07); --glass-h:rgba(255,255,255,.13);
+      --font:'Pyidaungsu','Noto Sans Myanmar','Padauk','Myanmar Text',system-ui,sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{min-height:100%}
+    body{
+      font-family:var(--font);color:var(--text);line-height:1.85;
+      background:radial-gradient(1200px 700px at 15% -10%,#2b1055 0%,transparent 60%),
+                 radial-gradient(900px 700px at 100% 110%,#5a4a1a 0%,transparent 55%),
+                 linear-gradient(160deg,var(--bg2),var(--bg));
+      background-attachment:fixed;overflow-x:hidden;
+      padding:20px;
+    }
+    .orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+    .orb.a{width:340px;height:340px;background:#7b2cbf;top:8%;left:-80px}
+    .orb.b{width:300px;height:300px;background:#c9a95c;bottom:6%;right:-70px;animation-delay:-7s;opacity:.3}
+    @keyframes drift{to{transform:translate(50px,-40px) scale(1.15)}}
+
+    .app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 16px 48px}
+    .brand{text-align:center;color:var(--gold);letter-spacing:.14em;font-size:.8rem;margin:6px 0 18px;opacity:.9}
+
+    .glass{
+      position:relative;border-radius:28px;
+      background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));
+      -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+      border:1px solid rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.35);
+      box-shadow:0 20px 40px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.3),
+                 inset 0 1px 2px rgba(255,255,255,.2),inset 0 -12px 24px rgba(184,146,255,.06);
+      overflow:hidden;
+      padding:35px;
+    }
+    
+    h1{font-size:clamp(1.25rem,4.6vw,1.6rem);line-height:1.6;color:var(--gold);font-weight:700;text-shadow:0 0 24px rgba(233,216,166,.35);margin-bottom:8px}
+    h2{font-size:clamp(1.1rem,3.8vw,1.35rem);line-height:1.5;color:var(--gold);font-weight:600;margin-bottom:10px}
+    .sub{color:var(--muted);margin-top:4px;font-size:.92rem;line-height:1.5}
+
+    .warn{display:flex;gap:12px;margin:18px 0 20px;padding:16px;border-radius:18px;
+      background:rgba(233,216,166,.09);border:1px solid rgba(233,216,166,.35);border-top-color:rgba(233,216,166,.6);
+      box-shadow:inset 0 1px 2px rgba(255,255,255,.15),0 0 24px rgba(201,169,92,.12);font-size:.92rem;line-height:1.75}
+    .warn i{font-style:normal;font-size:1.3rem;flex:none}
+    
+    .rules{list-style:none;margin:14px 0 22px;display:grid;gap:10px}
+    .rules li{padding:12px 16px;border-radius:16px;background:var(--glass);border:1px solid rgba(255,255,255,.08);
+      border-top-color:rgba(255,255,255,.22);font-size:.92rem;color:var(--muted)}
+    .rules b{color:var(--gold);display:block;font-weight:600}
+
+    .check{display:flex;gap:14px;align-items:flex-start;cursor:pointer;padding:16px;border-radius:18px;
+      background:var(--glass);border:1px solid rgba(255,255,255,.14);transition:.3s;margin-top:14px}
+    .check:hover{background:var(--glass-h);box-shadow:0 0 22px rgba(233,216,166,.2)}
+    .check input{position:absolute;opacity:0;pointer-events:none}
+    .box{flex:none;width:26px;height:26px;border-radius:99px;margin-top:4px;border:1.5px solid var(--gold);
+      background:rgba(0,0,0,.25);display:grid;place-items:center;transition:.3s;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+    .box svg{width:16px;height:16px;stroke:#1a1405;stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:.35s}
+    .check input:checked+.box{background:linear-gradient(145deg,#f6e9bd,#c9a95c);box-shadow:0 0 18px rgba(233,216,166,.6)}
+    .check input:checked+.box svg{stroke-dashoffset:0}
+    .check span.t{font-size:.92rem}
+
+    .btn{display:block;width:100%;margin-top:24px;padding:16px 22px;border:0;border-radius:20px;cursor:pointer;
+      font:700 1.01rem var(--font);color:#1b1505;
+      background:linear-gradient(180deg,#fbf0c9,#e0c680 50%,#b99445);
+      border-top:1px solid rgba(255,255,255,.8);
+      box-shadow:0 14px 30px rgba(201,169,92,.35),0 4px 8px rgba(0,0,0,.3),inset 0 1px 2px rgba(255,255,255,.7);
+      transition:transform .3s,box-shadow .3s,filter .3s;text-align:center;text-decoration:none}
+    .btn:hover:not(:disabled){transform:translateY(-4px);box-shadow:0 20px 40px rgba(233,216,166,.45),0 4px 8px rgba(0,0,0,.3),inset 0 1px 2px rgba(255,255,255,.7)}
+    .btn:disabled{cursor:not-allowed;filter:grayscale(.9) brightness(.55);box-shadow:none;opacity:.7}
+    .btn.ghost{background:rgba(255,255,255,.08);color:var(--gold);border:1px solid rgba(233,216,166,.4);box-shadow:none}
+    .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+    .btn-row .btn{flex:1 1 220px;margin-top:0}
+
+    .progress-container { margin-bottom: 24px; }
+    .progress-text { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .progress-bar-container { width: 100%; background: rgba(0,0,0,0.3); height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+    .progress-bar { height: 100%; width: 8%; background: linear-gradient(90deg, #c5a880, var(--gold)); transition: width 0.3s ease; }
+
+    .option-btn {
+      display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 14px 18px; margin-bottom: 12px;
+      color: var(--text); font-size: 0.93rem; line-height: 1.6; cursor: pointer; transition: all 0.25s;
+    }
+    .option-btn:hover { background: var(--glass-h); border-color: rgba(233,216,166,0.4); transform: translateX(4px); }
+    
+    .result-card { text-align: left; margin: 20px 0; padding: 22px; border-radius: 22px; background: rgba(255,255,255,.05); border: 1px solid rgba(233,216,166,.3); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+    .arch-tag { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: .8rem; color: #1a1405; background: var(--gold); font-weight: 700; margin-bottom: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="orb a"></div><div class="orb b"></div>
+
+<main class="app">
+  <div class="brand">DASSY DIGITAL LIBRARY · MODULE 3</div>
+
+  <!-- INTRO CARD -->
+  <div id="intro-card" class="glass">
+    <h1>Module 3: မေတ္တာနှောင်ကြိုးနှင့် ဆက်ဆံရေး ပုံစံ</h1>
+    <p class="sub">Attachment Styles & Relationship Dynamics Assessment</p>
+
+    <div class="warn">
+      <i>⚠️</i>
+      <div>
+        <b style="color:var(--gold); display:block; margin-bottom:4px;">အရေးကြီးသော သတိပေးချက်နှင့် ဖြေဆိုပုံ စည်းကမ်းများ</b>
+        ဤဆန်းစစ်ချက်သည် လူအများရှေ့တွင် မိမိကိုယ်ကို စံပြလက်တွဲဖော်အဖြစ် ပြသရမည့် စာမေးပွဲ မဟုတ်ပါ။ ဆက်ဆံရေး ပဋိပက္ခများ၊ ဖိအားများနှင့် အကျပ်အတည်းများ ကြုံလာရသည့်အခါ သင့်မသိစိတ်က <b>"အမှန်တကယ် လက်တွေ့တုံ့ပြန်မိတတ်သည့် ပုံစံ"</b> ကိုသာ ဖြောင့်မတ်စွာ ဖော်ထုတ်ရန် ဖြစ်သည်။
+        <br><br>
+        ထို့ကြောင့် "ကိုယ်ဖြစ်စေချင်သည့် စံပြပုံစံ" သို့မဟုတ် "ယဉ်ကျေးသည်ဟု ထင်သည့် အရာ" ကို လုံးဝ မရွေးချယ်ပါနှင့်။ နေ့စဉ်ဘဝတွင် သင် အမှန်တကယ် စိုးရိမ်တတ်သည့်၊ ဥပေက္ခာပြုတတ်သည့် သို့မဟုတ် ကပ်တွယ်တတ်သည့် အမှန်တရားကိုသာ အရိုးသားဆုံး ရွေးချယ်ပါ။
+      </div>
+    </div>
+
+    <ul class="rules">
+      <li><b>ဟန်ဆောင်ခြင်းမရှိဘဲ ဖြေဆိုပါ</b>- အများနှစ်သက်မည့် အဖြေကို ရှောင်ရှားပြီး ကိုယ့်မသိစိတ်၏ စစ်မှန်သော တုံ့ပြန်မှုကိုသာ ရွေးပါ။</li>
+      <li><b>လက်တွေ့အခြေအနေကို အခြေခံပါ</b>- အတိတ်နှင့် လက်ရှိ ဆက်ဆံရေးများတွင် ကိုယ်တိုင်ကြုံတွေ့ခဲ့ရသည့် အတွေ့အကြုံများကို ပြန်ပြောင်းတွေး၍ ဖြေပါ။</li>
+    </ul>
+
+    <label class="check" for="agree">
+      <input type="checkbox" id="agree">
+      <span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="t">ဤအရာသည် မိမိ၏ မေတ္တာနှောင်ကြိုးနှင့် ဆက်ဆံရေး ပုံစံများကို ဖော်ထုတ်ရမည့် ဆန်းစစ်ချက် ဖြစ်ကြောင်း နားလည်ပြီး အရိုးသားဆုံး ဖြေဆိုရန် သဘောတူပါသည်။</span>
+    </label>
+
+    <button onclick="startQuiz()" id="startBtn" class="btn" disabled>[ဆန်းစစ်ချက် စတင်မည် ]</button>
+  </div>
+
+  <!-- QUIZ CARD -->
+  <div id="quiz-card" class="glass hidden">
+    <div class="progress-container">
+      <div class="progress-text">
+        <span id="question-number">Scenario 1 of 12</span>
+        <span id="progress-percent">8%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+    </div>
+
+    <h2 id="scenario-title"></h2>
+    <p id="scenario-desc" style="color:var(--text); font-size:0.95rem; margin-bottom:20px; line-height:1.7;"></p>
+
+    <div id="options-container"></div>
+  </div>
+
+  <!-- RESULT CARD -->
+  <div id="result-card" class="glass hidden">
+    <div style="text-align:center;">
+      <div style="font-size:2.4rem; margin-bottom:10px;">✦</div>
+      <span class="arch-tag">Your Attachment Profile</span>
+      <h2 id="result-title" style="margin-top:6px;"></h2>
+    </div>
+
+    <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(233,216,166,.06);">
+      <p id="result-summary" style="font-size:0.95rem; line-height:1.8; margin-bottom:16px; color:var(--text);"></p>
+      
+      <div style="color: var(--gold); font-size: 1.05rem; font-weight: 600; margin-bottom: 6px;">💡လမ်းညွှန်ချက်</div>
+      <p id="result-healing" style="font-size:0.93rem; line-height:1.8; color:var(--muted);"></p>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" id="dlPngBtn" class="btn">[ ရလဒ် (PNG) Download လုပ်မည် ]</button>
+      <button type="button" onclick="resetQuiz()" class="btn ghost">[ ပြန်လည်စမ်းသပ်မယ် ]</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const agree = document.getElementById('agree');
+  const startBtn = document.getElementById('startBtn');
+  agree.addEventListener('change', () => {
+    startBtn.disabled = !agree.checked;
+  });
+
+  const questions = [
+    {
+      title: "အခြေနေ (၁) · စာမပြန်သည့်အခါ တုံ့ပြန်ပုံ",
+      desc: "သင် အလေးထားရသော လက်တွဲဖော်ထံ စာပို့လိုက်သော်လည်း ၆ နာရီကြာသည်အထိ စာပြန်မလာဘဲ Social Media တွင် Active ဖြစ်နေသည်ကို မြင်တွေ့ရသည့်အခါ သင့်မသိစိတ်၏ တုံ့ပြန်မှုမှာ—",
+      options: [
+        { text: "'ငါ့ကို စိတ်ဆိုးသွားတာလား သို့မဟုတ် စိတ်ကုန်သွားတာလား' ဟု စိုးရိမ်စိတ်မြင့်တက်လာပြီး စာထပ်မံပို့ခြင်း သို့မဟုတ် အကြောင်းရင်းကို အတင်းလိုက်စစ်စမ်းမိသည်။", type: "anxious" },
+        { text: "စိတ်ထဲမှ ချက်ချင်း အကွာအဝေးခြားလိုက်ပြီး 'သူလည်း ဂရုမစိုက်ရင် ငါလည်း လုံးဝ ဂရုစိုက်စရာမလိုဘူး' ဟု စိမ်းကားစွာ ပစ်ထားလိုက်သည်။", type: "avoidant" },
+        { text: "သူ အလုပ်ရှုပ်နေသည် သို့မဟုတ် ကိုယ်ပိုင်အချိန် လိုအပ်နေသည်ဟု တည်ငြိမ်စွာ တွေးတောပြီး မိမိ၏ လက်ရှိအလုပ်ကိုသာ ဆက်လက်လုပ်ဆောင်သည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၂) · စကားများ ရန်ဖြစ်ချိန် တုံ့ပြန်ပုံ",
+      desc: "အယူအဆ မတူညီ၍ စကားများရန်ဖြစ်ကြစဉ် အခြားတစ်ဖက်သူက စိတ်လိုက်မာန်ပါ လေသံကျယ်ကျယ်ဖြင့် စတင်ငြင်းခုံလာသည့်အခါ—",
+      options: [
+        { text: "ပြဿနာ၏ တင်းမာမှုကို မခံစားနိုင်သဖြင့် ချက်ချင်း စကားလမ်းကြောင်းဖြတ်၍ ထထွက်သွားခြင်း သို့မဟုတ် စိမ်းကားစွာ ဥပေက္ခာပြု၍ စကားမပြောဘဲ နေလိုက်သည်။", type: "avoidant" },
+        { text: "စွန့်ပစ်ခံရမည်ကို ကြောက်၍ ပြဿနာကို ယခုချက်ချင်း အပြတ်ရှင်းချင်သဖြင့် အခြားတစ်ဖက်သူ အေးဆေးမဖြစ်မချင်း တောင်းပန်ခြင်း သို့မဟုတ် ကပ်တွယ်ဖြေရှင်းသည်။", type: "anxious" },
+        { text: "'အခုချိန်မှာ နှစ်ဘက်စလုံး စိတ်ခံစားမှု ပြင်းထန်နေလို့ ခဏနားပြီးမှ အေးအေးဆေးဆေး ပြန်ပြောကြတာပေါ့' ဟု တည်ငြိမ်စွာ မိမိ၏ စည်းမျဉ်းကို သတ်မှတ်သည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၃) · ကိုယ်ပိုင်အချိန် လိုအပ်ချိန်",
+      desc: "လက်တွဲဖော်က သင်နှင့် ပိတ်ရက်တိုင်း အတူတူရှိချင်သော်လည်း သင်က မိမိ၏ ကိုယ်ပိုင်အချိန် သို့မဟုတ် စိတ်အနားယူရေးအတွက် သီးသန့် အချိန် လိုအပ်နေသည့်အခါ—",
+      options: [
+        { text: "ငြင်းပယ်လိုက်ပါက စိတ်ကောက်သွားမည်ကို စိုးရိမ်သဖြင့် မိမိ၏ လိုအပ်ချက်ကို စွန့်လွှတ်ပြီး အခြားသူ စိတ်ချမ်းသာစေရန်အတွက် အချိန်အားလုံး ပေးလိုက်သည်။", type: "anxious" },
+        { text: "စိတ်တိုသွားပြီး 'ငါ့ကို ချုပ်ကိုင်ဖို့ မကြိုးစားနဲ့' ဟု ဒေါသဖြင့် တုံ့ပြန်ကာ အဆက်အသွယ် လုံးဝ ဖြတ်တောက်ရန် ကြိုးစားသည်။", type: "avoidant" },
+        { text: "နံနက်ပိုင်းသည် မိမိ၏ ကိုယ်ပိုင်အချိန်ဖြစ်ပြီး မွန်းလွဲပိုင်းတွင် အတူတူရှိမည်ဟု ရှင်းလင်းပြတ်သားစွာ ညှိနှိုင်း ပြောဆိုသည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၄) · အားနည်းချက်ကို ရင်ဖွင့်ခြင်း",
+      desc: "မိမိ၏ အတိတ်က စိတ်ဒဏ်ရာ၊ အားနည်းချက် သို့မဟုတ် ကြောက်ရွံ့မှုတစ်ခုကို လက်တွဲဖော်အား မျှဝေပြောပြရန် အခွင့်အရေး ရလာသည့်အခါ—",
+      options: [
+        { text: "မိမိ၏ အားနည်းချက်ကို ပြသမိပါက အနိုင်ယူခံရမည်ဟု ယူဆ၍ 'ငါ့မှာ ဘာပြဿနာမှ မရှိဘူး' ဟု အေးစက်စွာ ဖုံးကွယ်ထားသည်။", type: "avoidant" },
+        { text: "သံယောဇဉ်နှင့် နီးကပ်မှု ပိုမိုတိုးလာစေရန်အတွက် စာနာမှုရရှိရေး အတိတ်က ဒဏ်ရာများကို အလွန်အမင်း အသေးစိတ် ရင်ဖွင့်ပြမိသည်။", type: "anxious" },
+        { text: "နှစ်ဦးနှစ်ဖက် တည်ဆောက်ထားသော ယုံကြည်မှုနှင့် လုံခြုံမှုအပေါ် မူတည်၍ တည်ငြိမ်စွာ အချိုးအစားကျကျ မျှဝေသည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၅) · ပူးပေါင်း လုပ်ဆောင်ချိန်",
+      desc: "နှစ်ယောက်အတူ အရေးကြီးသော ခရီးတစ်ခု သို့မဟုတ် စီမံကိန်းတစ်ခုအတွက် အစီအစဉ်ဆွဲရန် လိုအပ်လာသည့်အခါ—",
+      options: [
+        { text: "အခြားသူ ဆုံးဖြတ်ပုံကို မယုံကြည်သဖြင့် အလွန်အမင်း စိုးရိမ်ကာ အသေးစိတ်မှအစ အရာရာကို မိမိတစ်ဦးတည်း ထိန်းချုပ်ပြင်ဆင်သည်။", type: "anxious" },
+        { text: "ပါဝင်ပတ်သက်လိုစိတ် မရှိဘဲ 'စိတ်ကြိုက်လုပ်၊ ငါနဲ့ မဆိုင်ဘူး' ဟု စိမ်းကားစွာဖြင့် တာဝန်မယူဘဲ ဘေးဖယ်နေသည်။", type: "avoidant" },
+        { text: "မိမိ၏ နှစ်သက်မှုကို ရှင်းလင်းစွာ ပြောပြပြီး အခြားသူ၏ အမြင်ကိုလည်း လေးစားစွာဖြင့် ပူးပေါင်းညှိနှိုင်း ဆုံးဖြတ်သည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၆) · အေးစက်မှုကို ခံစားရချိန်",
+      desc: "လက်တွဲဖော် သို့မဟုတ် စိတ်နီးစပ်သူက မသိမသာ ခပ်စိမ်းစိမ်း ပြုမူလာသည်ဟု သတိပြုမိချိန်တွင် မသိစိတ်၏ တုံ့ပြန်မှုမှာ—",
+      options: [
+        { text: "စွန့်ပစ်ခံရမည်ကို အလွန်အမင်း စိုးရိမ်ပြီး ပိုမို နီးကပ်အောင် ကြိုးစားကာ သက်သေပြခိုင်းသော တောင်းဆိုမှုများ ပြုလုပ်သည်။", type: "anxious" },
+        { text: "မိမိဘက်မှ စတင်၍ ပိုမို အေးစက်အောင် ပြုလုပ်လိုက်ပြီး စိတ်ခံစားမှု အရ ခပ်ကင်းကွာ တည်ဆောက်လိုက်သည်။", type: "avoidant" },
+        { text: "အခြေအနေကို တည်ငြိမ်စွာ စောင့်ကြည့်ပြီး သင့်တော်သော အချိန်တွင် ပွင့်လင်း အေးဆေးစွာ မေးမြန်း ဆွေးနွေးသည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၇) · စည်းကျော်ခံရချိန်",
+      desc: "အခြားတစ်ဖက်သူက သင့်၏ ကိုယ်ပိုင်နယ်ပယ်၊ စည်းကမ်း သို့မဟုတ် စိတ်လွတ်လပ်ခွင့်ကို ကျူးလွန်သည့်အခါ—",
+      options: [
+        { text: "ငြင်းပယ်ပါက ဆက်ဆံရေး ပျက်စီးသွားမည်ကို စိုးရိမ်၍ မိမိ၏ မကျေနပ်မှုကို နှုတ်ဆိတ်ကာ အောင့်စည်း လိုက်လျောသည်။", type: "anxious" },
+        { text: "ချက်ချင်း ဒေါသထွက်သွားပြီး အဆက်အသွယ် လုံးဝ ဖြတ်တောက်ရန် ကြိုးစားသည်။", type: "avoidant" },
+        { text: "မိမိ၏ စည်းမျဉ်းနှင့် ရပ်တည်ချက်ကို တည်ငြိမ် လေးနက်သော လေသံဖြင့် ပြတ်သားစွာ အသိပေးသည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၈) · အသိအမှတ် မပြုခံရချိန်",
+      desc: "မိမိ ပေးဆပ်ပြုလုပ်ထားသော အရာများအပေါ် လက်တွဲဖော်ထံမှ တုံ့ပြန်မှု သို့မဟုတ် ချီးမွမ်းမှု မရရှိသည့်အခါ—",
+      options: [
+        { text: "စိတ်ပျက် နာကျင်သွားပြီး အသိအမှတ်ပြုမှု ရရှိရန် အတင်းအကျပ် သတိပေး စွပ်စွဲမိသည်။", type: "anxious" },
+        { text: "အလေးမထားသကဲ့သို့ ဟန်ဆောင်ကာ ထိုသူအပေါ် ထားရှိသော စိတ်ခံစားမှုနှင့် မျှော်လင့်ချက်ကို ရုပ်သိမ်းလိုက်သည်။", type: "avoidant" },
+        { text: "မိမိ၏ တန်ဖိုးကို မိမိကိုယ်တိုင် အတည်ပြုပြီး တည်ငြိမ်စွာဖြင့် လိုအပ်ပါက ပွင့်လင်းစွာ ပြောဆိုသည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၉) · လွှမ်းမိုး ချုပ်ကိုင်ခံရချိန်",
+      desc: "ဆက်ဆံရေးတွင် တစ်ဖက်လူက စကားလုံးများ သို့မဟုတ် ပြုမူပုံဖြင့် ဩဇာလွှမ်းမိုး ထိန်းချုပ်ရန် ကြိုးစားလာသည့်အခါ—",
+      options: [
+        { text: "သဘောထားကွဲလွဲပြီး စွန့်ပစ်ခံရမည်ကို ကြောက်၍ မိမိ၏ ဆုံးဖြတ်ပိုင်ခွင့်ကို အလွယ်တကူ လွှဲပြောင်းပေးလိုက်သည်။", type: "anxious" },
+        { text: "တိုက်ရိုက် တိုက်ခိုက်ပြီး အာဏာလုပွဲ ပြုလုပ်သည် သို့မဟုတ် အပြည့်အဝ အဆက်အသွယ် ပိတ်ပင်လိုက်သည်။", type: "avoidant" },
+        { text: "နှစ်ဦးနှစ်ဖက် ညီမျှသော ဆက်ဆံရေးဖြစ်အောင် မိမိ၏ ရပ်တည်ချက်နှင့် ဂုဏ်သိက္ခာကို ငြိမ်းချမ်းစွာ စောင့်ထိန်းသည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၁၀) · နက်ရှိုင်းသော ကတိကဝတ်ပြုချိန်",
+      desc: "ဆက်ဆံရေးသည် အလွန်အမင်း နက်ရှိုင်းပြီး ရေရှည် ကတိကဝတ် (Commitment) ပြုရတော့မည့် အဆင့်သို့ ရောက်ရှိလာချိန်—",
+      options: [
+        { text: "တစ်ဖက်လူ ပျောက်ကွယ်သွားမည်ကို စိုးရိမ်စိတ် ပိုမို မြင့်မားလာပြီး ထိန်းချုပ်လိုစိတ်၊ ပိုင်စိုးလိုစိတ် ဖြစ်ပေါ်လာသည်။", type: "anxious" },
+        { text: "မိမိ၏ လွတ်လပ်မှု ဆုံးရှုံးမည်ကို စိုးရိမ်၍ အကြောင်းပြချက် ရှာကာ အကွာအဝေး ဝေးကွာသွားအောင် ပြုလုပ်သည်။", type: "avoidant" },
+        { text: "အပြန်အလှန် ယုံကြည်မှုနှင့် လေးစားမှုအပေါ် မူတည်၍ ရေရှည် ပန်းတိုင်များကို သဘာဝကျစွာ အတူတကူ တည်ဆောက်သည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၁၁) · သဝန်တိုမှု သို့မဟုတ် မလုံခြုံမှု ဖြစ်ချိန်",
+      desc: "လက်တွဲဖော်က အခြားသူတစ်ဦးနှင့် ရင်းနှီးစွာ စကားပြောဆို ဆက်ဆံနေသည်ကို မြင်တွေ့ရသည့်အခါ သင့်မသိစိတ်၏ တုံ့ပြန်မှုမှာ—",
+      options: [
+        { text: "စွန့်ပစ်ခံရမည်ကို စိုးရိမ်ပြီး မလုံခြုံစိတ်ကြောင့် စိတ်တိုကာ စစ်ဆေးမေးမြန်းမှုများ စတင်ပြုလုပ်မိသည်။", type: "anxious" },
+        { text: "လုံးဝ ဂရုမစိုက်သကဲ့သို့ ပြုလုပ်ကာ ခက်ထန်စွာဖြင့် ထိုသူထံမှ စိတ်ခံစားမှု ရုပ်သိမ်းလိုက်သည်။", type: "avoidant" },
+        { text: "မိမိကိုယ်ကို လုံခြုံမှုရှိစွာဖြင့် အခြေအနေကို ပုံမှန်အတိုင်း သာမန် ရိုးသားစွာ ရှုမြင်သည်။", type: "secure" }
+      ]
+    },
+    {
+      title: "အခြေနေ (၁၂) · လမ်းခွဲ ပြတ်တောက်သွားချိန်",
+      desc: "အကြောင်းတစ်ခုခုကြောင့် ဆက်ဆံရေးတစ်ခု လုံးဝ ပြီးဆုံး ပြတ်တောက်သွားသည့်အခါ မသိစိတ် တုံ့ပြန်မှုမှာ—",
+      options: [
+        { text: "အတိတ်ကို စွဲလန်းနေပြီး မိမိကိုယ်ကိုယ် အပြစ်တင်ကာ သံယောဇဉ်မှ ရုန်းထွက်ရ အလွန်ခက်ခဲနေသည်။", type: "anxious" },
+        { text: "ခံစားချက် မရှိသကဲ့သို့ ခက်ထန်စွာ တုံ့ပြန်ပြီး ချက်ချင်း အဆက်အသွယ် ပိတ်ပင်ကာ မေ့ပစ်လိုက်သည်။", type: "avoidant" },
+        { text: "နာကျင်မှုကို လက်ခံဆန်းစစ်ပြီး အဖိုးတန် သင်ခန်းစာယူကာ တည်ငြိမ်စွာ ရှေ့ဆက် ရုန်းထွက်သည်။", type: "secure" }
+      ]
+    }
+  ];
+
+  let currentQuestion = 0;
+  let scores = { anxious: 0, avoidant: 0, secure: 0 };
+  let lastResultPayload = null;
+
+  function startQuiz() {
+    document.getElementById('intro-card').classList.add('hidden');
+    document.getElementById('quiz-card').classList.remove('hidden');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const q = questions[currentQuestion];
+    document.getElementById('scenario-title').innerText = q.title;
+    document.getElementById('scenario-desc').innerText = q.desc;
+    document.getElementById('question-number').innerText = `Scenario ${currentQuestion + 1} of ${questions.length}`;
+    const percent = Math.round(((currentQuestion + 1) / questions.length) * 100);
+    document.getElementById('progress-percent').innerText = `${percent}%`;
+    document.getElementById('progress-bar').style.width = `${percent}%`;
+
+    const optionsContainer = document.getElementById('options-container');
+    optionsContainer.innerHTML = '';
+
+    q.options.forEach((opt, idx) => {
+      const letLabel = ['က', 'ခ', 'ဂ'][idx];
+      const btn = document.createElement('button');
+      btn.className = "option-btn";
+      btn.innerHTML = `<span style="color:var(--gold); font-weight:700;">[${letLabel}]</span> <span>${opt.text}</span>`;
+      btn.onclick = () => selectOption(opt.type);
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function selectOption(type) {
+    scores[type]++;
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function resetQuiz() {
+    currentQuestion = 0;
+    scores = { anxious: 0, avoidant: 0, secure: 0 };
+    lastResultPayload = null;
+    document.getElementById('result-card').classList.add('hidden');
+    document.getElementById('intro-card').classList.remove('hidden');
+    document.getElementById('agree').checked = false;
+    document.getElementById('startBtn').disabled = true;
+  }
+
+  function showResult() {
+    document.getElementById('quiz-card').classList.add('hidden');
+    document.getElementById('result-card').classList.remove('hidden');
+
+    let resultType = "secure";
+    if (scores.anxious >= scores.avoidant && scores.anxious > scores.secure) {
+      resultType = "anxious";
+    } else if (scores.avoidant > scores.anxious && scores.avoidant > scores.secure) {
+      resultType = "avoidant";
+    }
+
+    const resultsData = {
+      anxious: {
+        title: "စိုးရိမ်စိတ်ဖြင့် လွန်ကဲစွာ တွယ်တာတတ်သူ",
+        summary: "သင့်မသိစိတ်အတွင်း၌ ဆက်ဆံရေး ပျက်စီးသွားမည် သို့မဟုတ် လက်တွဲဖော် အဝေးသို့ ထွက်ခွာသွားမည်ကို အလွန်အမင်း စိုးရိမ်သော စိတ်ပုံစံ ရှိနေသည်။ လက်တွဲဖော်၏ စာပြန်ချိန် နှောင့်နှေးခြင်း သို့မဟုတ် အမူအယာ ပြောင်းလဲခြင်းများကို အလွန်အမင်း အာရုံခံမိပြီး စွန့်ပစ်ခံရမည့် အကြောက်တရား နိုးထလွယ်သည်။",
+        healing: "မိမိကိုယ်ကို လုံခြုံမှုရှိအောင် တည်ဆောက်ပါ၊ စိုးရိမ်စိတ်ပေါ်လာတိုင်း အချက်အလက်အစစ်အမှန်နှင့် စိတ်ကူးယဉ်စိုးရိမ်မှုကို ခွဲခြားလေ့ကျင့်ပါ။ လက်တွဲဖော်၏ အပြုအမူတစ်ခုချင်းစီအပေါ် အလွန်အမင်း တုံ့ပြန်ခြင်းထက် မိမိ၏ အတွင်းစိတ်လုံခြုံမှုကို ဦးစားပေး တည်ဆောက်ပါ။"
+      },
+      avoidant: {
+        title: "အကွာအဝေးခြား၍ စိတ်ခံစားချက်ကို ပိတ်ပင်ထားသူ",
+        summary: "သင့်မသိစိတ်အတွင်း၌ စိတ်ခံစားချက် အလွန်နက်ရှိုင်းလာပါက မိမိ၏ လွတ်လပ်မှု ဆုံးရှုံးပြီး ချုပ်ကိုင်ခံရမည်ကို စိုးရိမ်သော ပုံစံ ရှိနေသည်။ ဆက်ဆံရေး နက်ရှိုင်းလာချိန်တွင် စိတ်ဒဏ်ရာ မရရှိစေရန် မသိစိတ်မှ အကွာအဝေး ခြားထားတတ်သည်။",
+        healing: "အားနည်းချက်ပြခြင်းသည် အန္တရာယ်မဟုတ်ကြောင်းနှင့် စစ်မှန်သော နီးကပ်မှုသည် လွတ်လပ်မှုကို မဆုံးရှုံးစေကြောင်း လက်ခံပါ။ မသိစိတ်က အကွာအဝေးခြားချင်သည့် အခိုက်အတန့်များတွင် အကြောင်းရင်းကို ဆန်းစစ်ပြီး ပွင့်လင်းစွာ ဆက်သွယ်ရန် ကြိုးစားပါ။"
+      },
+      secure: {
+        title: "စိတ်ပိုင်းဆိုင်ရာ တည်ငြိမ်စွာ တွယ်တာသူ",
+        summary: "သင့်မသိစိတ်အတွင်း၌ မိမိကိုယ်တိုင် တန်ဖိုးအပေါ် ခိုင်မာသော လုံခြုံမှုရှိပြီး ဆက်ဆံရေးများတွင် တည်ငြိမ်သော စည်းနိမိတ်များ သတ်မှတ်နိုင်သည့် ပုံစံ ရှိနေသည်။ နီးစပ်မှုနှင့် ကိုယ်ပိုင် လွတ်လပ်မှုကို မျှတစွာ စီမံနိုင်စွမ်း ရှိသည်။",
+        healing: "ဤတည်ငြိမ်မှုကို ဆက်လက်ထိန်းသိမ်းပါ၊ ပဋိပက္ခများကြုံလာပါက ပွင့်လင်းစွာ ဆက်လက် ဆွေးနွေးပါ။ သင့်တဝိုက်ရှိ မလုံခြုံသော တွယ်တာမှုပုံစံရှိသူများကို နားလည်ပေးခြင်းဖြင့် ကျန်းမာသော ဆက်ဆံရေးယဉ်ကျေးမှုကို ဖော်ဆောင်ပါ။"
+      }
+    };
+
+    const res = resultsData[resultType];
+    lastResultPayload = res;
+    document.getElementById('result-title').innerText = res.title;
+    document.getElementById('result-summary').innerText = res.summary;
+    document.getElementById('result-healing').innerText = res.healing;
+
+    // Save to LocalStorage for Master Integration
+    try {
+      localStorage.setItem('dassy_p3_title', res.title);
+      let masterData = JSON.parse(localStorage.getItem('DASSY_MASTER_TEST') || '{}');
+      masterData.part3 = { title: res.title, summary: res.summary, healing: res.healing, type: resultType, scores: { ...scores } };
+      localStorage.setItem('DASSY_MASTER_TEST', JSON.stringify(masterData));
+
+      let courseState = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}');
+      courseState.modules = courseState.modules || {};
+      courseState.modules.part3 = {
+        type: resultType,
+        title: res.title,
+        summary: res.summary,
+        healing: res.healing,
+        scores: { ...scores },
+        completedAt: new Date().toISOString()
+      };
+      courseState.updatedAt = new Date().toISOString();
+      localStorage.setItem('DASSY_MASTER_COURSE_STATE', JSON.stringify(courseState));
+    } catch(e) {}
+  }
+
+  /* =====================================================
+     PNG DOWNLOAD RENDERER
+     ===================================================== */
+  function wrapMyanmarText(ctx, text, maxWidth) {
+    const lines = [];
+    const paragraphs = String(text || '').split('\n');
+    for (const para of paragraphs) {
+      if (!para.trim()) { lines.push(''); continue; }
+      const tokens = para.includes(' ') ? para.split(/(\s+)/) : Array.from(para);
+      let current = '';
+      for (const tok of tokens) {
+        const test = current + tok;
+        if (ctx.measureText(test).width <= maxWidth || !current) {
+          current = test;
+        } else {
+          lines.push(current.trimEnd());
+          current = tok.trimStart();
+        }
+      }
+      if (current.trim()) lines.push(current.trimEnd());
+    }
+    return lines;
+  }
+
+  document.getElementById('dlPngBtn').addEventListener('click', () => {
+    const res = lastResultPayload || {
+      title: document.getElementById('result-title').innerText,
+      summary: document.getElementById('result-summary').innerText,
+      healing: document.getElementById('result-healing').innerText
+    };
+    const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
+    const sections = [
+      { heading: 'Your Attachment Profile · မေတ္တာနှောင်ကြိုး ပုံစံ', body: res.title },
+      { heading: 'ခြုံငုံသုံးသပ်ချက်', body: res.summary },
+      { heading: 'လမ်းညွှန်ချက်', body: res.healing }
+    ];
+
+    const width = 1080;
+    const padX = 64;
+    const contentW = width - padX * 2;
+    const lineH = 36;
+    const mCanvas = document.createElement('canvas');
+    const mCtx = mCanvas.getContext('2d');
+
+    const prepared = sections.map(s => {
+      mCtx.font = `700 26px ${font}`;
+      const hLines = wrapMyanmarText(mCtx, s.heading, contentW - 48);
+      mCtx.font = `400 22px ${font}`;
+      const bLines = wrapMyanmarText(mCtx, s.body, contentW - 48);
+      const boxH = 36 + hLines.length * 36 + bLines.length * lineH + 28;
+      return { hLines, bLines, boxH };
+    });
+
+    const headerH = 215;
+    const footerH = 95;
+    const height = headerH + prepared.reduce((a, b) => a + b.boxH + 22, 0) + footerH;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, width, height);
+    bg.addColorStop(0, '#160a29');
+    bg.addColorStop(0.55, '#090514');
+    bg.addColorStop(1, '#2b1055');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = 'rgba(233, 216, 166, 0.5)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(26, 26, width - 52, height - 52);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e9d8a6';
+    ctx.font = `700 20px ${font}`;
+    ctx.fillText('DASSY DIGITAL LIBRARY · MODULE 3', width / 2, 74);
+
+    ctx.fillStyle = '#f3efe2';
+    ctx.font = `700 32px ${font}`;
+    ctx.fillText('မေတ္တာနှောင်ကြိုးနှင့် ဆက်ဆံရေး ပုံစံ · ရလဒ်', width / 2, 124);
+
+    ctx.fillStyle = 'rgba(243, 239, 226, 0.75)';
+    ctx.font = `400 20px ${font}`;
+    ctx.fillText('Attachment Styles & Relationship Dynamics Assessment', width / 2, 164);
+
+    let y = headerH;
+    ctx.textAlign = 'left';
+    for (const item of prepared) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.fillRect(padX, y, contentW, item.boxH);
+      ctx.strokeStyle = 'rgba(233, 216, 166, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(padX, y, contentW, item.boxH);
+
+      ctx.fillStyle = '#c9a95c';
+      ctx.fillRect(padX, y, 6, item.boxH);
+
+      let ty = y + 40;
+      ctx.fillStyle = '#e9d8a6';
+      ctx.font = `700 26px ${font}`;
+      for (const hl of item.hLines) {
+        ctx.fillText(hl, padX + 24, ty);
+        ty += 36;
+      }
+
+      ty += 6;
+      ctx.fillStyle = '#f3efe2';
+      ctx.font = `400 22px ${font}`;
+      for (const bl of item.bLines) {
+        ctx.fillText(bl, padX + 24, ty);
+        ty += lineH;
+      }
+      y += item.boxH + 22;
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(243, 239, 226, 0.72)';
+    ctx.font = `400 19px ${font}`;
+    ctx.fillText('© 2026 DASSY Digital Library · Module 3: Attachment Styles', width / 2, height - 42);
+
+    const a = document.createElement('a');
+    a.download = 'DASSY-Module-3-Result.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+</script>
+
+</body>
+</html>

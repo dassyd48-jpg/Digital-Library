@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DASSY DIGITAL LIBRARY · Module 6: အာရုံကြောစနစ် ဖိစီးမှုခံနိုင်ရည်နှင့် လက်တွေ့ မဟာဗျူဟာ လမ်းပြမြေပုံ</title>
+<style>
+:root{
+  --bg:#090514; --bg2:#160a29;
+  --gold:#e9d8a6; --gold-d:#c9a95c; --emerald:#2fd49a;
+  --text:#f3efe2; --muted:rgba(243,239,226,.68);
+  --glass:rgba(255,255,255,.07); --glass-h:rgba(255,255,255,.13);
+  --font:'Pyidaungsu','Noto Sans Myanmar','Padauk','Myanmar Text',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:var(--font);color:var(--text);line-height:1.85;
+  background:radial-gradient(1200px 700px at 15% -10%,#2b1055 0%,transparent 60%),
+             radial-gradient(900px 700px at 100% 110%,#5a4a1a 0%,transparent 55%),
+             linear-gradient(160deg,var(--bg2),var(--bg));
+  background-attachment:fixed;overflow-x:hidden;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.orb.a{width:340px;height:340px;background:#7b2cbf;top:8%;left:-80px}
+.orb.b{width:300px;height:300px;background:#c9a95c;bottom:6%;right:-70px;animation-delay:-7s;opacity:.3}
+@keyframes drift{to{transform:translate(50px,-40px) scale(1.15)}}
+
+.app{position:relative;z-index:10;max-width:760px;margin:0 auto;padding:22px 16px 48px}
+.brand{color:var(--text);font-weight:700;letter-spacing:.08em;font-size:1.1rem;margin-bottom:2px}
+.brand-sub{color:var(--gold);font-size:.85rem;margin-bottom:22px}
+
+.glass{
+  position:relative;border-radius:28px;
+  background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.35);
+  box-shadow:0 20px 40px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.3),
+             inset 0 1px 2px rgba(255,255,255,.2),inset 0 -12px 24px rgba(184,146,255,.06);
+  overflow:hidden;
+}
+.glass::before{content:"";position:absolute;inset:0 0 auto 0;height:48%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),transparent);border-radius:28px 28px 60% 60%/28px 28px 24px 24px}
+.pad{padding:28px 22px}
+@media(min-width:640px){.pad{padding:40px 44px}}
+
+.step{display:none;position:relative;z-index:20;}
+.step.active{display:block;animation:enter .6s cubic-bezier(.2,.8,.2,1)}
+.step.leaving{animation:leave .35s ease forwards}
+@keyframes enter{from{opacity:0;transform:translateY(24px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes leave{to{opacity:0;transform:translateY(-14px) scale(.98);filter:blur(6px)}}
+
+h1{font-size:clamp(1.2rem,4.2vw,1.5rem);line-height:1.6;color:var(--text);font-weight:700}
+.q{font-size:clamp(1.02rem,3.6vw,1.18rem);line-height:1.9;font-weight:600;margin:18px 0 22px}
+
+.warn-box{
+  background:rgba(47,212,154,.08);border:1px solid rgba(47,212,154,.25);
+  border-radius:18px;padding:16px;margin:16px 0;font-size:.92rem;line-height:1.75;
+}
+.warn-title{color:var(--gold);font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+
+.rule-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;margin-bottom:12px;font-size:.92rem;line-height:1.7}
+.rule-item b{color:var(--gold);display:block;margin-bottom:2px}
+
+.check{display:flex;gap:14px;align-items:flex-start;cursor:pointer;padding:16px;border-radius:18px;
+  background:var(--glass);border:1px solid rgba(255,255,255,.14);margin:20px 0;transition:.3s;position:relative;z-index:30;}
+.check input{cursor:pointer;width:20px;height:20px;margin-top:2px;}
+.check span.t{font-size:.92rem}
+
+.btn{display:block;width:100%;margin-top:20px;padding:16px 22px;border:0;border-radius:20px;cursor:pointer;
+  font:700 1.02rem var(--font);color:#1b1505;
+  background:linear-gradient(180deg,#fbf0c9,#e0c680 50%,#b99445);
+  box-shadow:0 14px 30px rgba(201,169,92,.35);transition:transform .3s,box-shadow .3s;position:relative;z-index:30;}
+.btn:hover:not(:disabled){transform:translateY(-3px)}
+.btn:disabled{cursor:not-allowed;filter:grayscale(.9) brightness(.55);opacity:.7}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--gold);border:1px solid rgba(233,216,166,.35);box-shadow:none}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn-row .btn{flex:1 1 200px;margin-top:0}
+
+.prog-bar-top{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:14px}
+.prog-bar-top b{color:var(--gold)}
+
+.reveal-box{text-align:center;margin:18px 0 10px;padding:18px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+
+.opts{display:grid;gap:12px;transition:all 0.5s ease}
+.opts.blurred .opt{filter:blur(14px) opacity(0.25);pointer-events:none;user-select:none;transform:scale(0.98)}
+.opts.revealed .opt{filter:blur(0) opacity(1);pointer-events:auto !important;transform:scale(1)}
+
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;
+  padding:15px 18px;border-radius:20px;color:var(--text);font:500 .95rem/1.8 var(--font);
+  background:linear-gradient(155deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.1);transition:.3s;position:relative;z-index:50;pointer-events:auto;}
+.opt .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.82rem;
+  margin-top:2px;color:var(--gold);border:1px solid rgba(233,216,166,.4);background:rgba(0,0,0,.2)}
+.opt:hover{border-color:var(--gold);transform:translateY(-2px)}
+.opt.sel{background:linear-gradient(155deg,rgba(233,216,166,.25),rgba(47,212,154,.1));border-color:var(--gold)}
+.opt.sel .n{background:var(--gold);color:#1a1405}
+.opts.locked .opt:not(.sel){opacity:.4;pointer-events:none}
+
+.result-card{background:rgba(255,255,255,.04);border:1px solid rgba(233,216,166,.25);border-radius:20px;padding:20px;margin:16px 0}
+.arch-tag{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.78rem;color:#1a1405;background:var(--gold);font-weight:700;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+
+<main class="app">
+  <div class="brand">DASSY DIGITAL LIBRARY</div>
+  <div class="brand-sub">Module 6: အာရုံကြောစနစ် ဖိစီးမှုခံနိုင်ရည်နှင့် လက်တွေ့ မဟာဗျူဟာ လမ်းပြမြေပုံ</div>
+
+  <!-- STEP 1 : DISCLAIMER -->
+  <section id="sWelcome" class="step active">
+    <div class="glass pad">
+      <div class="warn-box">
+        <div class="warn-title">⚠️ အရေးကြီးသော သတိပေးချက်</div>
+        ဤဆန်းစစ်ချက်သည် သင့်အား အမှတ်ကောင်းရစေရန် သို့မဟုတ် သာလွန်ကြောင်း ပြသရန် ဖြေဆိုရမည့် စာမေးပွဲ မဟုတ်ပါ။ သင့်စိတ်ထဲတွင် "ဖြစ်ချင်သည့် ပုံစံ" သို့မဟုတ် "ပြုလုပ်သင့်သည်ဟု ထင်သည့် အရာ" ကို မရွေးချယ်ပါနှင့်။ <b>လွန်ခဲ့သော ရက်ပိုင်း သို့မဟုတ် ရေရှည်ရည်မှန်းချက်များ၊ အလုပ်များနှင့် စိတ်ဖိစီးမှုများကို ရင်ဆိုင်ရာတွင် သင် တကယ် ကိုယ်တွေ့ကြုံခဲ့ရသည့် အခြေအနေမှန်ကိုသာ ရွေးချယ်ပါ။</b> သို့မှသာ သင့်အာရုံကြောစနစ်၏ ဖိစီးမှုခံနိုင်ရည်ကို တိကျစွာ တိုင်းတာနိုင်ပြီး စွမ်းအင်ကုန်ခမ်းခြင်း (Burnout) မှ လွတ်မြောက်မည့် မဟာဗျူဟာ လမ်းပြမြေပုံကို ရရှိမည် ဖြစ်သည်။
+      </div>
+
+      <div class="rule-item">
+        <b>ဆေးဘက်ဆိုင်ရာ ရောဂါရှာဖွေခြင်း မဟုတ်ပါ</b>
+        ဤစမ်းစစ်ချက်သည် ဆေးဘက်ဆိုင်ရာ ကုသမှု မဟုတ်ဘဲ မိမိ၏ ဖိစီးမှုခံနိုင်ရည်နှင့် စွမ်းအင်သုံးစွဲမှုကို ပြန်လည်သုံးသပ်ရန် ကိရိယာတစ်ခုသာ ဖြစ်သည်။
+      </div>
+      <div class="rule-item">
+        <b>ရိုးသားစွာ ဖြေဆိုပါ</b>
+        မှန်သည်/မှားသည် ဟူ၍ မရှိပါ။ အမှန်တကယ် ပြုမူနေကျအတိုင်း ရိုးသားစွာ ဖြေဆိုပါ။
+      </div>
+      <div class="rule-item">
+        <b>အချိန်တိုင်းတာမှုမရှိပါ</b>
+        အဖြေတစ်ခုချင်းစီအတွက် ပထမဆုံး ခံစားမိသည့်အတိုင်း မစဉ်းစားဘဲ ရိုးသားစွာ ရွေးချယ်ပါ။
+      </div>
+      <div class="rule-item">
+        <b>ကိုယ်ရေးလုံခြုံမှုနှင့် လျှို့ဝှက်ချက်</b>
+        သင့်အဖြေများကို ဤစက်ပစ္စည်းတွင်သာ သိမ်းဆည်းထားပြီး အခြားသူများထံ မျှဝေခြင်း လုံးဝမရှိပါ။
+      </div>
+
+      <label class="check" for="agree">
+        <input type="checkbox" id="agree">
+        <span class="t">ဤစမ်းစစ်ချက်သည် ဖိစီးမှုခံနိုင်ရည်ကို ပြန်လည်သုံးသပ်ရန် ကိရိယာတစ်ခုဖြစ်ကြောင်း နားလည်ပြီး ဖြေဆိုရန် စည်းကမ်းချက်များကို လိုက်နာရန် သဘောတူပါသည်။</span>
+      </label>
+
+      <button class="btn" id="startBtn" disabled>[ Module 6 စမ်းစစ်ချက်ကို စတင်မည် ]</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 : PART 1 (VISUALIZATIONS - STRESS THRESHOLD JOURNEY) -->
+  <section id="sPart1" class="step">
+    <div class="prog-bar-top"><span>အပိုင်း ၁ · မသိစိတ်ခရီးစဉ်</span><span><b id="cur1">1</b> / 3</span></div>
+    <div class="glass pad">
+      <p class="q" id="qText1"></p>
+      <div class="reveal-box" id="promptBox1">
+        <p class="sub" style="margin-bottom:12px; color:var(--gold);">မျက်လုံးကို ခဏမှိတ်၍ သင့်ခေါင်းထဲတွင် အဖြေပေါ်လာပြီဆိုမှ အောက်ပါခလုတ်ကို နှိပ်ပါ။</p>
+        <button type="button" class="btn" id="revealBtn1" style="margin-top:0;">[ ရွေးချယ်စရာများ ဖော်မည် ]</button>
+      </div>
+      <div class="opts blurred" id="opts1" role="group" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- STEP 3 : PART 2 (LIKERT SCALE / 8 STATEMENTS) -->
+  <section id="sPart2" class="step">
+    <div class="prog-bar-top"><span>အပိုင်း ၂ · အပြုအမူဆိုင်ရာ အချက်အလက်များ</span><span><b id="cur2">1</b> / 8</span></div>
+    <div class="glass pad">
+      <p class="q" id="qText2"></p>
+      <div class="opts revealed" id="opts2" role="group" style="margin-top:20px;"></div>
+    </div>
+  </section>
+
+  <!-- STEP 4 : PART 3 (CRISIS SCENARIOS) -->
+  <section id="sPart3" class="step">
+    <div class="prog-bar-top"><span>အပိုင်း ၃ · အကျပ်အတည်း ဆုံးဖြတ်ချက်များ</span><span><b id="cur3">1</b> / 3</span></div>
+    <div class="glass pad">
+      <p class="sub" id="scenarioTitle" style="color:var(--gold); font-weight:600; margin-bottom:6px;"></p>
+      <p class="q" id="qText3"></p>
+      <div class="opts revealed" id="opts3" role="group" style="margin-top:20px;"></div>
+    </div>
+  </section>
+
+  <!-- STEP 5 : FINAL RESULTS -->
+  <section id="sResults" class="step">
+    <div class="glass pad" id="result-card">
+      <h1 style="text-align:center; margin-bottom:4px;">စစ်ဆေးမှု ရလဒ်နှင့် လက်တွေ့ မဟာဗျူဟာ လမ်းပြမြေပုံ</h1>
+      <p class="sub" style="text-align:center; margin-bottom:20px;">Nervous System Stress Threshold & Strategic Roadmap Report</p>
+
+      <div id="resultsContent"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="downloadPngBtn">[ ရလဒ် (PNG) Download လုပ်မည် ]</button>
+        <button type="button" class="btn ghost" id="restartBtn">[ ပြန်လည်စမ်းသပ်မယ် ]</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* PART 1 DATASET (3 METAPHORICAL JOURNEY QUESTIONS) */
+const PART1_DATA = [
+  {
+    prompt: "မျက်လုံးကိုမှိတ်ပြီး သင့်ရှေ့မှာ အလွန်ရှည်လျားပြီး မတ်စောက်တဲ့ တောင်တက်လမ်းတစ်ခုကို လေးလံတဲ့ ဝန်ထုပ်ဝန်ပိုးတစ်ခု ထမ်းပိုးပြီး လျှောက်လှမ်းနေတယ်လို့ စိတ်ကူးယဉ်ကြည့်ပါ။ ခရီးအစမှာ သင့်ရဲ့ စွမ်းအင်နဲ့ သွားလာပုံ ဘယ်လိုရှိမလဲ?",
+    options: [
+      ["အနားမယူဘဲ ခရီးဆုံးကို အမြန်ဆုံး ရောက်ရှိစေရန် အရှိန်အကုန်သုံး၍ အတင်းအကျပ် တွန်းအားပေး သွားရောက်ခြင်း", "Overdrive"],
+      ["ခရီးလမ်း မတ်စောက်လွန်းသည်ကို မြင်ရုံမျှဖြင့် စိတ်ဓာတ်ကျကာ အရှိန်လျော့သွားခြင်း သို့မဟုတ် လမ်းဝယ် တန့်သွားခြင်း", "Shutdown"],
+      ["မိမိ၏ စွမ်းအင်ပမာဏကို စနစ်တကျ ခွဲဝေပြီး လိုအပ်သည့်နေရာတွင် အနားယူကာ ပုံမှန်အရှိန်ဖြင့် သွားရောက်ခြင်း", "Regulated"]
+    ]
+  },
+  {
+    prompt: "ခရီးဆက်နေစဉ် မမျှော်လင့်ဘဲ ပြင်းထန်သော မုန်တိုင်းနှင့် မိုးသည်းထန်မှုများ ကျရောက်လာပြီး ရှေ့ဆက်ရန် အလွန် ခက်ခဲလာပါတော့သည်။ အဲဒီအခိုက်အတန့်မှာ သင့်ရင်ထဲက ပထမဆုံး တုံ့ပြန်ပုံက ဘယ်လိုရှိမလဲ?",
+    options: [
+      ["မုန်တိုင်းကို ဂရုမစိုက်ဘဲ ဒေါသတကြီးဖြင့် ရှေ့သို့ အတင်းအကျပ် တိုးဝင်သွားခြင်း", "Overdrive"],
+      ["ဘာမှ ဆက်မလုပ်နိုင်တော့ဘဲ တစ်နေရာတွင် လုံးဝ ရပ်တန့်ကာ လက်လျှော့လိုက်ခြင်း", "Shutdown"],
+      ["ဘေးကင်းမည့် ခိုနားရာကို ရှာဖွေပြီး မုန်တိုင်းဆဲသည်အထိ တည်ငြိမ်စွာ စောင့်ဆိုင်းခြင်း", "Regulated"]
+    ]
+  },
+  {
+    prompt: "ခရီးအဆုံးသို့ နီးကပ်လာချိန်တွင် သင့်ခန္ဓာကိုယ်၏ စွမ်းအင်များ လုံးဝ ကုန်ခမ်းလုနီးပါး ဖြစ်လာပြီး အသက်ရှူရပင် ခက်ခဲလာပါသည်။ အဲဒီအချိန်တွင် သင် မည်သို့ ဆုံးဖြတ်မည်နည်း...",
+    options: [
+      ["လဲပြိုသွားသည်အထိ ပန်းတိုင်ရောက်အောင် အံကြိတ်၍ အစွမ်းကုန် ဆက်သွားခြင်း", "Overdrive"],
+      ["ဝန်ထုပ်ဝန်ပိုးကို လွှတ်ချလိုက်ပြီး ခရီးစဉ်တစ်ခုလုံးကို စွန့်လွှတ်လိုက်ခြင်း", "Shutdown"],
+      ["ဝန်ထုပ်ဝန်ပိုး၏ အစိတ်အပိုင်းအချို့ကို လျှော့ချကာ အရှိန်လျှော့၍ ဖြည်းဖြည်းချင်း ဆက်သွားခြင်း", "Regulated"]
+    ]
+  }
+];
+
+/* PART 2 DATASET (8 BEHAVIORAL STATEMENTS) */
+const PART2_DATA = [
+  "အလုပ် သို့မဟုတ် ရည်မှန်းချက်တစ်ခုကို လုပ်ဆောင်နေစဉ် ခန္ဓာကိုယ်က အနားယူရန် သတိပေးနေသော်လည်း စိတ်က ဆက်လုပ်ခိုင်းနေသဖြင့် မိမိကိုယ်ကို အတင်းအကျပ် တွန်းအားပေးမိတတ်သည်။",
+  "ဖိစီးမှု သို့မဟုတ် ဖိအားများလွန်းသည့်အခါ ဘာမှ ဆက်မလုပ်ချင်တော့ဘဲ လုပ်ငန်းများကို လုံးဝ ရပ်တန့်ပစ်ချင်စိတ် ပေါ်လာတတ်သည်။",
+  "စိတ်ဖိစီးမှု မြင့်တက်လာချိန်တွင် အသေးစား ကိစ္စလေးများကိုပင် သည်းမခံနိုင်ဘဲ စိတ်တိုဒေါသထွက်ခြင်း သို့မဟုတ် အမြန်ဆုံး ရှောင်ထွက်ချင်စိတ် ဖြစ်ပေါ်တတ်သည်။",
+  "အလုပ်များလွန်း၍ စွမ်းအင်ကုန်ခမ်းနေချိန်၌ပင် အခြားသူများ၏ တောင်းဆိုမှုကို ငြင်းရခက်ကာ ထပ်မံ လက်ခံပေးမိတတ်သည်။",
+  "မနက်အိပ်ရာထချိန်မှစ၍ စိတ်ရောလူပါ လန်းဆန်းမှုမရှိဘဲ ရေရှည် ပင်ပန်းနွမ်းနယ်နေမှုကို ခံစားနေရတတ်သည်။",
+  "မိမိ လုပ်ဆောင်နေသည့် အရာများအတွက် တန်ဖိုးရှိမှန်း မသိတော့ဘဲ စိတ်ခံစားချက်များ ထုံထိုင်းခြောက်သွေ့သွားတတ်သည်။",
+  "အနားယူချိန် သို့မဟုတ် အိပ်စက်ချိန်များတွင်ပင် ဦးနှောက်က အလုပ်အကြောင်းကို ဆက်လက် တွေးတောနေဆဲ ဖြစ်နေတတ်သည်။",
+  "ရေရှည်ပန်းတိုင်များအတွက် လိုအပ်သော စွမ်းအင်နှင့် စိတ်အားထက်သန်မှုမှာ အချိန်အခါအလိုက် အလွန်အမင်း အတက်အကျ မြန်ဆန်နေတတ်သည်။"
+];
+
+const PART2_OPTIONS = [
+  "လုံးဝ မတူပါ",
+  "မတူပါ",
+  "မသေချာပါ / အလယ်အလတ်",
+  "တူပါသည်။",
+  "အလွန် တူပါသည်။"
+];
+
+/* PART 3 DATASET (CRISIS SCENARIOS) */
+const PART3_DATA = [
+  {
+    title: "မေးခွန်း ၁: စွမ်းအင် လုံးဝကုန်ခမ်းချိန် ပန်းတိုင်နှင့် ကျန်းမာရေး အကျပ်အတည်း",
+    scenario: "သင့်၏ ရေရှည်ပန်းတိုင် သို့မဟုတ် အရေးကြီးသော လုပ်ငန်းတစ်ခုကို အပြင်းအထန် လုပ်ဆောင်နေစဉ်အတွင်း ခန္ဓာကိုယ်က အလွန်အမင်း ပင်ပန်းနွမ်းနယ်လာပြီး စိတ်ပိုင်းဆိုင်ရာပါ ခြောက်သွေ့လာပါသည်။ သို့သော် လုပ်စရာရှိသည့် တာဝန်များကလည်း ကျန်ရှိနေဆဲ ဖြစ်ပါသည်။ အဲဒီအချိန်တွင် သင် မည်သို့ ဆုံးဖြတ်မည်နည်း။",
+    options: [
+      ["ကျန်းမာရေးကို ဂရုမစိုက်နိုင်တော့ဘဲ ပန်းတိုင်သို့ ရောက်သည်အထိ မိမိကိုယ်ကို အတင်းအကျပ် ဆက်လက် တွန်းအားပေး လုပ်ဆောင်မည်။", "Overdrive"],
+      ["ဖိအားများလွန်းသဖြင့် ဘာမှ ဆက်မလုပ်ချင်တော့ဘဲ အလုပ်အားလုံးကို ချက်ချင်း လက်လွှတ်ကာ လုံးဝ ရပ်တန့်ပစ်လိုက်မည်။", "Shutdown"],
+      ["လက်ရှိ အခြေအနေကို သတိပြုမိပြီး အရေးကြီးဆုံး ကိစ္စကိုသာ ချန်လှပ်ကာ ကျန်းမာရေးနှင့် စွမ်းအင် ပြန်ပြည့်ရန် ခေတ္တ အနားယူမည်။", "Regulated"]
+    ]
+  },
+  {
+    title: "မေးခွန်း ၂: ရုတ်တရက် ဖိအားပိလာပြီး ဦးနှောက် ခြောက်ခြားချိန်",
+    scenario: "လုပ်ငန်းခွင် သို့မဟုတ် ကိုယ်ပိုင်ဘဝတွင် ပြဿနာအမျိုးမျိုးနှင့် တာဝန်ဝတ္တရားများ တစ်ပြိုင်နက်တည်း ဝင်ရောက်လာပြီး ဦးနှောက်ထဲတွင် အတွေးများ ရှုပ်ထွေးကာ ဖိစီးမှု အလွန်အမင်း မြင့်တက်လာသည့်အခါ —",
+    options: [
+      ["စိတ်ထဲရှိသမျှ အလုပ်များကို အကုန် တစ်ပြိုင်နက် လိုက်လုပ်ရန် ကြိုးစားရင်း ပို၍ စိတ်ဖိစီးမှု ကြီးမားလာမည်။", "Overdrive"],
+      ["ပြဿနာများကို လုံးဝ မတွေးချင်တော့ဘဲ အဆက်အသွယ်ဖြတ်ကာ အရာရာကို ရှောင်လွှဲ ဖယ်ရှားပစ်မည်။", "Shutdown"],
+      ["အရေးအကြီးဆုံးနှင့် အရေးမကြီးဆုံးကို ခွဲခြားကာ တစ်ကြိမ်လျှင် တစ်ခုစီကိုသာ အေးဆေး တည်ငြိမ်စွာ ဖြေရှင်းမည်။", "Regulated"]
+    ]
+  },
+  {
+    title: "မေးခွန်း ၃: ပြန်လည်ထူထောင်ရေးနှင့် ရေရှည်ရပ်တည်ရန် ဆုံးဖြတ်ချက်",
+    scenario: "ပြင်းထန်သော စွမ်းအင်ကုန်ခမ်းမှုအခြေအနေမှ ပြန်လည်လွတ်မြောက်လာပြီးနောက် နောင်တွင် ဤကဲ့သို့ ထပ်မံ မဖြစ်ပွားစေရန်အတွက် သင် မည်ကဲ့သို့သော မဟာဗျူဟာကို ချမှတ်မည်နည်း။",
+    options: [
+      ["ယခင်အတိုင်းပင် ပန်းတိုင်အတွက် အပြည့်အဝ ဆက်လက် ကြိုးစားမည်၊ အနားယူခြင်းသည် အချိန်ဖြုန်းခြင်းဟု ယူဆမည်။", "Overdrive"],
+      ["ဖိစီးမှုများ မဖြစ်ပေါ်စေရန် ပန်းတိုင်အသစ်များ မချမှတ်တော့ဘဲ အရာရာကို လျှော့ချကာ လုံးဝ ဆုတ်ခွာသွားမည်။", "Shutdown"],
+      ["ကိုယ်ပိုင် စွမ်းအင် ကန့်သတ်ချက်ကို နားလည်လက်ခံပြီး အလုပ်နှင့် အနားယူမှုကို မျှတစွာ ထိန်းကျောင်းမည့် အလေ့အထကို တည်ဆောက်မည်။", "Regulated"]
+    ]
+  }
+];
+
+const blank = () => ({Overdrive:0, Shutdown:0, Regulated:0});
+let s1 = blank(), s2 = blank(), s3 = blank();
+let idx1 = 0, idx2 = 0, idx3 = 0, busy = false;
+let lastReportData = null;
+
+const $ = id => document.getElementById(id);
+
+const agreeChk = $('agree'), startBtn = $('startBtn');
+agreeChk.addEventListener('change', () => { startBtn.disabled = !agreeChk.checked; });
+startBtn.addEventListener('click', () => {
+  if(!agreeChk.checked) return;
+  s1 = blank(); idx1 = 0;
+  go('sWelcome', 'sPart1');
+  renderPart1();
+});
+
+function go(fromId, toId){
+  const f = $(fromId), t = $(toId);
+  f.classList.add('leaving');
+  setTimeout(()=>{ f.classList.remove('active','leaving'); t.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); },330);
+}
+
+function renderPart1(){
+  const it = PART1_DATA[idx1], n = idx1 + 1;
+  $('cur1').textContent = n;
+  $('qText1').textContent = it.prompt;
+
+  const promptBox = $('promptBox1');
+  const optsBox = $('opts1');
+  promptBox.style.display = 'block';
+  optsBox.className = 'opts blurred';
+  optsBox.innerHTML = '';
+
+  it.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.innerHTML = `<span class="n">${['၁','၂','၃'][i]}</span><span>${opt[0]}</span>`;
+    b.addEventListener('click', () => selectPart1(b, opt[1]));
+    optsBox.appendChild(b);
+  });
+
+  $('revealBtn1').onclick = () => {
+    promptBox.style.display = 'none';
+    optsBox.className = 'opts revealed';
+  };
+  busy = false;
+}
+
+function selectPart1(btn, tag){
+  if(busy) return; busy = true;
+  btn.classList.add('sel'); $('opts1').classList.add('locked');
+  if(s1[tag] !== undefined) s1[tag] += 1;
+
+  setTimeout(() => {
+    idx1++;
+    if(idx1 >= PART1_DATA.length){
+      idx2 = 0; s2 = blank();
+      go('sPart1', 'sPart2');
+      renderPart2();
+    } else renderPart1();
+  }, 520);
+}
+
+function renderPart2(){
+  const text = PART2_DATA[idx2], n = idx2 + 1;
+  $('cur2').textContent = n;
+  $('qText2').innerHTML = `<b>ဖော်ပြချက် (${n}/8):</b> ${text}`;
+
+  const box2 = $('opts2');
+  box2.className = 'opts revealed';
+  box2.innerHTML = '';
+
+  PART2_OPTIONS.forEach((optText, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.innerHTML = `<span class="n">${['၁','၂','၃','၄','၅'][i]}</span><span>${optText}</span>`;
+    b.addEventListener('click', () => selectPart2(b, i));
+    box2.appendChild(b);
+  });
+  busy = false;
+}
+
+function selectPart2(btn, scoreIdx){
+  if(busy) return; busy = true;
+  btn.classList.add('sel'); $('opts2').classList.add('locked');
+  if(scoreIdx >= 3) s2.Overdrive += 1;
+
+  setTimeout(() => {
+    idx2++;
+    if(idx2 >= PART2_DATA.length){
+      idx3 = 0; s3 = blank();
+      go('sPart2', 'sPart3');
+      renderPart3();
+    } else renderPart2();
+  }, 520);
+}
+
+function renderPart3(){
+  const it = PART3_DATA[idx3], n = idx3 + 1;
+  $('cur3').textContent = n;
+  $('scenarioTitle').textContent = it.title;
+  $('qText3').textContent = it.scenario;
+
+  const box3 = $('opts3');
+  box3.className = 'opts revealed';
+  box3.innerHTML = '';
+
+  it.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.innerHTML = `<span class="n">${['၁','၂','၃'][i]}</span><span>${opt[0]}</span>`;
+    b.addEventListener('click', () => selectPart3(b, opt[1]));
+    box3.appendChild(b);
+  });
+  busy = false;
+}
+
+function selectPart3(btn, tag){
+  if(busy) return; busy = true;
+  btn.classList.add('sel'); $('opts3').classList.add('locked');
+  if(s3[tag] !== undefined) s3[tag] += 1;
+
+  setTimeout(() => {
+    idx3++;
+    if(idx3 >= PART3_DATA.length){
+      calculateAndShowResults();
+      go('sPart3', 'sResults');
+    } else renderPart3();
+  }, 520);
+}
+
+function calculateAndShowResults(){
+  const totals = {
+    Overdrive: s1.Overdrive + s2.Overdrive + (s3.Overdrive * 2),
+    Shutdown:  s1.Shutdown  + (s3.Shutdown * 2),
+    Regulated: s1.Regulated + (s3.Regulated * 2)
+  };
+
+  const sorted = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+  const dom = sorted[0];
+  const sec = sorted[1] || 'Shutdown';
+
+  const profiles = {
+    Overdrive: {
+      tag: "စွမ်းအင်အကုန်ခံ တွန်းအားပေးသူ",
+      secondaryText: "အဓိက ပုံစံအပြင် သင့်ထံတွင် အလွန်အမင်း ဖိအားပိလာသည့်အခါ ဆက်လက် မရင်ဆိုင်နိုင်တော့ဘဲ အရာရာကို လုံးဝ စွန့်လွှတ်ကာ ရပ်တန့်သွားလိုသည့် မသိစိတ် တုံ့ပြန်မှုတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေသည်ကို တွေ့ရပါသည်။",
+      summary: "ရည်မှန်းချက်များအတွက် အနားမယူဘဲ အလွန်အမင်း အားထုတ်ကြိုးပမ်းတတ်သူ ဖြစ်သည်။ သို့သော် ခန္ဓာကိုယ်၏ သတိပေးချက်များကို လျစ်လျူရှု၍ အတင်းအကျပ် တွန်းအားပေးလွန်းသဖြင့် ရုပ်ပိုင်းနှင့် စိတ်ပိုင်းဆိုင်ရာ စွမ်းအင် အလွန်အမင်း ကုန်ခမ်းခြင်း (Burnout) ခံစားရလွယ်ပါသည်။",
+      p1: "မသိစိတ် ခရီးစဉ်အရ သင့်မသိစိတ်သည် အခက်အခဲနှင့် ဝန်ထုပ်ဝန်ပိုးများကို ရင်ဆိုင်ရာတွင် အနားယူရန်ထက် အရှိန်အကုန်သုံး၍ အတင်းအကျပ် တွန်းအားပေး တိုးဝင်သည့် လမ်းကြောင်းကို အလိုအလျောက် ရွေးချယ်တတ်သည်။",
+      p2: "အပြုအမူဆိုင်ရာ စိစစ်ချက်အရ လက်တွေ့ဘဝတွင် အနားယူရမည့် အချိန်၌ပင် အပြစ်ရှိသလို ခံစားရပြီး ခန္ဓာကိုယ်၏ သတိပေးချက်များကို လျစ်လျူရှုကာ အလုပ်များကို ဆက်လက် တိုးလုပ်နေတတ်သည်ကို တွေ့ရသည်။",
+      p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် ဖိအားနှင့် စွမ်းအင်ကုန်ခမ်းမှုများ ကြုံလာပါက ကျန်းမာရေးထက် ပန်းတိုင်ရောက်ရှိရေးကိုသာ ရှေ့တန်းတင်၍ အံကြိတ် ရင်းနှီးလေ့ရှိသည်။"
+    },
+    Shutdown: {
+      tag: "ဖိစီးမှုလွန်ကဲ၍ ရပ်တန့်သွားသူ",
+      secondaryText: "အဓိက ရပ်တန့်ရှောင်လွှဲတတ်သည့် ပုံစံအပြင် အချို့အခြေအနေများတွင် စွမ်းအင်အကုန်ခံ တွန်းအားပေးလိုစိတ် သို့မဟုတ် မျှတစွာ ပြန်လည်ထိန်းကျောင်းလိုစိတ် တစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေပါသည်။",
+      summary: "စိတ်ဖိစီးမှုနှင့် ဖိအားများ အလွန်အမင်း မြင့်တက်လာသည့်အခါ ရှေ့ဆက် မရင်ဆိုင်နိုင်တော့ဘဲ စွမ်းအင်များ ရုတ်တရက် ကျဆင်းကာ ရပ်တန့်သွားတတ်သူ ဖြစ်သည်။ အလုပ်များကို လုံးဝ လက်လွှတ်လိုက်ခြင်း သို့မဟုတ် ရှောင်လွှဲသွားခြင်းဖြင့် မိမိကိုယ်ကို ကာကွယ်တတ်ပါသည်။",
+      p1: "မသိစိတ် ခရီးစဉ်အရ အတားအဆီးများနှင့် ကြုံရသည့်အခါ သင့်မသိစိတ်သည် ဆက်လက် ရင်ဆိုင်ခြင်းထက် တိတ်ဆိတ်စွာ ရပ်တန့်သွားခြင်း သို့မဟုတ် လက်လျှော့လိုက်ခြင်းကို ရွေးချယ်တတ်သည်။",
+      p2: "အပြုအမူဆိုင်ရာ စိစစ်ချက်အရ ဖိအားများလာပါက ဦးနှောက်ထဲတွင် အတွေးများ ရှုပ်ထွေးသွားပြီး ဘာမှ ဆက်မလုပ်ချင်တော့ဘဲ ရှောင်ထွက်သွားလိုသည့် သဘောထားမျိုး ရှိနေသည်။",
+      p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် စွမ်းအင်ကုန်ခမ်းလာပါက ပြဿနာများကို ရင်မဆိုင်တော့ဘဲ အရာရာကို လွှတ်ချကာ လုံးဝ ဆုတ်ခွာသွားလေ့ရှိသည်။"
+    },
+    Regulated: {
+      tag: "စွမ်းအင်ကို မျှတစွာ ထိန်းကျောင်းသူ",
+      secondaryText: "အဓိက မျှတစွာ ထိန်းကျောင်းနိုင်သည့် ပုံစံအပြင် ဖိအားအလွန်များချိန်တွင် တွန်းအားပေးမိခြင်း သို့မဟုတ် ရပ်တန့်လိုခြင်း ပုံစံတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး တွေ့ရှိရပါသည်။",
+      summary: "မိမိ၏ စွမ်းအင် ကန့်သတ်ချက်ကို သတိထားမိပြီး အလုပ်နှင့် အနားယူမှုကို စနစ်တကျ မျှတစွာ ထိန်းကျောင်းနိုင်သူ ဖြစ်သည်။ ရေရှည်ပန်းတိုင်များအတွက် ခိုင်မာသော အရှိန်ဖြင့် သွားရောက်နိုင်ပါသည်။",
+      p1: "မသိစိတ် ခရီးစဉ်အရ ခရီးလမ်းခက်ခဲချိန်တွင် မိမိစွမ်းအင်ကို စနစ်တကျ ခွဲဝေသုံးစွဲသည့် လမ်းကြောင်းကို ရွေးချယ်ခဲ့သည်။",
+      p2: "အပြုအမူဆိုင်ရာ စိစစ်ချက်အရ အနားယူခြင်းနှင့် အလုပ်လုပ်ခြင်းကြားတွင် စည်းနိမိတ်ကို ကျန်းမာစွာ သတ်မှတ်နိုင်စွမ်း ရှိသည်။",
+      p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် ဖိအားများလာပါက အရေးကြီးသည်များကို သီးခြားခွဲထုတ်၍ တည်ငြိမ်စွာ ဖြေရှင်းတတ်သည်။"
+    }
+  };
+
+  const p = profiles[dom] || profiles.Overdrive;
+  const secProfile = profiles[sec] || profiles.Shutdown;
+  lastReportData = { p, secProfile, totals };
+
+  try {
+    let courseState = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}');
+    courseState.modules = courseState.modules || {};
+    courseState.modules.part6 = {
+      dominant: dom,
+      secondary: sec,
+      title: p.tag,
+      totals,
+      completedAt: new Date().toISOString()
+    };
+    courseState.updatedAt = new Date().toISOString();
+    localStorage.setItem('DASSY_MASTER_COURSE_STATE', JSON.stringify(courseState));
+  } catch(e) {}
+
+  $('resultsContent').innerHTML = `
+    <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(233,216,166,.08);">
+      <span class="arch-tag">အဓိက စွမ်းအင်နှင့် ဖိစီးမှု ပုံစံ (Dominant Stress & Burnout Profile)</span>
+      <h2 style="color:var(--gold); margin:6px 0;">${p.tag}</h2>
+      <p style="font-size:0.95rem; line-height:1.8; color:var(--text);">${p.summary}</p>
+    </div>
+
+    <h3 style="color:var(--gold); margin:20px 0 10px;">📌 အပိုင်းလိုက် အသေးစိတ် သုံးသပ်ချက်များ</h3>
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:4px;">I. အပိုင်း (၁) - မသိစိတ်ခရီးစဉ် သုံးသပ်ချက်</h4>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--muted);">${p.p1}</p>
+    </div>
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:4px;">II. အပိုင်း (၂) - အပြုအမူဆိုင်ရာ စိစစ်ချက်</h4>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--muted);">${p.p2}</p>
+    </div>
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:4px;">III. အပိုင်း (၃) - အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်</h4>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--muted);">${p.p3}</p>
+    </div>
+
+    <div class="result-card" style="border:1px solid var(--emerald); background:rgba(47,212,154,.06);">
+      <span class="arch-tag" style="background:var(--emerald); color:#090514;">ဒုတိယ အားကောင်းသော ပုံစံ (Secondary Archetype)</span>
+      <h3 style="color:var(--emerald); margin:6px 0;">${secProfile.tag}</h3>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--text);">${p.secondaryText}</p>
+    </div>
+
+    <h3 style="color:var(--gold); margin:20px 0 10px;">🗺️ လက်တွေ့ မဟာဗျူဟာ လမ်းပြမြေပုံ (Strategic Roadmap)</h3>
+    
+    <div class="result-card">
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--text); margin-bottom:10px;">
+        <b>အဆင့် ၁: အာရုံကြောစနစ် ပြန်လည်တည်ငြိမ်စေခြင်း -</b> စိတ်ဖိစီးမှု မြင့်တက်လာပါက ခန္ဓာကိုယ်ကို အနားပေးရန်အတွက် တိုတောင်းသော အသက်ရှူလေ့ကျင့်ခန်းများ ပြုလုပ်ပါ။ အနားယူခြင်းသည် အချိန်ဖြုန်းခြင်း မဟုတ်ဘဲ ရေရှည်အတွက် စွမ်းအင်ဖြည့်တင်းခြင်းဖြစ်ကြောင်း လက်ခံပါ။
+      </p>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--text); margin-bottom:10px;">
+        <b>အဆင့် ၂: စွမ်းအင် ခွဲဝေသုံးစွဲခြင်း -</b> တစ်နေ့တာ လုပ်ဆောင်ရမည့် တာဝန်များကို အရေးကြီးအလိုက် ဦးစားပေး ခွဲခြားပါ။ မိမိ၏ စွမ်းအင် ကန့်သတ်ချက်ထက် ပိုမို၍ အတင်းအကျပ် တွန်းအားပေး လုပ်ဆောင်ခြင်းမှ ရှောင်ကြဉ်ပါ။
+      </p>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--text);">
+        <b>အဆင့် ၃: ရေရှည် ခိုင်မာသော စည်းနိမိတ် ချမှတ်ခြင်း -</b> အလုပ်လုပ်ချိန်နှင့် အနားယူချိန်ကြားတွင် ပြတ်သားသော နယ်နိမိတ်ကို ချမှတ်ပါ။ ပိတ်ရက်များနှင့် အနားယူချိန်များတွင် အလုပ်နှင့် ပတ်သက်သော စိုးရိမ်မှုများကို ဘေးဖယ်ထားသည့် အလေ့အထကို ကျင့်သုံးပါ။
+      </p>
+    </div>
+  `;
+}
+
+function wrapLines(ctx, text, maxW){
+  const out = [];
+  for(const para of String(text || '').split('\n')){
+    if(!para.trim()){ out.push(''); continue; }
+    const tokens = para.includes(' ') ? para.split(/(\s+)/) : Array.from(para);
+    let cur = '';
+    for(const tok of tokens){
+      const test = cur + tok;
+      if(ctx.measureText(test).width <= maxW || !cur) cur = test;
+      else { out.push(cur.trimEnd()); cur = tok.trimStart(); }
+    }
+    if(cur.trim()) out.push(cur.trimEnd());
+  }
+  return out;
+}
+
+$('downloadPngBtn').addEventListener('click', () => {
+  if(!lastReportData) calculateAndShowResults();
+  const { p, secProfile } = lastReportData;
+  const font = "'Pyidaungsu','Noto Sans Myanmar','Padauk','Myanmar Text',sans-serif";
+  const blocks = [
+    { h: `အဓိက ပုံစံ · ${p.tag}`, b: p.summary },
+    { h: "I. အပိုင်း (၁) - မသိစိတ်ခရီးစဉ် သုံးသပ်ချက်", b: p.p1 },
+    { h: "II. အပိုင်း (၂) - အပြုအမူဆိုင်ရာ စိစစ်ချက်", b: p.p2 },
+    { h: "III. အပိုင်း (၃) - အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်", b: p.p3 },
+    { h: `ဒုတိယ အားကောင်းသော ပုံစံ · ${secProfile.tag}`, b: p.secondaryText },
+    {
+      h: "🗺️ လက်တွေ့ မဟာဗျူဟာ လမ်းပြမြေပုံ",
+      b: "အဆင့် ၁: အာရုံကြောစနစ် ပြန်လည်တည်ငြိမ်စေခြင်း - စိတ်ဖိစီးမှု မြင့်တက်လာပါက ခန္ဓာကိုယ်ကို အနားပေးရန်အတွက် တိုတောင်းသော အသက်ရှူလေ့ကျင့်ခန်းများ ပြုလုပ်ပါ။ အနားယူခြင်းသည် အချိန်ဖြုန်းခြင်း မဟုတ်ဘဲ ရေရှည်အတွက် စွမ်းအင်ဖြည့်တင်းခြင်းဖြစ်ကြောင်း လက်ခံပါ။\n\nအဆင့် ၂: စွမ်းအင် ခွဲဝေသုံးစွဲခြင်း - တစ်နေ့တာ လုပ်ဆောင်ရမည့် တာဝန်များကို အရေးကြီးအလိုက် ဦးစားပေး ခွဲခြားပါ။ မိမိ၏ စွမ်းအင် ကန့်သတ်ချက်ထက် ပိုမို၍ အတင်းအကျပ် တွန်းအားပေး လုပ်ဆောင်ခြင်းမှ ရှောင်ကြဉ်ပါ။\n\nအဆင့် ၃: ရေရှည် ခိုင်မာသော စည်းနိမိတ် ချမှတ်ခြင်း - အလုပ်လုပ်ချိန်နှင့် အနားယူချိန်ကြားတွင် ပြတ်သားသော နယ်နိမိတ်ကို ချမှတ်ပါ။ ပိတ်ရက်များနှင့် အနားယူချိန်များတွင် အလုပ်နှင့် ပတ်သက်သော စိုးရိမ်မှုများကို ဘေးဖယ်ထားသည့် အလေ့အထကို ကျင့်သုံးပါ।"
+    }
+  ];
+
+  const W = 1080, pad = 64, cw = W - pad * 2, lh = 34;
+  const mc = document.createElement('canvas').getContext('2d');
+  const prepared = blocks.map(blk => {
+    mc.font = `700 24px ${font}`;
+    const hl = wrapLines(mc, blk.h, cw - 44);
+    mc.font = `400 21px ${font}`;
+    const bl = wrapLines(mc, blk.b, cw - 44);
+    const bh = 32 + hl.length * 34 + bl.length * lh + 26;
+    return { hl, bl, bh };
+  });
+
+  const H = 200 + prepared.reduce((s, x) => s + x.bh + 18, 0) + 84;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#160a29');
+  bg.addColorStop(0.55, '#090514');
+  bg.addColorStop(1, '#261a0a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(233,216,166,.45)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e9d8a6';
+  ctx.font = `700 20px ${font}`;
+  ctx.fillText('DASSY DIGITAL LIBRARY · MODULE 6', W / 2, 72);
+
+  ctx.fillStyle = '#f3efe2';
+  ctx.font = `700 30px ${font}`;
+  ctx.fillText('စစ်ဆေးမှု ရလဒ်နှင့် လက်တွေ့ မဟာဗျူဟာ လမ်းပြမြေပုံ', W / 2, 118);
+
+  ctx.fillStyle = 'rgba(243,239,226,.72)';
+  ctx.font = `400 19px ${font}`;
+  ctx.fillText('Nervous System Stress Threshold & Strategic Roadmap Report', W / 2, 154);
+
+  let y = 192;
+  ctx.textAlign = 'left';
+  for(const item of prepared){
+    ctx.fillStyle = 'rgba(255,255,255,.06)';
+    ctx.fillRect(pad, y, cw, item.bh);
+    ctx.strokeStyle = 'rgba(233,216,166,.28)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(pad, y, cw, item.bh);
+
+    let ty = y + 36;
+    ctx.fillStyle = '#e9d8a6';
+    ctx.font = `700 24px ${font}`;
+    for(const l of item.hl){ ctx.fillText(l, pad + 22, ty); ty += 34; }
+
+    ty += 4;
+    ctx.fillStyle = '#f3efe2';
+    ctx.font = `400 21px ${font}`;
+    for(const l of item.bl){
+      if(l === ''){ ty += 12; continue; }
+      ctx.fillText(l, pad + 22, ty); ty += lh;
+    }
+    y += item.bh + 18;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(243,239,226,.72)';
+  ctx.font = `400 18px ${font}`;
+  ctx.fillText('© 2026 DASSY DIGITAL LIBRARY · MODULE 6', W / 2, H - 36);
+
+  const a = document.createElement('a');
+  a.download = 'DASSY-Module-6-Result.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+});
+
+$('restartBtn').addEventListener('click', () => {
+  sessionStorage.clear();
+  location.reload();
+});
+</script>
+</body>
+</html>

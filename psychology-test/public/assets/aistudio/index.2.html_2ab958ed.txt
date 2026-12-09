@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DASSY Digital Library · Module 2: Shadow Work & Limiting Beliefs (Complete)</title>
+<style>
+/* ============ DESIGN TOKENS (ROYAL OBSIDIAN PALETTE) ============ */
+:root{
+  --bg:#090514; --bg2:#160a29;
+  --gold:#e9d8a6; --gold-d:#c9a95c; --violet:#b892ff; --emerald:#a78bfa;
+  --text:#f3efe2; --muted:rgba(243,239,226,.68);
+  --glass:rgba(255,255,255,.07); --glass-h:rgba(255,255,255,.13);
+  --font:'Pyidaungsu','Noto Sans Myanmar','Padauk','Myanmar Text',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:var(--font);color:var(--text);line-height:1.85;
+  background:radial-gradient(1200px 700px at 15% -10%,#2b1055 0%,transparent 60%),
+             radial-gradient(900px 700px at 100% 110%,#5a4a1a 0%,transparent 55%),
+             linear-gradient(160deg,var(--bg2),var(--bg));
+  background-attachment:fixed;overflow-x:hidden;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.orb.a{width:340px;height:340px;background:#7b2cbf;top:8%;left:-80px}
+.orb.b{width:300px;height:300px;background:#c9a95c;bottom:6%;right:-70px;animation-delay:-7s;opacity:.3}
+@keyframes drift{to{transform:translate(50px,-40px) scale(1.15)}}
+
+.app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 16px 48px}
+.brand{text-align:center;color:var(--gold);letter-spacing:.14em;font-size:.8rem;margin:6px 0 18px;opacity:.9}
+
+.glass{
+  position:relative;border-radius:28px;
+  background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.35);
+  box-shadow:0 20px 40px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.3),
+             inset 0 1px 2px rgba(255,255,255,.2),inset 0 -12px 24px rgba(184,146,255,.06);
+  overflow:hidden;
+}
+.glass::before{content:"";position:absolute;inset:0 0 auto 0;height:48%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),transparent);border-radius:28px 28px 60% 60%/28px 28px 24px 24px}
+.pad{padding:28px 22px}
+@media(min-width:640px){.pad{padding:40px 44px}}
+
+.step{display:none}
+.step.active{display:block;animation:enter .6s cubic-bezier(.2,.8,.2,1)}
+.step.leaving{animation:leave .35s ease forwards}
+@keyframes enter{from{opacity:0;transform:translateY(24px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes leave{to{opacity:0;transform:translateY(-14px) scale(.98);filter:blur(6px)}}
+
+h1{font-size:clamp(1.25rem,4.6vw,1.7rem);line-height:1.6;color:var(--gold);font-weight:700;text-shadow:0 0 24px rgba(233,216,166,.35)}
+h2{font-size:clamp(1.1rem,3.8vw,1.35rem);line-height:1.5;color:var(--gold);font-weight:600;margin-bottom:10px}
+.sub{color:var(--muted);margin-top:4px;font-size:.95rem}
+
+.warn{display:flex;gap:12px;margin:18px 0 16px;padding:16px;border-radius:18px;
+  background:rgba(233,216,166,.09);border:1px solid rgba(233,216,166,.35);border-top-color:rgba(233,216,166,.6);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.15),0 0 24px rgba(201,169,92,.12);font-size:.95rem;line-height:1.75}
+.warn i{font-style:normal;font-size:1.3rem;flex:none}
+.rules{list-style:none;margin:14px 0 22px;display:grid;gap:10px}
+.rules li{padding:12px 16px;border-radius:16px;background:var(--glass);border:1px solid rgba(255,255,255,.08);
+  border-top-color:rgba(255,255,255,.22);font-size:.95rem;color:var(--muted)}
+.rules b{color:var(--gold);display:block;font-weight:600}
+.check{display:flex;gap:14px;align-items:flex-start;cursor:pointer;padding:16px;border-radius:18px;
+  background:var(--glass);border:1px solid rgba(255,255,255,.14);transition:.3s}
+.check:hover{background:var(--glass-h);box-shadow:0 0 22px rgba(233,216,166,.2)}
+.check input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:26px;height:26px;border-radius:99px;margin-top:4px;border:1.5px solid var(--gold);
+  background:rgba(0,0,0,.25);display:grid;place-items:center;transition:.3s;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.box svg{width:16px;height:16px;stroke:#1a1405;stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:.35s}
+.check input:checked+.box{background:linear-gradient(145deg,#f6e9bd,#c9a95c);box-shadow:0 0 18px rgba(233,216,166,.6)}
+.check input:checked+.box svg{stroke-dashoffset:0}
+.check span.t{font-size:.95rem}
+
+.btn{display:block;width:100%;margin-top:24px;padding:16px 22px;border:0;border-radius:20px;cursor:pointer;
+  font:700 1.05rem var(--font);color:#1b1505;
+  background:linear-gradient(180deg,#fbf0c9,#e0c680 50%,#b99445);
+  border-top:1px solid rgba(255,255,255,.8);
+  box-shadow:0 14px 30px rgba(201,169,92,.35),0 4px 8px rgba(0,0,0,.3),inset 0 1px 2px rgba(255,255,255,.7);
+  transition:transform .3s,box-shadow .3s,filter .3s}
+.btn:hover:not(:disabled){transform:translateY(-4px);box-shadow:0 20px 40px rgba(233,216,166,.45),0 4px 8px rgba(0,0,0,.3),inset 0 1px 2px rgba(255,255,255,.7)}
+.btn:disabled{cursor:not-allowed;filter:grayscale(.9) brightness(.55);box-shadow:none;opacity:.7}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--gold);border:1px solid rgba(233,216,166,.4);box-shadow:none}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn-row .btn{flex:1 1 220px;margin-top:0}
+
+/* Part 1 Styles */
+.shadow-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 6px;
+  margin-top: 18px;
+}
+.shadow-cards-grid::-webkit-scrollbar { width: 6px; }
+.shadow-cards-grid::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px; }
+.shadow-cards-grid::-webkit-scrollbar-thumb { background: rgba(233,216,166,0.3); border-radius: 10px; }
+
+.shadow-card {
+  background: linear-gradient(155deg, rgba(255,255,255,.09), rgba(255,255,255,.02));
+  border: 1px solid rgba(255,255,255,.12);
+  border-top: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  text-align: left;
+}
+.shadow-card:hover { transform: translateY(-3px); border-color: rgba(233,216,166,0.55); box-shadow: 0 10px 25px rgba(0,0,0,0.45); }
+.shadow-card.selected { background: linear-gradient(155deg, rgba(233,216,166,0.22), rgba(184,146,255,0.15)); border-color: var(--gold); box-shadow: 0 0 24px rgba(233,216,166,0.45); }
+.shadow-card.selected::after {
+  content: attr(data-rank);
+  position: absolute; top: 14px; right: 14px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(145deg,#f6e9bd,#c9a95c);
+  color: #1a1405; font-weight: bold; font-size: 0.9rem;
+  display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+/* Part 2 Styles */
+.matrix-container { max-height: 500px; overflow-y: auto; padding-right: 4px; margin-top: 16px; }
+.matrix-container::-webkit-scrollbar { width: 6px; }
+.matrix-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px; }
+.matrix-container::-webkit-scrollbar-thumb { background: rgba(233,216,166,0.3); border-radius: 10px; }
+
+.matrix-item { background: var(--glass); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+.matrix-question { font-size: 0.98rem; margin-bottom: 12px; color: var(--text); line-height: 1.7; }
+.likert-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+@media(max-width:540px){ .likert-options { grid-template-columns: 1fr; gap: 8px; } }
+.likert-btn {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 12px; padding: 8px 4px; color: var(--muted); font-size: 0.8rem;
+  cursor: pointer; text-align: center; transition: .25s;
+}
+.likert-btn:hover { background: rgba(233,216,166,.15); color: var(--gold); border-color: rgba(233,216,166,.4); }
+.likert-btn.selected { background: linear-gradient(145deg,#f6e9bd,#c9a95c); color: #1a1405; font-weight: bold; border-color: var(--gold); box-shadow: 0 0 12px rgba(233,216,166,0.5); }
+
+/* Part 3 Styles */
+.scenario-box {
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.scenario-title {
+  color: var(--gold);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  line-height: 1.7;
+}
+.option-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.option-btn:hover {
+  background: rgba(233,216,166,.15);
+  border-color: rgba(233,216,166,.4);
+  transform: translateX(4px);
+}
+.option-btn.selected {
+  background: linear-gradient(155deg, rgba(233,216,166,0.25), rgba(184,146,255,0.15));
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 16px rgba(233,216,166,.3);
+  font-weight: 600;
+}
+
+.counter-badge {
+  display: inline-block; padding: 4px 14px; border-radius: 99px;
+  font-size: 0.85rem; color: var(--gold); background: rgba(233,216,166,.1);
+  border: 1px solid rgba(233,216,166,.3); margin-bottom: 10px;
+}
+
+.result-card{ text-align:left; margin:20px 0; padding:22px; border-radius:22px; background:rgba(255,255,255,.05); border:1px solid rgba(233,216,166,.3); box-shadow:0 10px 30px rgba(0,0,0,.3); }
+.arch-tag{ display:inline-block; padding:4px 12px; border-radius:99px; font-size:.8rem; color:#1a1405; background:var(--gold); font-weight:700; margin-bottom:8px; }
+.result-section-title { color: var(--gold); font-size: 1.05rem; font-weight: 600; margin-top: 14px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+
+<main class="app">
+  <div class="brand">DASSY DIGITAL LIBRARY · MODULE 2</div>
+
+  <!-- ===== STEP 1 : MODULE 2 DISCLAIMER (PART 1 START) ===== -->
+  <section id="s1" class="step active">
+    <div class="glass pad">
+      <h1>Module 2: အရိပ်စွမ်းအားနှင့် ကန့်သတ်ယုံကြည်ချက်များ</h1>
+      <p class="sub">Shadow Work & Limiting Beliefs Assessment</p>
+
+      <div class="warn">
+        <i>⚠️</i>
+        <div>
+  <b style="color:var(--gold); display:block; margin-bottom:4px;">အရေးကြီးသော သတိပေးချက် (Shadow Work Disclaimer)</b>
+  ဤဆန်းစစ်ချက်သည် လူအများရှေ့တွင် မိမိကိုယ်ကို ယဉ်ကျေးလိမ္မာသူ၊ အပြစ်ကင်းစင်သူအဖြစ် ပြသရမည့် စာမေးပွဲ မဟုတ်ပါ။ သင့်မသိစိတ်ထဲတွင် လက်မခံချင်၍ ဖုံးကွယ်ထားခဲ့သော အမှောင်ဖက်စွန်းများနှင့် အတိတ်က စိတ်ဒဏ်ရာများကို ရဲရဲဝံ့ဝံ့ ဝန်ခံဖော်ထုတ်ရန် ဖြစ်သည်။
+  <br><br>
+  <b>ဥပမာ — အနီးကပ်ဆက်ဆံရေးမှာ သဘောထားကွဲလွဲမှု ဖြစ်လာတဲ့အခါ：</b>
+  <br><br>
+  • <b>Ideal Self (ဖြစ်ချင်တဲ့ စံပြပုံစံ):</b> "ငါတို့ နှစ်ဦးစလုံး အေးဆေးစွာ ထိုင်ပြီး တစ်ယောက်စကား တစ်ယောက် နားထောင်ကာ အပြေလည်ဆုံး ဆွေးနွေးဖြေရှင်းမည်။" (ဒါက ကိုယ်ဖြစ်ချင်တဲ့ စိတ်ကူးထဲက ပုံရိပ်ပါ)
+  <br><br>
+  • <b>Real Self (တကယ် ပြုမူမိတဲ့ အမှန်တရား):</b> "စိတ်တိုပြီး စကားမပြောဘဲ နေလိုက်မိသည်။ ဖုန်းပိတ်ထားလိုက်သည် (သို့မဟုတ်) စိတ်ရှုပ်ပြီး ခေါင်းရှောင်ထွက်သွားတတ်သည်။" (ဒါက မသိစိတ်က တကယ်တုံ့ပြန်မိတဲ့ အမှန်တရားပါ)
+  <br><br>
+  ထို့ကြောင့် <b>Ideal Self</b> ကို လုံးဝ မရွေးချယ်ပါနှင့်။ <b>Real Self</b> ၏ အမှန်တရားကိုသာ အရိုးသားဆုံး ရွေးချယ်ပါ။ သို့မှသာ သင့်မသိစိတ်၏ စစ်မှန်သော ဟာကွက်ကို ဖော်ထုတ်ပြီး ပြန်လည် ကုစားနိုင်မည် ဖြစ်သည်။
+</div>
+      </div>
+
+      <ul class="rules">
+        <li><b>ဟန်ဆောင်ခြင်းမရှိဘဲ ဖြေဆိုပါ</b>လူအများ နှစ်သက်မည့် အဖြေကို မရွေးဘဲ မသိစိတ်၏ စစ်မှန်သော တုံ့ပြန်မှုကိုသာ ရွေးချယ်ပါ။</li>
+        <li><b>မိမိကိုယ်ကို ရိုးသားစွာ ရင်ဆိုင်ပါ</b>မိမိ မုန်းတီးသော အမူအကျင့်များသည် မိမိမသိစိတ်၏ ဖုံးကွယ်ထားသော အရိပ်များ ဖြစ်နိုင်ကြောင်း လက်ခံပါ။</li>
+      </ul>
+
+      <label class="check" for="agree">
+        <input type="checkbox" id="agree">
+        <span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span class="t">ဤအရာသည် မိမိ၏ မသိစိတ် အမှောင်ဖက်စွန်းများကို တူးဖော်ရမည့် ဆန်းစစ်ချက် ဖြစ်ကြောင်း နားလည်ပြီး အရိုးသားဆုံး ဖြေဆိုရန် သဘောတူပါသည်။</span>
+      </label>
+
+      <button class="btn" id="startBtn" disabled>[စတင်မည်]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 2 : PART 1 (THE MIRROR OF SHADOWS ACTIVITY) ===== -->
+  <section id="s2" class="step">
+    <div class="glass pad">
+      <span class="counter-badge" id="counterBadge">ရွေးချယ်မှု: ၀ / ၃ ခု</span>
+      <h2>အပိုင်း (၁) · မသိစိတ်</h2>
+      <p class="sub">နေ့စဉ်ဘဝနှင့် ဆက်ဆံရေးများတွင် သင့်ကို အစအဆုံး အနှောင့်အယှက် အပေးဆုံး သို့မဟုတ် အထိခိုက်ဆုံးဖြစ်စေသည့် ကတ်ပြား (၃) ခုကို အစဉ်လိုက် ရွေးချယ်ပါ (၁ မှ ၃ ထိ နံပါတ်စနစ်ဖြင့် မှတ်သားပါမည်)။</p>
+      
+      <div id="cardContainer" class="shadow-cards-grid"></div>
+
+      <button class="btn" id="confirmPart1Btn" disabled>[ရလဒ်]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 3 : PART 1 RESULT DISPLAY ===== -->
+  <section id="s3" class="step">
+    <div class="glass pad" style="text-align:center;">
+      <div style="font-size:2.4rem; margin-bottom:10px;">✦</div>
+      <h1>အပိုင်း (၁) သုံးသပ်ချက် ရလဒ်</h1>
+      <p class="sub">The Mirror of Shadows Profile</p>
+
+      <div id="part1ResultDisplay"></div>
+
+      <button class="btn" id="toPart2Btn" style="margin-top:20px;">[အပိုင်း (၂) သို့ ဆက်သွားမည်]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 4 : PART 2 (CORE EMOTIONAL WOUNDS MATRIX) ===== -->
+  <section id="s4" class="step">
+    <div class="glass pad">
+      <span class="counter-badge" id="woundCounter">ဖြေဆိုပြီး: ၀ / ၈ ခု</span>
+      <h2>အပိုင်း (၂) · စိတ်ဒဏ်ရာခွဲခြမ်းစိတ်ဖြာခြင်း</h2>
+      <p class="sub">အောက်ပါ ဖော်ပြချက်များသည် သင့်၏ အတိတ် စိတ်ဒဏ်ရာများနှင့် မည်မျှ ထပ်တူကျသည်ကို (၁ မှ ၅ ထိ) အဆင့်သတ်မှတ် ဖြေဆိုပါ။</p>
+      
+      <div id="matrixContainer" class="matrix-container"></div>
+
+      <button class="btn" id="confirmPart2Btn" disabled>[အသေးစိတ် ရလဒ်]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 5 : PART 2 DETAILED RESULT DISPLAY ===== -->
+  <section id="s5" class="step">
+    <div class="glass pad" style="text-align:center;">
+      <div style="font-size:2.4rem; margin-bottom:10px;">✦</div>
+      <h1>အပိုင်း (၂) အသေးစိတ် သုံးသပ်ချက် ရလဒ်</h1>
+      <p class="sub">Core Emotional Wounds Deep Psychological Profile</p>
+
+      <div id="part2ResultDisplay"></div>
+
+      <button class="btn" id="toPart3Btn" style="margin-top:20px;">[ဆက်သွားမည်]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 6 : PART 3 (BREAKING LIMITING BELIEFS SCENARIOS) ===== -->
+  <section id="s6" class="step">
+    <div class="glass pad">
+      <span class="counter-badge" id="scenarioCounter">မေးခွန်း: ၁ / ၄ ခု</span>
+      <h2>အပိုင်း (၃) · မိမိကိုယ်ကို ကန့်သတ်ချည်နှောင်ထားသော စိတ်စွဲလမ်းမှုများကို ဖြိုခွဲခြင်း</h2>
+      <p class="sub">ကန့်သတ်ယုံကြည်ချက်များကို ဖြိုခွင်းခြင်း</p>
+      
+      <div id="scenarioContainer"></div>
+
+      <button class="btn" id="nextScenarioBtn" disabled>[နောက်တစ်ခုသို့]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 7 : PART 3 FINAL RESULTS ===== -->
+  <section id="s7" class="step">
+    <div class="glass pad" style="text-align:center;">
+      <div style="font-size:2.4rem; margin-bottom:10px;">✦</div>
+      <h1>အပိုင်း (၃) အသေးစိတ် သုံးသပ်ချက်နှင့် လမ်းညွှန်ချက်</h1>
+      <p class="sub">Limiting Beliefs Breakdown & Reframing Guide</p>
+
+      <div id="part3ResultDisplay"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="dlPngBtn" type="button">[ ရလဒ် (PNG) Download လုပ်မည် ]</button>
+        <button class="btn ghost" id="restartBtn" type="button">[ ပြန်လည်စမ်းသပ်မယ် ]</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* =====================================================
+   DATA & LOGIC FOR ALL 3 PARTS
+   ===================================================== */
+const SHADOW_CARDS_DATA = [
+  { 
+    id: "C1", title: "(ချုပ်ကိုင်စိုးမိုးလိုသူ)", 
+    desc: "အရာရာကို မိမိလက်ထဲတွင် အမြဲချုပ်ကိုင်ထားချင်ပြီး၊ အခြားသူများ၏ လုပ်ဆောင်ပုံကို မယုံကြည်နိုင်ဘဲ လိုက်လံစွက်ဖက် ထိန်းချုပ်နေတတ်သည့် မသိစိတ်ဗီဇ။",
+    analysis: "သင့်မသိစိတ်သည် အရာရာကို ထိန်းချုပ်မှု လွတ်သွားမည်ကို အလွန်အမင်း ကြောက်ရွံ့နေသည်။ အခြားသူများကို မယုံကြည်နိုင်ဘဲ အရာရာကို ကိုယ်တိုင် ချုပ်ကိုင်ချင်ခြင်းသည် မိမိအတွင်းစိတ်ထဲမှ မလုံခြုံမှုကို ဖုံးကွယ်ထားသော အရိပ်တစ်ခု ဖြစ်သည်။"
+  },
+  { 
+    id: "C2", title: "(အပြစ်တင်ခံရသူ / သနားစရာလုပ်သူ)", 
+    desc: "မည်သည့်အခါမျှ တာဝန်ယူမှုမရှိဘဲ မိမိကြုံရသမျှ အစစအရာရာအတွက် အခြားသူများကိုသာ အပြစ်တင်ကာ သနားစရာလုပ်ပြီး အကြင်နာခံယူနေတတ်ခြင်း။",
+    analysis: "သင့်မသိစိတ်သည် မိမိကိုယ်တိုင် တာဝန်ယူရမည်ကို ကြောက်ရွံ့နေသည်။ အရာရာအတွက် အခြားသူများ သို့မဟုတ် ကံကြမ္မာကို အပြစ်တင်ခြင်းသည် မိမိ၏ သီးခြားရပ်တည်နိုင်စွမ်း အားနည်းချက်ကို ဖုံးကွယ်ထားသော အရိပ် ဖြစ်သည်။"
+  },
+  { 
+    id: "C3", title: "(မျက်နှာလုပ် အလိုက်သင့်နေသူ)", 
+    desc: "တစ်ဖက်သားကို မငြင်းရက်ဘဲ မိမိဆန္ဒကို ဖိနှိပ်ကာ အရာရာကို အလိုက်သင့် ဟန်ဆောင်ပြုံးပြနေတတ်ပြီး နောက်ကွယ်တွင်မှ မကျေမနပ်ဖြစ်နေခြင်း။",
+    analysis: "သင့်မသိစိတ်သည် စွန့်ပစ်ခံရမည်ကို အလွန်အမင်း စိုးရိမ်နေသည်။ အများကျေနပ်စေရန် မိမိဆန္ဒများကို စိတ်ငြိမ်အောင် ဖိနှိပ်ထားခြင်းသည် ပြင်ပအသိအမှတ်ပြုမှုပေါ် လွန်ကဲစွာ မှီခိုနေသည့် အရိပ် ဖြစ်သည်။"
+  },
+  { 
+    id: "C4", title: "(အတ္တဗဟိုပြုသူ)", 
+    desc: "မိမိ၏ အကျိုးစီးပွားနှင့် ပုံရိပ်ကိုသာ အမြဲဦးစားပေးကာ အခြားသူများ၏ ခံစားချက်၊ နာကျင်မှုများကို လုံးဝ လျစ်လျူရှုတတ်ခြင်း။",
+    analysis: "သင့်မသိစိတ်သည် အားနည်းချက်ပြမိမည်ကို ပြင်းထန်စွာ ကြောက်ရွံ့သည်။ မိမိကိုယ်ကိုသာ ဗဟိုပြု၍ အထက်စီးမှ နေထိုင်ခြင်းသည် အတွင်းစိတ်ထဲမှ သိမ်ငယ်စိတ်ကို အကာအကွယ်ပေးထားသော အရိပ် ဖြစ်သည်။"
+  },
+  { 
+    id: "C5", title: "(အပြစ်အနာအဆာကင်းလိုသူ)", 
+    desc: "အရာရာတိုင်း စံချိန်ပြည့်မီရမည်ဟု ယူဆကာ မိမိကိုယ်ကိုရော အခြားသူများကိုပါ အနည်းငယ်မျှသော အမှားအတွက် ပြင်းထန်စွာ ဝေဖန်ဖိနှိပ်ခြင်း။",
+    analysis: "သင့်မသိစိတ်သည် ဝေဖန်စွပ်စွဲခံရမည်ကို အလွန်အမင်း စိုးရိမ်နေသည်။ အရာရာ အပြစ်ကင်းရန် တောင်းဆိုနေခြင်းသည် မိမိကိုယ်ကို တန်ဖိုးမထားမိသည့် မသိစိတ် စိုးရိမ်ချက်၏ အရိပ် ဖြစ်သည်။"
+  },
+  { 
+    id: "C6", title: "(ရှောင်ဖယ် ပုန်းအောင်းသူ)", 
+    desc: "ဖိအားများ သို့မဟုတ် ပြဿနာများနှင့် ရင်ဆိုင်ရချိန်တွင် ဖြေရှင်းရန် ကြိုးစားမနေတော့ဘဲ ချက်ချင်း အဆက်အသွယ်ဖြတ်ကာ ထွက်ပြေးတိမ်းရှောင်ခြင်း။",
+    analysis: "သင့်မသိစိတ်သည် စိတ်ခံစားချက် နာကျင်မှုများကို ထိပ်တိုက်ရင်ဆိုင်ရန် အားနည်းနေသည်။ ပြဿနာများမှ အဆက်အသွယ်ဖြတ်၍ ထွက်ပြေးခြင်းသည် စိတ်ပိုင်းဆိုင်ရာ ခံနိုင်ရည်မဲ့မှုကို ဖုံးကွယ်ထားသည့် အရိပ် ဖြစ်သည်။"
+  },
+  { 
+    id: "C7", title: "(အလွယ်တကူ ပေါက်ကွဲ ဒေါသထွက်သူ)", 
+    desc: "အသေးအဖွဲ စကားပြောဆိုမှု သို့မဟုတ် အခြေအနေလေးများတွင်ပင် စိတ်ကို မထိန်းနိုင်ဘဲ ချက်ချင်း တုံ့ပြန် ဒေါသထွက်ပေါက်ကွဲတတ်ခြင်း။",
+    analysis: "သင့်မသိစိတ်သည် မိမိ၏ နယ်နိမိတ် စည်းရိုးများ ကျူးလွန်ခံရမည်ကို အမြဲမပြတ် စိုးရိမ်နေသည်။ ဒေါသဖြင့် ချက်ချင်း ပေါက်ကွဲခြင်းသည် မိမိအတွင်းစိတ်၏ ထိခိုက်လွယ်မှုကို ကာကွယ်ထားသော အရိပ် ဖြစ်သည်။"
+  },
+  { 
+    id: "C8", title: "(အနစ်နာခံပြကွက် ဖန်တီးသူ)", 
+    desc: "အမြဲတမ်း ကိုယ့်ကိုယ်ကို အနစ်နာခံသူကြီးအဖြစ် ပုံဖော်ကာ 'ငါ့ကြောင့် လူတွေ အကောင်းဖြစ်သွားရတယ်' ဟု အခြားသူများအပေါ် မသိမသာ ဖိအားပေး အပြစ်တင်ခြင်း။",
+    analysis: "သင့်မသိစိတ်သည် အသိအမှတ်မပြု ခံရမည်ကို ကြောက်ရွံ့သည်။ ကိုယ့်ကိုယ်ကို အနစ်နာခံသူအဖြစ် ပုံဖော်၍ အခြားသူများကို အပြစ်ရှိသလို ခံစားရအောင် ပြုလုပ်ခြင်းသည် မသိစိတ်၏ ချုပ်ကိုင်လိုသော အရိပ် ဖြစ်သည်။"
+  }
+];
+
+const WOUNDS_QUESTIONS = [
+  { id: 1, text: "ဆက်ဆံရေးတစ်ခုတွင် တစ်ဖက်လူက ကျွန်ုပ်အား ရုတ်တရက် အချိန်အကြာကြီး လျစ်လျူရှုလိုက်သည့်အခါ (သို့မဟုတ် စာမပြန်ဘဲ နေသည့်အခါ)၊ ကျွန်ုပ်၏ ရင်ဘတ်ထဲတွင် လေဟာနယ်တစ်ခု ဖြစ်သွားသကဲ့သို့ ပြင်းထန်စွာ တင်းကျပ် နာကျင်လာတတ်သည်။", wound: "Abandonment", woundName: "စွန့်ပစ်ခံရခြင်း ဒဏ်ရာ" },
+  { id: 2, text: "ကျွန်ုပ်သည် အခြားသူများ၏ ရှေ့တွင် တစ်စုံတစ်ရာ အမှားလုပ်မိပါက သို့မဟုတ် အားနည်းချက် ပေါ်သွားပါက တစ်သက်လုံး မေ့မရနိုင်လောက်အောင် အရှက်ကွဲသွားသလို ခံစားရပြီး လူအများနှင့် မျက်နှာချင်းဆိုင်ရန်ပင် ဝန်လေးသွားတတ်သည်။", wound: "Humiliation", woundName: "အရှက်ကွဲရခြင်း ဒဏ်ရာ" },
+  { id: 3, text: "ကျွန်ုပ်၏ စေတနာ၊ ကြိုးစားမှု သို့မဟုတ် ဖန်တီးမှုများကို အခြားသူများက တန်ဖိုးမထားဘဲ လျစ်လျူရှုလိုက်သည့်အခါ 'ငါ ဘယ်တော့မှ လုံလောက်အောင် မကောင်းနိုင်ဘူးလား' ဟု ကိုယ့်ကိုယ်ကို အလွန်အမင်း အပြစ်တင်မိတတ်သည်။", wound: "Rejection", woundName: "အသိအမှတ်မပြုခံရခြင်း ဒဏ်ရာ" },
+  { id: 4, text: "အနီးကပ်ဆုံး ယုံကြည်ရသူတစ်ဦးက ကျွန်ုပ်အား လှည့်စားခြင်း သို့မဟုတ် နောက်ကွယ်တွင် ဖောက်ပြန်ခြင်းပြုလုပ်သည်ကို သိရှိလိုက်ရချိန်တွင် ထိုသူ့အပေါ် ထားရှိသည့် ယုံကြည်မှုသည် တစ်စစီ ပျက်စီးသွားပြီး နောက်ထပ် မည်သူ့ကိုမှ လွယ်လွယ်နှင့် မယုံကြည်တော့ပေ။", wound: "Betrayal", woundName: "သစ္စာဖောက်ခံရခြင်း ဒဏ်ရာ" },
+  { id: 5, text: "လူအများနှင့် နေထိုင်သည့်အခါ သို့မဟုတ် အသစ်အဆန်းနေရာများသို့ ရောက်ရှိသည့်အခါတိုင်း 'သူများတွေ ငါ့ကို ဘယ်လိုမြင်နေမလဲ၊ ငါ့မှာ အမှားပါနေမလား' ဟု စိတ်ထဲတွင် အမြဲတမ်း စိုးရိမ်ပူပန်နေတတ်သည်။", wound: "Insecurity", woundName: "မလုံခြုံမှုနှင့် စိုးရိမ်ပူပန်ခြင်း ဒဏ်ရာ" },
+  { id: 6, text: "ဆက်ဆံရေးတစ်ခုကို တည်ဆောက်လိုက်သည်နှင့် 'ဒီလူလည်း တစ်နေ့ကျရင် ငါ့ကို ထားသွားလိမ့်မယ်' ဆိုသည့် မသိစိတ်က ကြိုတင်တွေးတောပူပန်နေမိခြင်းကြောင့် အရာရာကို အပြည့်အဝ မလွှတ်ချရဲဘဲ အမြဲတမ်း သတိကြီးစွာဖြင့် နေထိုင်တတ်သည်။", wound: "Abandonment", woundName: "စွန့်ပစ်ခံရခြင်း ဒဏ်ရာ" },
+  { id: 7, text: "အခြားသူများက ကျွန်ုပ်၏ အလုပ် သို့မဟုတ် ပုံစံကို လူအများရှေ့တွင် အနည်းငယ် ဝေဖန်ထောက်ပြလာပါက ၎င်းသည် အပြုသဘောဆောင်သော အကြံဉာဏ်ဟု မမြင်ဘဲ ကျွန်ုပ်၏ ဂုဏ်သိက္ခာကို တိုက်ခိုက်ခြင်းဟုသာ ခံစားရကာ ပြင်းထန်စွာ တုံ့ပြန်တတ်သည်။", wound: "Humiliation", woundName: "အရှက်ကွဲရခြင်း ဒဏ်ရာ" },
+  { id: 8, text: "ကျွန်ုပ်သည် ကိုယ့်ရဲ့ အားနည်းချက်များ၊ စိတ်ဒဏ်ရာများနှင့် ဝမ်းနည်းစရာ အတိတ်များကို အခြားသူများ မည်သည့်အခါမျှ မသိရှိစေရန် တင်းကျပ်သော သံမဏိတံတိုင်းကြီး တစ်ခုဖြင့် အမြဲတမ်း တားဆီးကာကွယ်ထားလေ့ရှိသည်။", wound: "Betrayal", woundName: "သစ္စာဖောက်ခံရမှု ကာကွယ်ခြင်း (Betrayal Guard)" }
+];
+
+const WOUNDS_PROFILES = {
+  "Abandonment": {
+    desc: "ငယ်စဉ်ဘဝ သို့မဟုတ် အတိတ်ဆက်ဆံရေးများတွင် ကိုယ်ချစ်ရသူများက ရုပ်ပိုင်းဆိုင်ရာ သို့မဟုတ် စိတ်ပိုင်းဆိုင်ရာအရ ရုတ်တရက် စွန့်ခွာသွားခြင်း၊ အထီးကျန်ထားခဲ့ခြင်းတို့ကြောင့် ဖြစ်ပေါ်လာသော အနက်ရှိုင်းဆုံး မသိစိတ်စိုးရိမ်မှု ဖြစ်သည်။",
+    behavior: "ဆက်ဆံရေးများတွင် အလွန်အမင်း ကပ်တွယ်တတ်ခြင်း၊ တစ်ဖက်လူ စာမပြန်လျှင် သို့မဟုတ် အာရုံမစိုက်လျှင် ထိတ်လန့်ပူပန်ခြင်းနှင့် မိမိကိုယ်ကို တန်ဖိုးမရှိဟု ခံစားရခြင်း။",
+    healing: "မိမိကိုယ်ကို မိခင်ပုံစံဖြင့် ပြန်လည် ပြုစုပျိုးထောင်ခြင်း၊ တစ်ယောက်တည်း ရှိနေခြင်းသည် အန္တရာယ်မဟုတ်ကြောင်းနှင့် မိမိကိုယ်တိုင် မိမိအတွက် အပြည့်အဝ ရပ်တည်နိုင်ကြောင်း မသိစိတ်ကို ပြန်လည် လေ့ကျင့်ပေးပါ။"
+  },
+  "Rejection": {
+    desc: "မိမိ၏ မူလစရိုက်၊ အမှန်တရား သို့မဟုတ် ဖန်တီးမှုများကို အတိတ်က အရေးပါသူများ (မိဘ၊ ဆရာ၊ အချစ်ဦး) က လက်မခံဘဲ ပယ်ချခဲ့ခြင်းကြောင့် 'ငါ့ပုံစံအတိုင်းဆိုရင် ဘယ်သူမှ မချစ်ကြဘူး' ဟူသော ယုံကြည်ချက် မှားယွင်းစွာ ကိန်းအောင်းနေခြင်း ဖြစ်သည်။",
+    behavior: "အများအကြိုက်ဖြစ်အောင် ဟန်ဆောင်နေရခြင်း၊ အနည်းငယ်သော ငြင်းပယ်မှုကိုပင် ကိုယ်ရေးကိုယ်တာ တိုက်ခိုက်မှုအဖြစ် ခံယူခြင်းနှင့် အလွန်အမင်း ပြီးပြည့်စုံလိုခြင်း။",
+    healing: "အများ၏ အသိအမှတ်ပြုမှုကို မတောင်းတဘဲ မိမိကိုယ်တိုင် မိမိကို ပထမဆုံး လက်ခံပါ။ အမှားလုပ်ခွင့်ရှိကြောင်းနှင့် ပယ်ချခံရခြင်းသည် သင့်တန်ဖိုးကို လျော့ကျစေမည် မဟုတ်ကြောင်း နားလည်ပါ။"
+  },
+  "Humiliation": {
+    desc: "အတိတ်က လူအများရှေ့တွင် အရှက်ကွဲခဲ့ရခြင်း၊ အနှိမ်ခံခဲ့ရခြင်း သို့မဟုတ် အားနည်းချက်အတွက် ပြင်းထန်စွာ ကဲ့ရဲ့ရှုတ်ချခံခဲ့ရခြင်းကြောင့် ဖြစ်ပေါ်လာသည့် အရှက်ရမှု အမာရွတ် ဖြစ်သည်။",
+    behavior: "မိမိ၏ အားနည်းချက်များကို ဖုံးကွယ်ထားလိုခြင်း၊ သူများက နောက်ပြောင်လိုက်လျှင်ပင် ပြင်းထန်စွာ စိတ်ဆိုးဒေါသထွက်ခြင်းနှင့် လူအများရှေ့ ထွက်ရမည်ကို တုန်လှုပ်ခြင်း။",
+    healing: "အတိတ်က အရှက်ကွဲခဲ့ရသည့် ကလေးငယ်ဘဝ ပုံရိပ်ကို ပြန်လည် ဖက်တွယ်အားပေးပါ။ 'အဲဒါက အတိတ်ပါ၊ ယခု ငါ့မှာ အပြည့်အဝ ဂုဏ်သိက္ခာရှိပါတယ်' ဟု ကိုယ့်ကိုယ်ကို ပြန်လည် အတည်ပြုပေးပါ။"
+  },
+  "Betrayal": {
+    desc: "အနီးကပ်ဆုံး ယုံကြည်ကိုးစားရသူတစ်ဦးက ကျောခိုင်းဖောက်ပြန်သွားခြင်း သို့မဟုတ် လှည့်စားခဲ့ခြင်းကြောင့် နှလုံးသားတွင် သံမဏိတံတိုင်းကြီး တည်ဆောက်ကာ ဘယ်သူ့ကိုမှ မယုံကြည်တော့သည့် အခြေအနေ ဖြစ်သည်။",
+    behavior: "အရာရာကို ကိုယ်တိုင်ပဲ အကြွင်းမဲ့ ချုပ်ကိုင်လိုခြင်း၊ တစ်ဖက်လူအပေါ် အမြဲ သံသယဝင်နေခြင်းနှင့် စိတ်ခံစားချက်ကို လုံးဝ ပိတ်ဆို့ထားခြင်း။",
+    healing: "ထိန်းချုပ်လိုသည့် ဆန္ဒကို တဖြည်းဖြည်း လွှတ်ချပါ။ လုံခြုံစိတ်ချရသော သေးငယ်သည့် ဆက်ဆံရေး စက်ဝိုင်းငယ်လေးများတွင် စိတ်ရင်းမှန်ဖြင့် ထိတွေ့ဆက်ဆံခြင်းဖြင့် ယုံကြည်မှုကို တဖြည်းဖြည်း ပြန်တည်ဆောက်ပါ။"
+  },
+  "Insecurity": {
+    desc: "ဘဝ၏ အခြေအနေများ မရေရာမသေချာမှုနှင့် အမြဲတမ်း ဖိအားများကြားတွင် ကြီးပြင်းလာရခြင်းကြောင့် 'လောကကြီးက အမြဲတမ်း အန္တရာယ်များတယ်' ဟု မသိစိတ်က ခံယူထားခြင်း ဖြစ်သည်။",
+    behavior: "အရာရာကို အလွန်အမင်း တွေးပူပန်ခြင်း (Overthinking)၊ အကောင်းဆုံး အခြေအနေတွင်တောင် အဆိုးဘက်က ကြိုတွေးကာ စိုးရိမ်ပူပန်နေခြင်း။",
+    healing: "ပစ္စုပ္ပန် ခဏတာကို အာရုံစိုက်ပါ။ စိုးရိမ်စရာ အကြောင်းအရာများကို စာရွက်ပေါ်တွင် ချရေးကာ ဖြစ်နိုင်ချေရှိသည့် အစစ်အမှန်နှင့် စိတ်ကူးယဉ်စိုးရိမ်မှုကို ခွဲခြားလေ့ကျင့်ပါ။"
+  }
+};
+
+const SCENARIOS_DATA = [
+  {
+    id: 1,
+    title: "မေးခွန်း (၁) · အခွင့်အလမ်းသစ်နှင့် စိန်ခေါ်မှု",
+    question: "အလုပ်သစ်တစ်ခု သို့မဟုတ် ကိုယ်ပိုင်လုပ်ငန်း အခွင့်အလမ်းသစ်တစ်ခုကို စတင်ရန် အချိန်ကျရောက်လာသည့်အခါ၊ သင့်မသိစိတ်ထဲတွင် ပထမဆုံး ထွက်ပေါ်လာတတ်သည့် အတွေးမှာ အဘယ်နည်း။",
+    options: [
+      { key: "A", text: "ငါ့မှာ အဲဒီလောက် အရည်အချင်း မပြည့်ဝသေးပါဘူး၊ သူများတွေထက် သာသွားဖို့ မဖြစ်နိုင်ပါဘူး။", belief: "(မလုံလောက်ခြင်းစွဲ)" },
+      { key: "B", text: "အရမ်းကြိုးစားလို့ အောင်မြင်သွားရင်တောင် နောက်ဆုံးမှာ တစ်ခုခု အမှားလုပ်မိပြီး အရာရာ ဆုံးရှုံးသွားမှာပဲ။", belief: "Fear of Success & Loss (အောင်မြင်မှုနှင့် ဆုံးရှုံးရမည်ကို ကြောက်ရွံ့ခြင်း)" },
+      { key: "C", text: "ငါ့မှာ အရင်ကတည်းက ကံကောင်းခြင်း မပါလာဖူးလေ၊ ဘာလုပ်လုပ် အဆင်ပြေမှာ မဟုတ်ပါဘူး။", belief: "Fatalism (ကံကြမ္မာအပေါ် အရှုံးပေးခြင်း)" },
+      { key: "D", text: "အကုန်လုံး ပြီးပြည့်စုံအောင် မလုပ်နိုင်သေးသမျှ ကာလပတ်လုံး လုံးဝ မစတင်သေးတာ အကောင်းဆုံးပဲ။", belief: "Perfectionism Paralysis (ပြီးပြည့်စုံလိုမှုကြောင့် ပိတ်ဆို့ခြင်း)" }
+    ]
+  },
+  {
+    id: 2,
+    title: "မေးခွန်း (၂) · ဆက်ဆံရေး ပဋိပက္ခနှင့် သစ္စာဖောက်မှု",
+    question: "အရေးကြီးသော ဆက်ဆံရေးတစ်ခုတွင် သင့်ဘက်က စေတနာအပြည့်နဲ့ ပေးဆပ်ခဲ့သော်လည်း တစ်ဖက်လူက သင့်ကို တန်ဖိုးမထားဘဲ လျစ်လျူရှုသွားခဲ့သည်။ ဤအဖြစ်အပျက်အပေါ် သင် မသိစိတ်က မည်သို့ ကောက်ချက်ချတတ်သနည်း။",
+    options: [
+      { key: "A", text: "ဘယ်သူ့ကိုမှ လုံးဝ ယုံကြည်လို့ မရဘူး၊ နောက်ဆို ဘယ်တော့မှ အနီးကပ် မပေါင်းတော့ဘူး။", belief: "Isolation & Guardedness (သံမဏိတံတိုင်းခတ်၍ ပုန်းအောင်းခြင်း)" },
+      { key: "B", text: "ငါ့မှာ မက်လောက်စရာ ကောင်းတဲ့ အရည်အချင်း မရှိလို့ပဲ ဖြစ်ရမယ်၊ ငါ့ကိုယ်ငါ အပြစ်တင်မိတယ်။", belief: "Unlovability (ချစ်ခင်ခံထိုက်သူ မဟုတ်ဟု ယူဆခြင်း)" },
+      { key: "C", text: "လူတိုင်းက ကိုယ့်အကျိုးစီးပွားကိုပဲ ကြည့်ကြတာချည်းပါပဲ၊ ဒါဟာ လောကရဲ့ သဘောတရားပါပဲ။", belief: "Cynicism (လောကအပေါ် အဆိုးမြင်စွဲ)" },
+      { key: "D", text: "ငါ့ဘဝက အမြဲတမ်း စွန့်ပစ်ခံရဖို့ပဲ ကံပါလာတာ ဖြစ်မယ်။", belief: "Abandonment Loop (စွန့်ပစ်ခံရမှု သံသရာစွဲ)" }
+    ]
+  },
+  {
+    id: 3,
+    title: "မေးခွန်း (၃) · ငွေကြေးနှင့် အောင်မြင်မှု",
+    question: "ငွေကြေး သို့မဟုတ် အောင်မြင်မှုနှင့် ပတ်သက်လာလျှင် သင့်မသိစိတ်၏ အတွေးအခေါ် ပုံစံသည် အောက်ပါတို့အနက် မည်သည်နှင့် အနီးစပ်ဆုံး တူညီသနည်း။",
+    options: [
+      { key: "A", text: "ပိုက်ဆံဆိုတာ လူတွေကြားထဲမှာ ပြဿနာတွေနဲ့ အကျင့်ပျက်ခြစားမှုကိုပဲ ယူဆောင်လာတတ်တယ်။", belief: "Wealth Guilt (ငွေကြေးအပေါ် အဆိုးမြင်ယုံကြည်ချက်)" },
+      { key: "B", text: "ငါ့လို နောက်ခံမရှိတဲ့သူက အောင်မြင်ဖို့ဆိုတာ ကံကောင်းထောက်မမှပဲ ဖြစ်နိုင်မယ်၊ သာမန်အတိုင်းပဲ နေတာ ပိုလုံခြုံပါတယ်။", belief: "Limitation of Origin (မိမိဇာစ်မြစ်ကို ကန့်သတ်ခြင်း)" },
+      { key: "C", text: "ငွေရှာရတာ အရမ်းခက်ခဲတယ်၊ အလွယ်တကျ ရလာတဲ့ ငွေဆိုတာ ရေရှည်မခံဘဲ ပြန်ထွက်သွားမှာပဲ။", belief: "Scarcity Mindset (ဆာလောင်ငတ်မွတ်မှု စိတ်စွဲလမ်းခြင်း)" },
+      { key: "D", text: "ငါ့မှာ အောင်မြင်ကြီးပွားမယ့် ကံကြမ္မာ မပါလာပါဘူး၊ ရှိတာလေးနဲ့ ကျေနပ်နေလိုက်တာ ပိုကောင်းပါတယ်။", belief: "Self-Sabotage (ကိုယ့်ကိုယ်ကို အောက်ချိုးခြင်း)" }
+    ]
+  },
+  {
+    id: 4,
+    title: "မေးခွန်း (၄) · အမှားနှင့် ဝေဖန်ခံရမှု",
+    question: "သင်အမှားတစ်ခု လုပ်မိပြီး အခြားသူများ၏ ဝေဖန်မှုကို ခံရသည့်အခါ၊ ထိုအခြေအနေကို သင်မည်ကဲ့သို့ တုံ့ပြန်တတ်သနည်း။",
+    options: [
+      { key: "A", text: "ငါ့မှာ ဘာမှ အသုံးမကျတဲ့ အားနည်းချက်တွေ ချည်းပဲ၊ ငါ့ကိုယ်ငါ လုံးဝ မကျေနပ်ဘူး။", belief: "Severe Self-Criticism (ပြင်းထန်သော ကိုယ့်ကိုယ်ကို ဝေဖန်မှု)" },
+      { key: "B", text: "သူတို့က ငါ့ကို တမင်တကာ နှိမ်ချချင်လို့ ဝေဖန်နေကြတာ၊ ငါ့ဂုဏ်သိက္ခာကို ထိခိုက်စေတယ်။", belief: "Defensive Paranoia (ကာကွယ်ရေး စိုးရိမ်စိတ် လွန်ကဲခြင်း)" },
+      { key: "C", text: "ဒီအတိုင်းပဲ ဆက်ဖြစ်နေမှာပဲ၊ ငါက ဘယ်တော့မှ ပိုကောင်းလာမှာ မဟုတ်ဘူး။", belief: "Fixed Mindset (ပြောင်းလဲ၍မရနိုင်ဟူသော စွဲမြဲမှု)" },
+      { key: "D", text: "အမှားလုပ်မိတာဟာ ရှက်စရာကြီးပါ၊ နောက်ဆို ဘယ်သူ့ရှေ့မှ အဲဒီလို အမှားမျိုး မပေါ်လာအောင် အပြင်းအထန် ဖုံးကွယ်ရမယ်။", belief: "Fear of Exposure (အားနည်းချက် ပေါ်မည်ကို ကြောက်ရွံ့ခြင်း)" }
+    ]
+  }
+];
+
+const BELIEFS_REFRAMING_GUIDE = {
+  "(မလုံလောက်ခြင်းစွဲ)": {
+    analysis: "သင့်မသိစိတ်သည် ကိုယ့်ကိုယ်ကို တန်ဖိုးဖြတ်ရာတွင် အခြားသူများ၏ အသိအမှတ်ပြုမှုနှင့် ပြီးပြည့်စုံမှုကို မှီခိုနေသည်။",
+    reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> 'ငါ့မှာ အရာရာကို အစကတည်းက သိနေစရာ မလိုပါဘူး။ ငါ့ရဲ့ အရည်အချင်းက အချိန်နဲ့အမျှ သင်ယူတိုးတက်နိုင်စွမ်း ရှိပါတယ်။ အမှားဆိုတာ မလုံလောက်တာ မဟုတ်ဘဲ သင်ယူမှု လမ်းစ ဖြစ်ပါတယ်။'",
+    action: "နေ့စဉ် ကိုယ်တိုင် ပြုလုပ်နိုင်ခဲ့သော အသေးစား အောင်မြင်မှု (၃) ခုကို စာရွက်ပေါ်တွင် မှတ်သားပေးပါ။"
+  },
+  "(အောင်မြင်မှုနှင့် ဆုံးရှုံးရမည်ကို ကြောက်ရွံ့ခြင်း)": {
+    analysis: "အောင်မြင်လာပါက တာဝန်ယူမှုများပြားလာပြီး နောက်ဆုံးတွင် ပိုမိုကြီးမားစွာ ဆုံးရှုံးရမည်ဟု မသိစိတ်က စိုးရိမ်နေသည်။",
+    reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> 'အောင်မြင်မှုဟာ ငါ့ရဲ့ လုံခြုံရေးကို မဖျက်ဆီးပါဘူး။ ငါ့မှာ ဘာပဲကြုံကြုံ ရင်ဆိုင်ဖြေရှင်းနိုင်တဲ့ အတွင်းစိတ် ခံနိုင်ရည်အပြည့် ရှိပါတယ်။'",
+    action: "ဆုံးရှုံးမှုကို ကြိုတင်စိုးရိမ်မနေဘဲ ပစ္စုပ္ပန်တွင် ကိုယ်တိုင် ထိန်းချုပ်နိုင်သော အရာများကိုသာ အာရုံစိုက်ပါ။"
+  },
+  "(ကံကြမ္မာအပေါ် အရှုံးပေးခြင်း)": {
+    analysis: "အတိတ်က ကျရှုံးမှုများကို အကြောင်းပြ၍ မိမိ၏ ရွေးချယ်နိုင်စွမ်းနှင့် ကြိုးစားခွင့်များကို မသိစိတ်က ပိတ်ပင်ထားသည်။",
+    reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> 'အတိတ်က ကံကြမ္မာဟာ ငါ့ရဲ့ အနာဂတ် မဟုတ်ပါဘူး။ ငါ့ရဲ့ နေ့စဉ် ရွေးချယ်မှုအသစ်တွေကသာ ငါ့ရဲ့ ဘဝသစ်ကို ဖန်တီးပေးတာ ဖြစ်ပါတယ်။'",
+    action: "မိမိကိုယ်တိုင် ပြောင်းလဲ၍ ရနိုင်သော သေးငယ်သော အလေ့အထတစ်ခုကို ယနေ့မှစ၍ စတင်ပြောင်းလဲပါ။"
+  },
+  "(ပြီးပြည့်စုံလိုမှုကြောင့် ပိတ်ဆို့ခြင်း)": {
+    analysis: "အရာရာ အပြစ်အနာအဆာ ကင်းစင်ရမည်ဟူသော လွန်ကဲသည့် စံချိန်ကြောင့် စတင်ရန် ပိတ်ဆို့နေခြင်း ဖြစ်သည်။",
+    reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> 'မပြည့်စုံသေးတဲ့ လုပ်ဆောင်မှုဟာ လုံးဝ မလုပ်လိုက်ရတာထက် အဆပေါင်းများစွာ သာလွန်ပါတယ်။ Done is better than perfect.'",
+    action: "ပြီးပြည့်စုံအောင် မစောင့်ဘဲ (၇၀%) ခန်း အဆင်သင့်ဖြစ်သည်နှင့် ချက်ချင်း စတင်လုပ်ဆောင်ပါ။"
+  },
+  "(သံမဏိတံတိုင်းခတ်၍ ပုန်းအောင်းခြင်း)": {
+    analysis: "နာကျင်ရမည်ကို ကြောက်ရွံ့၍ မိမိကိုယ်ကို အထီးကျန် တံတိုင်းခတ်ထားခြင်း ဖြစ်သည်။",
+    reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> 'လူတိုင်းဟာ သစ္စာဖောက်မှာ မဟုတ်ပါဘူး။ ငါ့မှာ လုံခြုံစိတ်ချရတဲ့ သူတွေကို ရွေးချယ်ပေါင်းသင်းနိုင်တဲ့ အသိပညာ ရှိပါတယ်။'",
+    action: "စိတ်ဓာတ်ရေးရာ လုံခြုံမှုပေးနိုင်သော မိတ်ဆွေတစ်ဦးထံ မိမိ၏ ခံစားချက်ကို စတင်ဖွင့်ဟပါ။"
+  },
+  "(ချစ်ခင်ခံထိုက်သူ မဟုတ်ဟု ယူဆခြင်း)": {
+    analysis: "တစ်ဖက်လူ၏ ငြင်းပယ်မှုကို မိမိကိုယ်တိုင်၏ တန်ဖိုးမဲ့မှုအဖြစ် မှားယွင်းစွာ ကောက်ချက်ချခြင်း ဖြစ်သည်။",
+    reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> 'ငါဟာ အခြားသူတွေရဲ့ ဆက်ဆံပုံနဲ့ မဆိုင်ဘဲ မူလကတည်းက ချစ်ခင်လေးစားခံထိုက်သူ ဖြစ်ပါတယ်။'",
+    action: "မိမိကိုယ်ကို မှန်ထဲကြည့်၍ ချီးကျူးစကား ပုံမှန်ပြောပေးပါ။"
+  },
+  "(ဆာလောင်ငတ်မွတ်မှု စိတ်စွဲလမ်းခြင်း)": {
+    analysis: "အရာရာ မလုံလောက်ပဲ၊ ကုန်ဆုံးသွားမည်ဟူသော စိုးရိမ်မှုဖြင့် နေထိုင်နေရခြင်း ဖြစ်သည်။",
+    reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> 'လောကကြီးမှာ အခွင့်အလမ်းတွေနဲ့ ကြွယ်ဝမှုတွေ အကန့်အသတ်မရှိ ရှိနေပါတယ်။ ငါ့အတွက်လည်း ထောက်ပံ့မှုတွေ အပြည့်အဝ ရှိပါတယ်။'",
+    action: "နေ့စဉ် မိမိထံတွင် ရရှိထားပြီးသော အရာများကို ကျေးဇူးတင်စိတ် (Gratitude) ဖြင့် မှတ်သားပါ။"
+  },
+  "(ပြင်းထန်သော ကိုယ့်ကိုယ်ကို ဝေဖန်မှု)": {
+    analysis: "မိမိ၏ အမှားများကို အနိဋ္ဌာရုံအဖြစ် ယူဆကာ ကိုယ့်ကိုယ်ကို အပြစ်ဒဏ်ခတ်နေခြင်း ဖြစ်သည်။",
+    reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> 'အမှားဆိုတာ ငါ့ရဲ့ ပုံရိပ်မဟုတ်ပါဘူး။ ငါဟာ အမှားတွေကြားကနေ တိုးတက်လာတဲ့ လူတစ်ယောက် ဖြစ်ပါတယ်။'",
+    action: "မိမိ၏ ချစ်ရသော သူငယ်ချင်းတစ်ဦး အမှားလုပ်မိပါက အားပေးမည့် စကားမျိုးဖြင့် ကိုယ့်ကိုယ်ကို ပြန်လည် အားပေးပါ။"
+  }
+};
+
+const LIKERT_LABELS = ["(၁) လုံးဝ မတူပါ", "(၂) မတူပါ", "(၃) မသေချာပါ", "(၄) တူပါသည်", "(၅) အလွန် တူပါသည်"];
+
+let selectedCards = [];
+let woundAnswers = {};
+let currentScenarioIndex = 0;
+let userAnswers = {};
+let part3SummaryItems = [];
+
+const $=id=>document.getElementById(id);
+const toMy=n=>String(n).replace(/\d/g,d=>'၀၁၂၃၄၅၆၇၈၉'[d]);
+
+function showGlassModal(title, message, onClose) {
+  const existing = document.getElementById('dassyGlassModal');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'dassyGlassModal';
+  overlay.style.cssText = `
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(9, 5, 20, 0.78); backdrop-filter: blur(10px);
+    padding: 20px;
+  `;
+
+  overlay.innerHTML = `
+    <div style="
+      max-width: 440px; width: 100%;
+      background: rgba(22, 10, 41, 0.94);
+      border: 1px solid rgba(233, 216, 166, 0.45);
+      border-radius: 22px; padding: 24px; color: #f3efe2;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    ">
+      <h3 style="margin: 0 0 10px; color: #e9d8a6; font-size: 1.15rem;">${title}</h3>
+      <p style="margin: 0 0 20px; line-height: 1.75; color: rgba(243,239,226,0.88); font-size: 0.95rem;">${message}</p>
+      <div style="text-align: right;">
+        <button id="dassyModalOkBtn" style="
+          background: linear-gradient(180deg,#fbf0c9,#e0c680 50%,#b99445);
+          color: #1b1505; border: none; border-radius: 12px;
+          padding: 10px 22px; font-weight: 700; cursor: pointer;
+        ">ကောင်းပြီ</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  document.getElementById('dassyModalOkBtn').addEventListener('click', () => {
+    overlay.remove();
+    if (typeof onClose === 'function') onClose();
+  });
+}
+
+function saveMasterPart2State() {
+  try {
+    const cur = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}');
+    cur.modules = cur.modules || {};
+    cur.modules.part2 = {
+      selectedCards,
+      woundAnswers,
+      scenarioAnswers: userAnswers,
+      completedAt: new Date().toISOString()
+    };
+    cur.updatedAt = new Date().toISOString();
+    localStorage.setItem('DASSY_MASTER_COURSE_STATE', JSON.stringify(cur));
+  } catch(e) {}
+}
+
+/* STEP 1 : DISCLAIMER AGREEMENT */
+const agree=$('agree'), startBtn=$('startBtn');
+agree.addEventListener('change',()=>{startBtn.disabled=!agree.checked});
+startBtn.addEventListener('click',()=>{
+  go('s1','s2');
+  renderShadowCards();
+});
+
+function go(fromId,toId){
+  const f=$(fromId),t=$(toId);
+  f.classList.add('leaving');
+  setTimeout(()=>{f.classList.remove('active','leaving');t.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})},330);
+}
+
+/* PART 1 LOGIC */
+function renderShadowCards() {
+  const container = $('cardContainer');
+  container.innerHTML = '';
+
+  SHADOW_CARDS_DATA.forEach(card => {
+    const el = document.createElement('div');
+    el.className = 'shadow-card';
+    el.dataset.id = card.id;
+
+    const index = selectedCards.indexOf(card.id);
+    if (index !== -1) {
+      el.classList.add('selected');
+      el.dataset.rank = toMy(index + 1);
+    }
+
+    el.innerHTML = `
+      <h4 style="color:var(--gold); font-size:1.02rem; margin-bottom:6px;">${card.title}</h4>
+      <p style="font-size:0.88rem; color:var(--muted); line-height:1.6;">${card.desc}</p>
+    `;
+
+    el.addEventListener('click', () => handleCardSelection(card.id));
+    container.appendChild(el);
+  });
+}
+
+function handleCardSelection(cardId) {
+  const index = selectedCards.indexOf(cardId);
+  if (index > -1) {
+    selectedCards.splice(index, 1);
+  } else {
+    if (selectedCards.length < 3) {
+      selectedCards.push(cardId);
+    } else {
+      showGlassModal(
+        "ရွေးချယ်မှု ပြည့်ပါပြီ",
+        "ကတ်ပြား ၃ ခု အပြည့် ရွေးချယ်ပြီးပါပြီ။ ပြောင်းလဲလိုပါက ရွေးထားသည်များအနက် တစ်ခုကို အရင် နှိပ်၍ ဖြုတ်ပါ။"
+      );
+    }
+  }
+
+  $('counterBadge').textContent = `ရွေးချယ်မှု: ${toMy(selectedCards.length)} / ၃ ခု`;
+  renderShadowCards();
+  $('confirmPart1Btn').disabled = selectedCards.length !== 3;
+}
+
+$('confirmPart1Btn').addEventListener('click', () => {
+  displayPart1Results();
+  go('s2','s3');
+});
+
+function displayPart1Results() {
+  const container = $('part1ResultDisplay');
+  const primary = SHADOW_CARDS_DATA.find(c => c.id === selectedCards[0]);
+  const sec1 = SHADOW_CARDS_DATA.find(c => c.id === selectedCards[1]);
+  const sec2 = SHADOW_CARDS_DATA.find(c => c.id === selectedCards[2]);
+
+  container.innerHTML = `
+    <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(233,216,166,.08);">
+      <span class="arch-tag">(အဓိက အမှောင်ဖက်စွန်း)</span>
+      <h3 style="color:var(--gold); font-size:1.25rem; margin:8px 0;">နံပါတ် (၁) ရွေးချယ်မှု: ${primary.title}</h3>
+      <p style="font-size:0.95rem; line-height:1.8;"><b>မသိစိတ် သုံးသပ်ချက်:</b> ${primary.analysis}</p>
+    </div>
+
+    <div class="result-card">
+      <span class="arch-tag" style="background:rgba(233,216,166,.2); color:var(--gold);">Secondary Shadows (ဒုတိယ အမှောင်ဖက်စွန်းများ)</span>
+      <div style="margin-top:10px;">
+        <h4 style="color:var(--violet); margin-bottom:4px;">• နံပါတ် (၂): ${sec1.title}</h4>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">${sec1.analysis}</p>
+        
+        <h4 style="color:var(--violet); margin-bottom:4px;">• နံပါတ် (၃): ${sec2.title}</h4>
+        <p style="font-size:0.9rem; color:var(--muted);">${sec2.analysis}</p>
+      </div>
+    </div>
+  `;
+}
+
+$('toPart2Btn').addEventListener('click', () => {
+  go('s3','s4');
+  renderMatrixQuestions();
+});
+
+/* PART 2 LOGIC */
+function renderMatrixQuestions() {
+  const container = $('matrixContainer');
+  container.innerHTML = '';
+  WOUNDS_QUESTIONS.forEach((q, idx) => {
+    const item = document.createElement('div');
+    item.className = 'matrix-item';
+    let optionsHtml = '';
+    for (let score = 1; score <= 5; score++) {
+      const isSelected = woundAnswers[q.id] === score ? 'selected' : '';
+      optionsHtml += `<button class="likert-btn ${isSelected}" data-qid="${q.id}" data-score="${score}">${LIKERT_LABELS[score-1]}</button>`;
+    }
+    item.innerHTML = `<div class="matrix-question"><b>မေးခွန်း (${toMy(idx+1)}):</b> ${q.text}</div><div class="likert-options">${optionsHtml}</div>`;
+    container.appendChild(item);
+  });
+
+  container.querySelectorAll('.likert-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      woundAnswers[parseInt(e.target.dataset.qid)] = parseInt(e.target.dataset.score);
+      renderMatrixQuestions();
+      updateWoundProgress();
+    });
+  });
+}
+
+function updateWoundProgress() {
+  const answeredCount = Object.keys(woundAnswers).length;
+  $('woundCounter').textContent = `ဖြေဆိုပြီး: ${toMy(answeredCount)} / ၈ ခု`;
+  $('confirmPart2Btn').disabled = answeredCount !== 8;
+}
+
+$('confirmPart2Btn').addEventListener('click', () => {
+  displayPart2Results();
+  go('s4','s5');
+});
+
+function displayPart2Results() {
+  const container = $('part2ResultDisplay');
+  let woundScores = {};
+  WOUNDS_QUESTIONS.forEach(q => {
+    if(!woundScores[q.wound]) { woundScores[q.wound] = { name: q.woundName, total: 0, count: 0, key: q.wound }; }
+    woundScores[q.wound].total += (woundAnswers[q.id] || 0);
+    woundScores[q.wound].count += 1;
+  });
+
+  let highestWoundKey = null;
+  let maxAvg = -1;
+  for(let key in woundScores) {
+    let avg = woundScores[key].total / woundScores[key].count;
+    if(avg > maxAvg) { maxAvg = avg; highestWoundKey = key; }
+  }
+
+  const profile = WOUNDS_PROFILES[highestWoundKey] || WOUNDS_PROFILES["Abandonment"];
+  const woundName = woundScores[highestWoundKey].name;
+
+  container.innerHTML = `
+    <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(233,216,166,.08);">
+      <span class="arch-tag">Dominant Core Wound (အဓိက လွှမ်းမိုးနေသော စိတ်ဒဏ်ရာ)</span>
+      <h3 style="color:var(--gold); font-size:1.25rem; margin:8px 0;">${woundName}</h3>
+      
+      <div class="result-section-title">ဤဒဏ်ရာရဲ့ သဘောတရားနှင့် အရင်းအမြစ်</div>
+      <p style="font-size:0.95rem; line-height:1.8; color:var(--text);">${profile.desc}</p>
+
+      <div class="result-section-title">သင့်ရဲ့ နေ့စဉ်ဘဝနှင့် ဆက်ဆံရေးများတွင် ထင်ဟပ်ပုံ</div>
+      <p style="font-size:0.95rem; line-height:1.8; color:var(--muted);">${profile.behavior}</p>
+
+      <div class="result-section-title" style="color:var(--violet);">ဤစိတ်ဒဏ်ရာကို ကုစားရန်လမ်းညွှန် (Healing Action Plan)</div>
+      <p style="font-size:0.95rem; line-height:1.8; color:var(--text);">${profile.healing}</p>
+    </div>
+  `;
+}
+
+$('toPart3Btn').addEventListener('click', () => {
+  go('s5','s6');
+  renderCurrentScenario();
+});
+
+/* PART 3 LOGIC */
+function renderCurrentScenario() {
+  const container = $('scenarioContainer');
+  const sc = SCENARIOS_DATA[currentScenarioIndex];
+  
+  $('scenarioCounter').textContent = `မေးခွန်း: ${toMy(currentScenarioIndex + 1)} / ${toMy(SCENARIOS_DATA.length)} ခု`;
+
+  let optionsHtml = '';
+  sc.options.forEach(opt => {
+    const isSelected = userAnswers[sc.id] === opt.key ? 'selected' : '';
+    optionsHtml += `
+      <button class="option-btn ${isSelected}" data-key="${opt.key}">
+        <b>[${opt.key}]</b> ${opt.text}
+      </button>
+    `;
+  });
+
+  container.innerHTML = `
+    <div class="scenario-box">
+      <div class="scenario-title">${sc.title}</div>
+      <p style="font-size:0.95rem; line-height:1.7; margin-bottom:14px; color:var(--text);">${sc.question}</p>
+      <div>${optionsHtml}</div>
+    </div>
+  `;
+
+  container.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const selectedKey = e.target.closest('.option-btn').dataset.key;
+      userAnswers[sc.id] = selectedKey;
+      renderCurrentScenario();
+      $('nextScenarioBtn').disabled = false;
+    });
+  });
+}
+
+$('nextScenarioBtn').addEventListener('click', () => {
+  if (currentScenarioIndex < SCENARIOS_DATA.length - 1) {
+    currentScenarioIndex++;
+    $('nextScenarioBtn').disabled = !userAnswers[SCENARIOS_DATA[currentScenarioIndex].id];
+    renderCurrentScenario();
+  } else {
+    displayPart3Results();
+    go('s6','s7');
+  }
+});
+
+function displayPart3Results() {
+  const container = $('part3ResultDisplay');
+  let resultsHtml = '';
+  part3SummaryItems = [];
+
+  SCENARIOS_DATA.forEach(sc => {
+    const selectedKey = userAnswers[sc.id];
+    const option = sc.options.find(o => o.key === selectedKey);
+    const guide = BELIEFS_REFRAMING_GUIDE[option.belief] || {
+      analysis: "သင့်မသိစိတ်၏ ကန့်သတ်ချက်အတွေး ပုံစံ ဖြစ်သည်။",
+      reframing: "<b>ပြန်လည်ပြင်ဆင်ရန်:</b> ဤအတွေးကို အပြုသဘောဆောင်သော အမြင်ဖြင့် အစားထိုးပါ။",
+      action: "ပစ္စုပ္ပန် လုပ်ဆောင်ချက်များကို အာရုံစိုက်ပါ။"
+    };
+
+    part3SummaryItems.push({
+      title: sc.title,
+      belief: option.belief,
+      text: option.text,
+      analysis: guide.analysis,
+      reframing: guide.reframing.replace(/<[^>]+>/g, ''),
+      action: guide.action.replace(/<[^>]+>/g, '')
+    });
+
+    resultsHtml += `
+      <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(233,216,166,.06);">
+        <span class="arch-tag">${sc.title}</span>
+        <h4 style="color:var(--gold); font-size:1.1rem; margin:6px 0;">မသိစိတ် ပိတ်ဆို့မှု: ${option.belief}</h4>
+        
+        <div class="result-section-title">ဖုံးကွယ်ထားသော အတွေးမှား</div>
+        <p style="font-size:0.9rem; color:var(--muted); font-style:italic;">"${option.text}"</p>
+
+        <div class="result-section-title">မသိစိတ် သုံးသပ်ချက်</div>
+        <p style="font-size:0.92rem; color:var(--text);">${guide.analysis}</p>
+
+        <div class="result-section-title" style="color:var(--violet);">ပြန်လည်ပြင်ဆင်ရန် (Reframing)</div>
+        <p style="font-size:0.92rem; color:var(--text);">${guide.reframing}</p>
+
+        <div class="result-section-title" style="color:var(--emerald);">လက်တွေ့ လုပ်ဆောင်ရန် လမ်းညွှန်ချက် (Action Plan)</div>
+        <p style="font-size:0.92rem; color:var(--text);">${guide.action}</p>
+      </div>
+    `;
+  });
+
+  container.innerHTML = resultsHtml;
+  saveMasterPart2State();
+}
+
+/* =====================================================
+   PNG DOWNLOAD RENDERER
+   ===================================================== */
+function wrapMyanmarText(ctx, text, maxWidth) {
+  const lines = [];
+  const paragraphs = String(text || '').split('\n');
+  for (const para of paragraphs) {
+    if (!para.trim()) { lines.push(''); continue; }
+    const tokens = para.includes(' ') ? para.split(/(\s+)/) : Array.from(para);
+    let current = '';
+    for (const tok of tokens) {
+      const test = current + tok;
+      if (ctx.measureText(test).width <= maxWidth || !current) {
+        current = test;
+      } else {
+        lines.push(current.trimEnd());
+        current = tok.trimStart();
+      }
+    }
+    if (current.trim()) lines.push(current.trimEnd());
+  }
+  return lines;
+}
+
+$('dlPngBtn').addEventListener('click', () => {
+  saveMasterPart2State();
+  const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
+  const sections = part3SummaryItems.map(item => ({
+    heading: `${item.title} · ${item.belief}`,
+    body: `ဖုံးကွယ်ထားသော အတွေးမှား: "${item.text}"\nမသိစိတ် သုံးသပ်ချက်: ${item.analysis}\nပြန်လည်ပြင်ဆင်ရန်: ${item.reframing}\nလက်တွေ့ လုပ်ဆောင်ရန် လမ်းညွှန်ချက်: ${item.action}`
+  }));
+
+  const width = 1080;
+  const padX = 64;
+  const contentW = width - padX * 2;
+  const lineH = 35;
+  const mCanvas = document.createElement('canvas');
+  const mCtx = mCanvas.getContext('2d');
+
+  const prepared = sections.map(s => {
+    mCtx.font = `700 25px ${font}`;
+    const hLines = wrapMyanmarText(mCtx, s.heading, contentW - 48);
+    mCtx.font = `400 21px ${font}`;
+    const bLines = wrapMyanmarText(mCtx, s.body, contentW - 48);
+    const boxH = 36 + hLines.length * 35 + bLines.length * lineH + 28;
+    return { hLines, bLines, boxH };
+  });
+
+  const headerH = 215;
+  const footerH = 95;
+  const height = headerH + prepared.reduce((a, b) => a + b.boxH + 22, 0) + footerH;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  const bg = ctx.createLinearGradient(0, 0, width, height);
+  bg.addColorStop(0, '#160a29');
+  bg.addColorStop(0.55, '#090514');
+  bg.addColorStop(1, '#2b1055');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = 'rgba(233, 216, 166, 0.5)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(26, 26, width - 52, height - 52);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e9d8a6';
+  ctx.font = `700 20px ${font}`;
+  ctx.fillText('DASSY DIGITAL LIBRARY · MODULE 2', width / 2, 74);
+
+  ctx.fillStyle = '#f3efe2';
+  ctx.font = `700 32px ${font}`;
+  ctx.fillText('အပိုင်း (၃) အသေးစိတ် သုံးသပ်ချက်နှင့် လမ်းညွှန်ချက်', width / 2, 124);
+
+  ctx.fillStyle = 'rgba(243, 239, 226, 0.75)';
+  ctx.font = `400 20px ${font}`;
+  ctx.fillText('Limiting Beliefs Breakdown & Reframing Guide', width / 2, 164);
+
+  let y = headerH;
+  ctx.textAlign = 'left';
+  for (const item of prepared) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.fillRect(padX, y, contentW, item.boxH);
+    ctx.strokeStyle = 'rgba(233, 216, 166, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(padX, y, contentW, item.boxH);
+
+    ctx.fillStyle = '#c9a95c';
+    ctx.fillRect(padX, y, 6, item.boxH);
+
+    let ty = y + 40;
+    ctx.fillStyle = '#e9d8a6';
+    ctx.font = `700 25px ${font}`;
+    for (const hl of item.hLines) {
+      ctx.fillText(hl, padX + 24, ty);
+      ty += 35;
+    }
+
+    ty += 6;
+    ctx.fillStyle = '#f3efe2';
+    ctx.font = `400 21px ${font}`;
+    for (const bl of item.bLines) {
+      ctx.fillText(bl, padX + 24, ty);
+      ty += lineH;
+    }
+    y += item.boxH + 22;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(243, 239, 226, 0.72)';
+  ctx.font = `400 19px ${font}`;
+  ctx.fillText('© 2026 DASSY Digital Library · Module 2: Shadow Work & Limiting Beliefs', width / 2, height - 42);
+
+  const a = document.createElement('a');
+  a.download = 'DASSY-Module-2-Result.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+});
+
+/* Reset Test */
+$('restartBtn').addEventListener('click', () => {
+  selectedCards = [];
+  woundAnswers = {};
+  currentScenarioIndex = 0;
+  userAnswers = {};
+  part3SummaryItems = [];
+  location.reload();
+});
+</script>
+</body>
+</html>

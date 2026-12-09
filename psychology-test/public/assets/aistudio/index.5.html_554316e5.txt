@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DASSY DIGITAL LIBRARY · Module 5: သြဇာအာဏာနှင့် နယ်နိမိတ် ထိခိုက်လွယ်မှု</title>
+<style>
+:root{
+  --bg:#090514; --bg2:#160a29;
+  --gold:#e9d8a6; --gold-d:#c9a95c; --emerald:#2fd49a;
+  --text:#f3efe2; --muted:rgba(243,239,226,.68);
+  --glass:rgba(255,255,255,.07); --glass-h:rgba(255,255,255,.13);
+  --font:'Pyidaungsu','Noto Sans Myanmar','Padauk','Myanmar Text',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:var(--font);color:var(--text);line-height:1.85;
+  background:radial-gradient(1200px 700px at 15% -10%,#2b1055 0%,transparent 60%),
+             radial-gradient(900px 700px at 100% 110%,#5a4a1a 0%,transparent 55%),
+             linear-gradient(160deg,var(--bg2),var(--bg));
+  background-attachment:fixed;overflow-x:hidden;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.orb.a{width:340px;height:340px;background:#7b2cbf;top:8%;left:-80px}
+.orb.b{width:300px;height:300px;background:#c9a95c;bottom:6%;right:-70px;animation-delay:-7s;opacity:.3}
+@keyframes drift{to{transform:translate(50px,-40px) scale(1.15)}}
+
+.app{position:relative;z-index:10;max-width:760px;margin:0 auto;padding:22px 16px 48px}
+.brand{color:var(--text);font-weight:700;letter-spacing:.08em;font-size:1.1rem;margin-bottom:2px}
+.brand-sub{color:var(--gold);font-size:.85rem;margin-bottom:22px}
+
+.glass{
+  position:relative;border-radius:28px;
+  background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.35);
+  box-shadow:0 20px 40px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.3),
+             inset 0 1px 2px rgba(255,255,255,.2),inset 0 -12px 24px rgba(184,146,255,.06);
+  overflow:hidden;
+}
+.glass::before{content:"";position:absolute;inset:0 0 auto 0;height:48%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),transparent);border-radius:28px 28px 60% 60%/28px 28px 24px 24px}
+.pad{padding:28px 22px}
+@media(min-width:640px){.pad{padding:40px 44px}}
+
+.step{display:none;position:relative;z-index:20;}
+.step.active{display:block;animation:enter .6s cubic-bezier(.2,.8,.2,1)}
+.step.leaving{animation:leave .35s ease forwards}
+@keyframes enter{from{opacity:0;transform:translateY(24px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes leave{to{opacity:0;transform:translateY(-14px) scale(.98);filter:blur(6px)}}
+
+h1{font-size:clamp(1.2rem,4.2vw,1.5rem);line-height:1.6;color:var(--text);font-weight:700}
+.q{font-size:clamp(1.02rem,3.6vw,1.18rem);line-height:1.9;font-weight:600;margin:18px 0 22px}
+
+.warn-box{
+  background:rgba(47,212,154,.08);border:1px solid rgba(47,212,154,.25);
+  border-radius:18px;padding:16px;margin:16px 0;font-size:.92rem;line-height:1.75;
+}
+.warn-title{color:var(--gold);font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+
+.rule-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;margin-bottom:12px;font-size:.92rem;line-height:1.7}
+.rule-item b{color:var(--gold);display:block;margin-bottom:2px}
+
+.check{display:flex;gap:14px;align-items:flex-start;cursor:pointer;padding:16px;border-radius:18px;
+  background:var(--glass);border:1px solid rgba(255,255,255,.14);margin:20px 0;transition:.3s;position:relative;z-index:30;}
+.check input{cursor:pointer;width:20px;height:20px;margin-top:2px;}
+.check span.t{font-size:.92rem}
+
+.btn{display:block;width:100%;margin-top:20px;padding:16px 22px;border:0;border-radius:20px;cursor:pointer;
+  font:700 1.02rem var(--font);color:#1b1505;
+  background:linear-gradient(180deg,#fbf0c9,#e0c680 50%,#b99445);
+  box-shadow:0 14px 30px rgba(201,169,92,.35);transition:transform .3s,box-shadow .3s;position:relative;z-index:30;}
+.btn:hover:not(:disabled){transform:translateY(-3px)}
+.btn:disabled{cursor:not-allowed;filter:grayscale(.9) brightness(.55);opacity:.7}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--gold);border:1px solid rgba(233,216,166,.4);box-shadow:none}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;position:relative;z-index:30}
+.btn-row .btn{flex:1 1 220px;margin-top:0}
+
+.prog-bar-top{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:14px}
+.prog-bar-top b{color:var(--gold)}
+
+.reveal-box{text-align:center;margin:18px 0 10px;padding:18px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+
+.opts{display:grid;gap:12px;transition:all 0.5s ease}
+.opts.blurred .opt{filter:blur(14px) opacity(0.25);pointer-events:none;user-select:none;transform:scale(0.98)}
+.opts.revealed .opt{filter:blur(0) opacity(1);pointer-events:auto !important;transform:scale(1)}
+
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;
+  padding:15px 18px;border-radius:20px;color:var(--text);font:500 .95rem/1.8 var(--font);
+  background:linear-gradient(155deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.1);transition:.3s;position:relative;z-index:50;pointer-events:auto;}
+.opt .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.82rem;
+  margin-top:2px;color:var(--gold);border:1px solid rgba(233,216,166,.4);background:rgba(0,0,0,.2)}
+.opt:hover{border-color:var(--gold);transform:translateY(-2px)}
+.opt.sel{background:linear-gradient(155deg,rgba(233,216,166,.25),rgba(47,212,154,.1));border-color:var(--gold)}
+.opt.sel .n{background:var(--gold);color:#1a1405}
+.opts.locked .opt:not(.sel){opacity:.4;pointer-events:none}
+
+.result-card{background:rgba(255,255,255,.04);border:1px solid rgba(233,216,166,.25);border-radius:20px;padding:20px;margin:16px 0}
+.arch-tag{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.78rem;color:#1a1405;background:var(--gold);font-weight:700;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+
+<main class="app">
+  <div class="brand">DASSY DIGITAL LIBRARY</div>
+  <div class="brand-sub">Module 5: သြဇာအာဏာနှင့် နယ်နိမိတ် ထိခိုက်လွယ်မှု</div>
+
+  <!-- STEP 1 : DISCLAIMER -->
+  <section id="sWelcome" class="step active">
+    <div class="glass pad">
+      <div class="warn-box">
+        <div class="warn-title">⚠️ အရေးကြီးသော သတိပေးချက်</div>
+        ဤဆန်းစစ်ချက်သည် သင့်အား အမှတ်ကောင်းရစေရန် သို့မဟုတ် သာလွန်ကြောင်း ပြသရန် ဖြေဆိုရမည့် စာမေးပွဲ မဟုတ်ပါ။ သင့်စိတ်ထဲတွင် "ဖြစ်ချင်သည့် ပုံစံ" သို့မဟုတ် "ပြုလုပ်သင့်သည်ဟု ထင်သည့် အရာ" ကို မရွေးချယ်ပါနှင့်။ <b>လွန်ခဲ့သော ရက်ပိုင်း သို့မဟုတ် ဆက်ဆံရေး၊ ပဋိပက္ခများနှင့် အထက်လူကြီး၊ သြဇာကြီးသူများနှင့် ဆက်ဆံရာတွင် သင် တကယ် ကိုယ်တွေ့ကြုံခဲ့ရသည့် အခြေအနေမှန်ကိုသာ ရွေးချယ်ပါ။</b> သို့မှသာ သင့်မသိစိတ်၏ ကိုယ်ပိုင်နယ်နိမိတ်ကျိုးပေါက်လွယ်မှုကို မှန်ကန်စွာ သိရှိပြီး ကိုယ်ပိုင်စည်းကို ပိုမိုခိုင်မာအောင် တည်ဆောက်နိုင်မည် ဖြစ်သည်။
+      </div>
+
+      <div class="rule-item">
+        <b>ဆေးဘက်ဆိုင်ရာ ရောဂါရှာဖွေခြင်း မဟုတ်ပါ</b>
+        ဤစမ်းသပ်ချက်သည် ရောဂါရှာဖွေခြင်း မဟုတ်ဘဲ ကိုယ်ပိုင်နယ်နိမိတ်များကို ပြန်လည်သုံးသပ်ရန် ကိရိယာတစ်ခုသာ ဖြစ်သည်။
+      </div>
+      <div class="rule-item">
+        <b>ရိုးသားစွာ ဖြေဆိုပါ</b>
+        မှန်သည်/မှားသည် ဟူ၍ မရှိပါ။ အမှန်တကယ် ပြုမူနေကျအတိုင်း ရိုးသားစွာ ဖြေဆိုပါ။
+      </div>
+      <div class="rule-item">
+        <b>အချိန်တိုင်းတာမှုမရှိပါ</b>
+        အဖြေတစ်ခုချင်းစီအတွက် ပထမဆုံး ခံစားမိသည့်အတိုင်း မစဉ်းစားဘဲ ရိုးသားစွာ ရွေးချယ်ပါ။
+      </div>
+    
+      <label class="check" for="agree">
+        <input type="checkbox" id="agree">
+        <span class="t">ဤစမ်းသပ်ချက်သည် ကိုယ်ပိုင်နယ်နိမိတ်ကို ပြန်လည်သုံးသပ်ရန်ဖြစ်ကြောင်း နားလည်ပြီး ဖြေဆိုရန် စည်းကမ်းချက်များကို လိုက်နာရန် သဘောတူပါသည်။</span>
+      </label>
+
+      <button class="btn" id="startBtn" disabled>[ Module 5 စမ်းစစ်ချက်ကို စတင်မည် ]</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 : PART 1 (VISUALIZATIONS - GUARDIAN GATE & BOUNDARY) -->
+  <section id="sPart1" class="step">
+    <div class="prog-bar-top"><span>အပိုင်း ၁ · မသိစိတ်ခရီးစဉ်</span><span><b id="cur1">1</b> / 4</span></div>
+    <div class="glass pad">
+      <p class="q" id="qText1"></p>
+      <div class="reveal-box" id="promptBox1">
+        <p class="sub" style="margin-bottom:12px; color:var(--gold);">မျက်လုံးကို ခဏမှိတ်၍ သင့်ခေါင်းထဲတွင် အဖြေပေါ်လာပြီဆိုမှ အောက်ပါခလုတ်ကို နှိပ်ပါ။</p>
+        <button type="button" class="btn" id="revealBtn1" style="margin-top:0;">[ ရွေးချယ်စရာများ ဖော်မည် ]</button>
+      </div>
+      <div class="opts blurred" id="opts1" role="group" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- STEP 3 : PART 2 (LIKERT SCALE / 8 STATEMENTS) -->
+  <section id="sPart2" class="step">
+    <div class="prog-bar-top"><span>အပိုင်း ၂ · အပြုအမူဆိုင်ရာ အချက်အလက်များ</span><span><b id="cur2">1</b> / 8</span></div>
+    <div class="glass pad">
+      <p class="q" id="qText2"></p>
+      <div class="opts revealed" id="opts2" role="group" style="margin-top:20px;"></div>
+    </div>
+  </section>
+
+  <!-- STEP 4 : PART 3 (CRISIS SCENARIOS) -->
+  <section id="sPart3" class="step">
+    <div class="prog-bar-top"><span>အပိုင်း ၃ · အကျပ်အတည်း ဆုံးဖြတ်ချက်များ</span><span><b id="cur3">1</b> / 3</span></div>
+    <div class="glass pad">
+      <p class="sub" id="scenarioTitle" style="color:var(--gold); font-weight:600; margin-bottom:6px;"></p>
+      <p class="q" id="qText3"></p>
+      <div class="opts revealed" id="opts3" role="group" style="margin-top:20px;"></div>
+    </div>
+  </section>
+
+  <!-- STEP 5 : FINAL RESULTS -->
+  <section id="sResults" class="step">
+    <div class="glass pad">
+      <h1 style="text-align:center; margin-bottom:4px;">စစ်ဆေးမှု ရလဒ်နှင့် အသေးစိတ် လမ်းညွှန်ချက်</h1>
+      <p class="sub" style="text-align:center; margin-bottom:20px;">Power Dynamics & Boundary Vulnerability Assessment Report</p>
+
+      <div id="resultsContent"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="dlPngBtn">[ ရလဒ် (PNG) Download လုပ်မည် ]</button>
+        <button type="button" class="btn ghost" id="restartBtn">[ ပြန်လည်စမ်းသပ်မယ် ]</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* PART 1 DATASET (4 METAPHORICAL JOURNEY QUESTIONS) */
+const PART1_DATA = [
+  {
+   prompt: "မျက်လုံးကို ခဏမှိတ်ပြီး သင့်ရှေ့မှာ အလွန်ခမ်းနားထည်ဝါပြီး စည်းကမ်းတင်းကျပ်တဲ့ အဆောက်အအုံကြီးတစ်ခုရဲ့ ဝင်ပေါက်တံခါးဝကို ရောက်နေတယ်လို့ စိတ်ကူးပုံဖော်ကြည့်ပါ။ အထဲကို ဆက်ဝင်ဖို့ ကြိုးစားတဲ့အခါ အစောင့်တစ်ဦးက သင့်လမ်းကို ပိတ်ရပ်ပြီး မတရားတဲ့ တောင်းဆိုမှုတစ်ခုကို အတင်းအကျပ် လုပ်ခိုင်းနေပါတယ်။ အဲဒီအခိုက်အတန့်မှာ သင့်စိတ်ထဲ ပထမဆုံး ပေါ်လာမယ့် တုံ့ပြန်မှုက ဘာဖြစ်မလဲ?",
+options: [
+  ["အစောင့်တောင်းဆိုတဲ့အတိုင်း ချက်ချင်း ခေါင်းညိတ်လက်ခံလိုက်ပြီး ကိုယ်သွားချင်တဲ့ ရည်မှန်းချက်ကို လက်လျှော့အလျှော့ပေးလိုက်ခြင်း", "Accommodator"],
+  ["အစောင့်နဲ့ ထိပ်တိုက်မတွေ့ချင်တာကြောင့် ဘာမှပြန်မပြောဘဲ တခြားလမ်းကြောင်းတစ်ခုကနေ တိတ်တဆိတ် လှည့်ထွက်သွားခြင်း", "Withdrawer"],
+  ["ကိုယ့်ရဲ့ ရပိုင်ခွင့်နဲ့ နယ်နိမိတ်ကို အထိပါးမခံဘဲ အစောင့်နဲ့ ပြတ်ပြတ်သားသား ငြင်းခုံရင်ဆိုင်ခြင်း", "Fortress"]
+]
+  },
+  {
+    prompt: "အဆောက်အဦးထဲကို ဆက်ဝင်လာတဲ့အခါ သင့်ရဲ့ ပိုင်ဆိုင်မှုနဲ့ လွတ်လပ်ခွင့်ကို မျဉ်းသားသတ်မှတ်ထားတဲ့ နယ်နိမိတ်မျဉ်းတစ်ခုကို တွေ့ရပါတယ်။ အဲဒီမျဉ်းကို အခြားသူတစ်ဦးက ခွင့်တောင်းခြင်းမရှိဘဲ ကျော်လွန်ဝင်ရောက်လာတာကို မြင်လိုက်ရတဲ့အခါ...",
+    options: [
+      ["သူတို့ စိတ်မခုအောင် ကိုယ့်ဘက်က နယ်နိမိတ်ကို နောက်ဆုတ်ပေးလိုက်ခြင်း", "Accommodator"],
+      ["ဒီကိစ္စကို မမြင်ချင်ယောင်ဆောင်နေလိုက်ပြီး ဘာမှ မပြောဘဲ တိတ်ဆိတ်နေခြင်း", "Withdrawer"],
+      ["ချက်ချင်းပင် ရပ်တန့်ရန် တားမြစ်ပြောဆိုပြီး ကိုယ့်နယ်နိမိတ်ကို တင်းကျပ်စွာ ပြန်ဆွဲလိုက်ခြင်း", "Fortress"]
+    ]
+  },
+  {
+    prompt: "ထပ်မံလျှောက်လှမ်းလာစဉ် အထက်လူကြီး သို့မဟုတ် သြဇာကြီးသူတစ်ဦးက သင့်ရဲ့ လုပ်ဆောင်ချက်တွေကို အထက်စီးကနေ ပြင်းထန်စွာ ဝေဖန်ဖိအားပေးလာပါတယ်။ အဲဒီအခါမှာ သင့်ရင်ထဲ ခံစားရတဲ့ ပထမဆုံး တုံ့ပြန်မှုက —",
+    options: [
+      ["သူတို့ စိတ်ကျေနပ်စေဖို့ မိမိဘက်က အမှားမရှိရင်တောင် အမြန်ဆုံး အလျှော့ပေး တောင်းပန်လိုက်ခြင်း", "Accommodator"],
+      ["ဒီဖိအားတွေနဲ့ ဝေဖန်မှုတွေကို လုံးဝ ရှောင်ရှားချင်တဲ့အတွက် အဲဒီနေရာကနေ ချက်ချင်း ထွက်ခွာသွားခြင်း", "Withdrawer"],
+      ["မှန်ကန်တဲ့ အချက်အလက်တွေနဲ့ တန်းတူရင်ဆိုင်ပြီး ကိုယ့်ရပ်တည်ချက်ကို ခိုင်မာစွာ ရှင်းပြခြင်း", "Fortress"]
+    ]
+  },
+  {
+    prompt: "ခရီးစဉ်ရဲ့ အဆုံးသတ်ခန်းမထဲမှာ သင့်ရဲ့ အရေးကြီးဆုံး ဆုံးဖြတ်ချက်တစ်ခုကို ချမှတ်ရတော့မယ့် အချိန်ရောက်လာပါပြီ။ သို့သော် ပတ်ဝန်းကျင်က လူအများစုက သင့်ကို တစ်မျိုးတဖုံ ဖိအားပေး ဆုံးဖြတ်ခိုင်းနေပါတယ်။ အဲဒီအခါမှာ —",
+    options: [
+      ["အများစုရဲ့ သဘောဆန္ဒအတိုင်းသာ လိုက်ပါဆုံးဖြတ်လိုက်ခြင်း", "Accommodator"],
+      ["ဘယ်သူ့ဘက်မှ မပါဘဲ ဒီဆုံးဖြတ်ချက်ချရမယ့် တာဝန်ကြီးကို လုံးဝ ရှောင်လွှဲပစ်လိုက်ခြင်း", "Withdrawer"],
+      ["အများဘက်က ဘယ်လိုပဲ ဖိအားပေးပါစေ ကိုယ်ပိုင်ဆုံးဖြတ်ချက်အတိုင်း ခိုင်မာစွာ ရပ်တည်ခြင်း", "Fortress"]
+    ]
+  }
+];
+
+/* PART 2 DATASET (8 BEHAVIORAL STATEMENTS) */
+const PART2_DATA = [
+  "အခြားသူများ၏ မကျေနပ်မှုကို မခံချင်သည့်အတွက် မိမိ မလုပ်ချင်သည်များကိုပင် ငြင်းရခက်ကာ လက်ခံပေးမိတတ်သည်။",
+  "လုပ်ငန်းခွင် သို့မဟုတ် ဆက်ဆံရေးတွင် အာဏာရှိသူများ၏ ဖိအားပေးမှုကို ကြုံရပါက ကိုယ့်အမှားမဟုတ်ဘဲတောင် အခြေအနေ တည်ငြိမ်ရန် ဦးစွာ အလျှော့ပေးတတ်သည်။",
+  "မိမိ၏ ကိုယ်ပိုင်အချိန်နှင့် အခွင့်အရေးများကို အခြားသူများက ကျူးကျော်လာသည့်အခါ စိတ်ထဲတွင် မကျေနပ်သော်လည်း မျက်နှာနာ၍ ငြင်းပယ်တားမြစ်ရန် တွန့်ဆုတ်နေတတ်သည်။",
+  "အများရှေ့တွင် ဝေဖန်အပြစ်တင်ခံရချိန်၌ မိမိကိုယ်ကို ကာကွယ်ပြောဆိုမည့်အစား ခေါင်းငုံ့၍ တိတ်ဆိတ်စွာ ခံယူနေတတ်သည်။",
+  "အခြားသူများ၏ စိတ်ခံစားချက်နှင့် မျှော်လင့်ချက်များကို မိမိ၏ ကိုယ်ပိုင်ဆန္ဒထက် အမြဲလိုလို ပိုမိုဦးစားပေးမိတတ်သည်။",
+  "ဆက်ဆံရေးတစ်ခုအတွင်း မမျှတမှုများ ရှိနေမှန်း သိလျက်နှင့်ပင် ထိုဆက်ဆံရေး ပျက်စီးသွားမည်ကို စိုးရိမ်၍ ဆက်လက်သည်းခံနေတတ်သည်။",
+  "အရေးကြီးသော ဆုံးဖြတ်ချက်များ ချမှတ်ရာတွင် မိမိ၏ ကိုယ်ပိုင်ဆန္ဒထက် ပတ်ဝန်းကျင် သို့မဟုတ် ဩဇာအာဏာရှိသူများ၏ သဘောထားကိုသာ အဓိက မှီခိုအားထားတတ်သည်။",
+  "မိမိ၏ လွတ်လပ်ခွင့်နှင့် ကိုယ်ပိုင်နယ်နိမိတ်များကို ပြတ်သားစွာ စည်းခြားသတ်မှတ်ရန် အခက်အခဲ ရှိနေသည်ဟု ခံစားရတတ်သည်။"
+];
+
+const PART2_OPTIONS = [
+  "လုံးဝ မတူပါ",
+  "မတူပါ",
+  "မသေချာပါ / အလယ်အလတ်",
+  "တူပါသည်။",
+  "အလွန် တူပါသည်။"
+];
+
+/* PART 3 DATASET (CRISIS SCENARIOS) */
+const PART3_DATA = [
+  {
+    title: "မေးခွန်း ၁: အထက်လူကြီး၏ မတရားသော ဖိအားပေးမှု",
+    scenario: "သင့်ရဲ့ အထက်လူကြီး သို့မဟုတ် သြဇာကြီးသူတစ်ဦးက လုပ်ငန်းခွင်အတွင်း တရားမျှတမှု မရှိတဲ့ ဆုံးဖြတ်ချက်တစ်ခုကို ချမှတ်ခိုင်းပြီး သင့်ကို တာဝန်ခံခိုင်းနေပါတယ်။ အဲဒီကိစ္စမှာ သင့်ရဲ့ ဂုဏ်သိက္ခာနဲ့ လုပ်ရပ်တွေ ထိခိုက်နိုင်ခြေ ရှိနေပါတယ်။ သင် မည်သို့ ဆုံးဖြတ်မည်နည်း။",
+    options: [
+      ["ပဋိပက္ခမဖြစ်ချင်တော့ဘဲ အထက်လူကြီး ကျေနပ်စေရန် အဆိုပါ မတရားမှုကို ငြိမ်ခံလိုက်လျောပေးမည်။", "Accommodator"],
+      ["ဒီတာဝန်ယူမှုနဲ့ ပတ်သက်ပြီး လုံးဝ မပါဝင်ဘဲ တိတ်ဆိတ်စွာ ရှောင်လွှဲသွားမည်။", "Withdrawer"],
+      ["မတရားမှုကို တရားဝင် တားဆီးငြင်းဆိုပြီး ကိုယ်ပိုင်နယ်နိမိတ်ကို ခိုင်မာစွာ ကာကွယ်မည်။", "Fortress"]
+    ]
+  },
+  {
+    title: "မေးခွန်း ၂: ဆက်ဆံရေးအတွင်း စည်းကျော်လာမှု",
+    scenario: "ရင်းနှီးသူတစ်ဦးက သင့်ရဲ့ ကိုယ်ပိုင်ရပ်တည်ချက်နဲ့ ဆုံးဖြတ်ချက်တွေအပေါ် အလွန်အကျွံ ဝင်ရောက်စွက်ဖက်ပြီး သင့်နယ်နိမိတ်ကို ကျူးကျော်ဖိအားပေးလာသည့်အခါ —",
+    options: [
+      ["သူတို့နဲ့ ဆက်ဆံရေး မပျက်စီးစေရန် သူတို့လိုချင်သည့်အတိုင်း လိုက်လျောပေးလိုက်မည်။", "Accommodator"],
+      ["ထိုသူနှင့် အဆက်အသွယ် ခေတ္တဖြတ်လိုက်ပြီး အခြေအနေကို ရင်မဆိုင်ဘဲ ရှောင်ထွက်သွားမည်။", "Withdrawer"],
+      ["မိမိ၏ ကိုယ်ပိုင်နယ်နိမိတ်ကို ရှင်းလင်းစွာ သတ်မှတ်ပြပြီး စွက်ဖက်ခြင်းကို တင်းကျပ်စွာ တားမြစ်မည်။", "Fortress"]
+    ]
+  },
+  {
+    title: "မေးခွန်း ၃: အစုအဖွဲ့၏ ဖိအားပေးမှု",
+    scenario: "အဖွဲ့အစည်းတစ်ခုအတွင်း အများစုက မှားယွင်းနေတဲ့ လမ်းကြောင်းကို သွားနေကြပြီး သင့်ကိုလည်း အဲဒီဘက်ပါလာဖို့ အင်တိုက်အားတိုက် ဖိအားပေးလာချိန်တွင် —",
+    options: [
+      ["အဖွဲ့အစည်း၏ ပယ်ကျဉ်မှုကို မခံချင်သဖြင့် အများဆန္ဒအတိုင်း လိုက်ပါလုပ်ဆောင်မည်။", "Accommodator"],
+      ["မည်သည့်ဘက်မှ မပါဘဲ နှုတ်ဆိတ်နေကာ အခြေအနေမှ သွေဖယ်သွားမည်။", "Withdrawer"],
+      ["မိမိ၏ မှန်ကန်သော ရပ်တည်ချက်အတိုင်း ခိုင်မာစွာ ရပ်တည်ပြီး လွဲမှားမှုကို ငြင်းဆိုမည်။", "Fortress"]
+    ]
+  }
+];
+
+const blank = () => ({Accommodator:0, Withdrawer:0, Fortress:0});
+let s1 = blank(), s2 = blank(), s3 = blank();
+let idx1 = 0, idx2 = 0, idx3 = 0, busy = false;
+let lastPart5Report = null;
+
+const $ = id => document.getElementById(id);
+
+const agreeChk = $('agree'), startBtn = $('startBtn');
+agreeChk.addEventListener('change', () => { startBtn.disabled = !agreeChk.checked; });
+startBtn.addEventListener('click', () => {
+  if(!agreeChk.checked) return;
+  s1 = blank(); idx1 = 0;
+  go('sWelcome', 'sPart1');
+  renderPart1();
+});
+
+function go(fromId, toId){
+  const f = $(fromId), t = $(toId);
+  f.classList.add('leaving');
+  setTimeout(()=>{ f.classList.remove('active','leaving'); t.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); },330);
+}
+
+function renderPart1(){
+  const it = PART1_DATA[idx1], n = idx1 + 1;
+  $('cur1').textContent = n;
+  $('qText1').textContent = it.prompt;
+
+  const promptBox = $('promptBox1');
+  const optsBox = $('opts1');
+  promptBox.style.display = 'block';
+  optsBox.className = 'opts blurred';
+  optsBox.innerHTML = '';
+
+  it.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.innerHTML = `<span class="n">${['၁','၂','၃'][i]}</span><span>${opt[0]}</span>`;
+    b.addEventListener('click', () => selectPart1(b, opt[1]));
+    optsBox.appendChild(b);
+  });
+
+  $('revealBtn1').onclick = () => {
+    promptBox.style.display = 'none';
+    optsBox.className = 'opts revealed';
+  };
+  busy = false;
+}
+
+function selectPart1(btn, tag){
+  if(busy) return; busy = true;
+  btn.classList.add('sel'); $('opts1').classList.add('locked');
+  if(s1[tag] !== undefined) s1[tag] += 1;
+
+  setTimeout(() => {
+    idx1++;
+    if(idx1 >= PART1_DATA.length){
+      idx2 = 0; s2 = blank();
+      go('sPart1', 'sPart2');
+      renderPart2();
+    } else renderPart1();
+  }, 520);
+}
+
+function renderPart2(){
+  const text = PART2_DATA[idx2], n = idx2 + 1;
+  $('cur2').textContent = n;
+  $('qText2').innerHTML = `<b>ဖော်ပြချက် (${n}/8):</b> ${text}`;
+
+  const box2 = $('opts2');
+  box2.className = 'opts revealed';
+  box2.innerHTML = '';
+
+  PART2_OPTIONS.forEach((optText, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.innerHTML = `<span class="n">${['၁','၂','၃','၄','၅'][i]}</span><span>${optText}</span>`;
+    b.addEventListener('click', () => selectPart2(b, i));
+    box2.appendChild(b);
+  });
+  busy = false;
+}
+
+function selectPart2(btn, scoreIdx){
+  if(busy) return; busy = true;
+  btn.classList.add('sel'); $('opts2').classList.add('locked');
+  if(scoreIdx >= 3) s2.Accommodator += 1;
+
+  setTimeout(() => {
+    idx2++;
+    if(idx2 >= PART2_DATA.length){
+      idx3 = 0; s3 = blank();
+      go('sPart2', 'sPart3');
+      renderPart3();
+    } else renderPart2();
+  }, 520);
+}
+
+function renderPart3(){
+  const it = PART3_DATA[idx3], n = idx3 + 1;
+  $('cur3').textContent = n;
+  $('scenarioTitle').textContent = it.title;
+  $('qText3').textContent = it.scenario;
+
+  const box3 = $('opts3');
+  box3.className = 'opts revealed';
+  box3.innerHTML = '';
+
+  it.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.innerHTML = `<span class="n">${['၁','၂','၃'][i]}</span><span>${opt[0]}</span>`;
+    b.addEventListener('click', () => selectPart3(b, opt[1]));
+    box3.appendChild(b);
+  });
+  busy = false;
+}
+
+function selectPart3(btn, tag){
+  if(busy) return; busy = true;
+  btn.classList.add('sel'); $('opts3').classList.add('locked');
+  if(s3[tag] !== undefined) s3[tag] += 1;
+
+  setTimeout(() => {
+    idx3++;
+    if(idx3 >= PART3_DATA.length){
+      calculateAndShowResults();
+      go('sPart3', 'sResults');
+    } else renderPart3();
+  }, 520);
+}
+
+function calculateAndShowResults(){
+  const totals = {
+    Accommodator: s1.Accommodator + s2.Accommodator + (s3.Accommodator * 2),
+    Withdrawer:   s1.Withdrawer   + (s3.Withdrawer * 2),
+    Fortress:     s1.Fortress     + (s3.Fortress * 2)
+  };
+
+  const sorted = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+  const dom = sorted[0];
+  const sec = sorted[1] || 'Withdrawer';
+
+  const profiles = {
+    Accommodator: {
+      tag: "အလိုက်တသိနှင့် လိုက်လျောသူ",
+      secondaryText: "အဓိက ပုံစံအပြင် သင့်ထံတွင် ဖိအားလွန်ကဲလာသည့်အခါ တိုက်ရိုက် မရင်ဆိုင်ဘဲ တိတ်ဆိတ်စွာ ရှောင်ထွက်သွားလိုသည့် မသိစိတ် အလေ့အထတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေသည်ကို တွေ့ရပါသည်။",
+      summary: "အခြားသူများ၏ စိတ်ခံစားချက်နှင့် မကျေနပ်မှုကို အလွန်စိုးရိမ်သောကြောင့် ကိုယ်ပိုင်နယ်နိမိတ်ကို စွန့်လွှတ်ကာ အစဉ်အမြဲ အလျှော့ပေးလိုက်လျောတတ်သူ ဖြစ်သည်။ အထက်လူကြီး သို့မဟုတ် သြဇာကြီးသူများ၏ ဖိအားပေးမှုကို ကြုံရပါက ငြင်းဆန်ရန် အလွန်ခက်ခဲတတ်ပါသည်။",
+      p1: "မသိစိတ် စိတ်ကူးယဉ်စမ်းသပ်ချက်အရ သင့်မသိစိတ်သည် အာဏာရှိသူနှင့် ရင်ဆိုင်ချိန်တွင် ပဋိပက္ခမဖြစ်စေရန် မိမိကိုယ်ပိုင် ရည်မှန်းချက်ကို အမြန်ဆုံး အလျှော့ပေး လိုက်လျောသည့် လမ်းကြောင်းကို အလိုအလျောက် ရွေးချယ်တတ်သည်။",
+      p2: "အပြုအမူဆိုင်ရာ စိစစ်ချက်အရ လက်တွေ့ဘဝတွင် အခြားသူများ၏ မကျေနပ်မှုကို မျက်နှာနာမိသဖြင့် မိမိမလုပ်ချင်သည်များကိုပင် ငြင်းရခက်ကာ လက်ခံပေးမိနေသည်ကို တွေ့ရသည်။",
+      p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် မိမိ၏ ဂုဏ်သိက္ခာ သို့မဟုတ် နယ်နိမိတ် ထိခိုက်လာပါက ရင်ဆိုင်မတိုက်ခိုက်ဘဲ အခြေအနေ တည်ငြိမ်သွားစေရန် အောက်ကျခံ ငြိမ်ခံပေးလေ့ရှိသည်။"
+    },
+    Withdrawer: {
+      tag: "ဖိအားကြုံပါက ရှောင်လွှဲပျောက်ကွယ်သူ",
+      secondaryText: "အဓိက ရှောင်လွှဲတတ်သည့် ပုံစံအပြင် အခြေအနေတစ်ခုခုတွင် ပဋိပက္ခမဖြစ်စေရန် ကိုယ်ပိုင်နယ်နိမိတ်ကို ခေတ္တအလျှော့ပေး လိုက်လျောလိုသည့် မသိစိတ် တုံ့ပြန်မှုတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေပါသည်။",
+      summary: "သြဇာလွှမ်းမိုးမှုနှင့် ပဋိပက္ခများကို တိုက်ရိုက် မရင်ဆိုင်ဘဲ တိတ်ဆိတ်စွာ ရှောင်ထွက်သွားတတ်သူ ဖြစ်သည်။ ကိုယ်ပိုင် စည်းနင်းကို ခိုင်မာစွာ မသတ်မှတ်ဘဲ ပြဿနာများမှ ဝေးရာသို့ ရှောင်လွှဲခြင်းဖြင့် မိမိကိုယ်ကို ကာကွယ်တတ်ပါသည်။",
+      p1: "မသိစိတ် စိတ်ကူးယဉ်စမ်းသပ်ချက်အရ သင့်မသိစိတ်သည် ဖိအားပေးမှုကို ကြုံရသည့်အခါ တိုက်ရိုက် ရင်ဆိုင်ခြင်းထက် အခြားလမ်းကြောင်းမှ ဘေးဖယ် ရှေ့ထွက်သွားရန် ကြိုးစားတတ်သည်။",
+      p2: "အပြုအမူဆိုင်ရာ စိစစ်ချက်အရ ဆက်ဆံရေးနှင့် အလုပ်တွင် စည်းကျော်လာသူများရှိပါက ပဋိပက္ခမဖြစ်ချင်သဖြင့် ဘာမှမပြောဘဲ နှုတ်ဆိတ်နေတတ်သည်။",
+      p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် တာဝန်ယူမှု သို့မဟုတ် ဖိအားကြီးမားလာပါက အဆက်အသွယ်ဖြတ်၍ လုံးဝ ရှောင်လွှဲသွားသည့် လမ်းကြောင်းကို ဦးစားပေးတတ်သည်။"
+    },
+    Fortress: {
+      tag: "တင်းကျပ်ခိုင်မာစွာ ကာကွယ်သူ",
+      secondaryText: "အဓိက ခိုင်မာစွာ ကာကွယ်တတ်သည့် ပုံစံအပြင် အချို့အခြေအနေများတွင် တင်းမာမှုကို လျှော့ချလိုသည့်အခါ ရှောင်လွှဲခြင်း သို့မဟုတ် လိုက်လျောခြင်း ပုံစံတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး တွေ့ရှိရပါသည်။",
+      summary: "ကိုယ်ပိုင်နယ်နိမိတ်နှင့် ရပ်တည်ချက်ကို တင်းကျပ်စွာ စောင့်ရှောက်သူ ဖြစ်သည်။ အခြားသူများ၏ ကျူးကျော်စွက်ဖက်မှုကို တိုက်ရိုက် တားမြစ်ငြင်းဆိုနိုင်သော်လည်း တစ်ခါတရံ တင်းမာလွန်းသဖြင့် ဆက်ဆံရေးများတွင် အကွာအဝေး ဝေးကွာသွားတတ်ပါသည်။",
+      p1: "မသိစိတ် စိတ်ကူးယဉ်စမ်းသပ်ချက်အရ သင့်မသိစိတ်သည် ဖိအားပေးလာသူများအား အလွယ်တကူ အလျှော့မပေးဘဲ တိုက်ရိုက် ရင်ဆိုင်ကာ ကိုယ်ပိုင်ရပ်တည်ချက်ကို ကာကွယ်တတ်သည်။",
+      p2: "အပြုအမူဆိုင်ရာ စိစစ်ချက်အရ မိမိ၏ လွတ်လပ်ခွင့်နှင့် အခွင့်အရေးကို ကျူးကျော်လာသူများကို ချက်ချင်း ပြတ်သားစွာ တားမြစ်နိုင်စွမ်း ရှိသည်။",
+      p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် မတရားမှုနှင့် ဖိအားများကို မဆုတ်မနစ် ငြင်းဆန်ပြီး ကိုယ့်နယ်နိမိတ်အတိုင်း တိကျစွာ ဆုံးဖြတ်တတ်သည်။"
+    }
+  };
+
+  const p = profiles[dom] || profiles.Accommodator;
+  const secProfile = profiles[sec] || profiles.Withdrawer;
+  lastPart5Report = { p, secProfile };
+
+  try {
+    let courseState = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}');
+    courseState.modules = courseState.modules || {};
+    courseState.modules.part5 = {
+      dominant: dom,
+      secondary: sec,
+      title: p.tag,
+      totals,
+      completedAt: new Date().toISOString()
+    };
+    courseState.updatedAt = new Date().toISOString();
+    localStorage.setItem('DASSY_MASTER_COURSE_STATE', JSON.stringify(courseState));
+  } catch(e) {}
+
+  $('resultsContent').innerHTML = `
+    <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(233,216,166,.08);">
+      <span class="arch-tag">အဓိက နယ်နိမိတ် ပုံစံ</span>
+      <h2 style="color:var(--gold); margin:6px 0;">${p.tag}</h2>
+      <p style="font-size:0.95rem; line-height:1.8; color:var(--text);">${p.summary}</p>
+    </div>
+
+    <h3 style="color:var(--gold); margin:20px 0 10px;">📌 အပိုင်းလိုက် အသေးစိတ် သုံးသပ်ချက်များ</h3>
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:4px;">I. အပိုင်း (၁) - မသိစိတ်ခရီးစဉ် သုံးသပ်ချက်</h4>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--muted);">${p.p1}</p>
+    </div>
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:4px;">II. အပိုင်း (၂) - အပြုအမူဆိုင်ရာ စိစစ်ချက်</h4>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--muted);">${p.p2}</p>
+    </div>
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:4px;">III. အပိုင်း (၃) - အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်</h4>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--muted);">${p.p3}</p>
+    </div>
+
+    <div class="result-card" style="border:1px solid var(--emerald); background:rgba(47,212,154,.06);">
+      <span class="arch-tag" style="background:var(--emerald); color:#090514;">ဒုတိယ အားကောင်းသော ပုံစံ (Secondary Archetype)</span>
+      <h3 style="color:var(--emerald); margin:6px 0;">${secProfile.tag}</h3>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--text);">${p.secondaryText}</p>
+    </div>
+
+    <h3 style="color:var(--gold); margin:20px 0 10px;">💡 ကိုယ်ပိုင်နယ်နိမိတ် ခိုင်မာစေရေး လက်တွေ့ လမ်းညွှန်ချက်များ</h3>
+    
+    <div class="result-card">
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--text); margin-bottom:10px;">
+        <b>၁။ ချက်ချင်းမလိုက်ရောဘဲ အချိန်ဆိုင်းသည့် အလေ့အထ ကျင့်သုံးပါ -</b> အခြားသူတစ်ဦး သို့မဟုတ် အထက်လူကြီးက ဖိအားပေး တောင်းဆိုလာသည့်အခါ "ချက်ချင်း လက်ခံလိုက်ခြင်း" ထက် "ဒါကို စဉ်းစားဖို့ ငါ့မှာ အချိန်ခဏ လိုပါတယ်" ဟု ပြောဆိုကာ အချိန်ယူ စဉ်းစားပါ။
+      </p>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--text); margin-bottom:10px;">
+        <b>၂။ ရှင်းလင်းပြီး တည်ငြိမ်သော ငြင်းဆန်စကားလုံးများ သုံးစွဲပါ -</b> အားနာပြီး ဆင်ခြေအများကြီးပေးမည့်အစား "ဒီကိစ္စကို ငါ လုပ်ပေးလို့ မရနိုင်ပါဘူး" သို့မဟုတ် "ဒါက ငါ့ရဲ့ ကိုယ်ပိုင် စည်းနင်းနိမိတ်ကို ကျူးကျော်ရာ ရောက်ပါတယ်" ဟု တည်ငြိမ်စွာ ပြတ်သားစွာ ပြောဆိုပါ။
+      </p>
+      <p style="font-size:0.92rem; line-height:1.75; color:var(--text);">
+        <b>၃။ မိမိကိုယ်ပိုင် တန်ဖိုးနှင့် ဆန္ဒကို ရှေ့တန်းတင်ပါ -</b> အခြားသူများ၏ မကျေနပ်မှုကို စိုးရိမ်ခြင်းထက် မိမိ၏ လွတ်လပ်ခွင့်နှင့် စိတ်ချမ်းသာမှုကို ပထမဦးစားပေးအဖြစ် သတ်မှတ်သည့် သဘောထားကို တည်ဆောက်ပါ။
+      </p>
+    </div>
+  `;
+}
+
+/* =====================================================
+   PNG DOWNLOAD RENDERER
+   ===================================================== */
+function wrapMyanmarText(ctx, text, maxWidth) {
+  const lines = [];
+  const paragraphs = String(text || '').split('\n');
+  for (const para of paragraphs) {
+    if (!para.trim()) { lines.push(''); continue; }
+    const tokens = para.includes(' ') ? para.split(/(\s+)/) : Array.from(para);
+    let current = '';
+    for (const tok of tokens) {
+      const test = current + tok;
+      if (ctx.measureText(test).width <= maxWidth || !current) {
+        current = test;
+      } else {
+        lines.push(current.trimEnd());
+        current = tok.trimStart();
+      }
+    }
+    if (current.trim()) lines.push(current.trimEnd());
+  }
+  return lines;
+}
+
+$('dlPngBtn').addEventListener('click', () => {
+  const p = (lastPart5Report && lastPart5Report.p) || {
+    tag: "အလိုက်တသိနှင့် လိုက်လျောသူ",
+    secondaryText: "အဓိက ပုံစံအပြင် သင့်ထံတွင် ဖိအားလွန်ကဲလာသည့်အခါ တိုက်ရိုက် မရင်ဆိုင်ဘဲ တိတ်ဆိတ်စွာ ရှောင်ထွက်သွားလိုသည့် မသိစိတ် အလေ့အထတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေသည်ကို တွေ့ရပါသည်။",
+    summary: "အခြားသူများ၏ စိတ်ခံစားချက်နှင့် မကျေနပ်မှုကို အလွန်စိုးရိမ်သောကြောင့် ကိုယ်ပိုင်နယ်နိမိတ်ကို စွန့်လွှတ်ကာ အစဉ်အမြဲ အလျှော့ပေးလိုက်လျောတတ်သူ ဖြစ်သည်။",
+    p1: "မသိစိတ် စိတ်ကူးယဉ်စမ်းသပ်ချက်အရ သင့်မသိစိတ်သည် အာဏာရှိသူနှင့် ရင်ဆိုင်ချိန်တွင် ပဋိပက္ခမဖြစ်စေရန် မိမိကိုယ်ပိုင် ရည်မှန်းချက်ကို အမြန်ဆုံး အလျှော့ပေး လိုက်လျောသည့် လမ်းကြောင်းကို အလိုအလျောက် ရွေးချယ်တတ်သည်။",
+    p2: "အပြုအမူဆိုင်ရာ စိစစ်ချက်အရ လက်တွေ့ဘဝတွင် အခြားသူများ၏ မကျေနပ်မှုကို မျက်နှာနာမိသဖြင့် မိမိမလုပ်ချင်သည်များကိုပင် ငြင်းရခက်ကာ လက်ခံပေးမိနေသည်ကို တွေ့ရသည်။",
+    p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် မိမိ၏ ဂုဏ်သိက္ခာ သို့မဟုတ် နယ်နိမိတ် ထိခိုက်လာပါက ရင်ဆိုင်မတိုက်ခိုက်ဘဲ အခြေအနေ တည်ငြိမ်သွားစေရန် အောက်ကျခံ ငြိမ်ခံပေးလေ့ရှိသည်။"
+  };
+  const secProfile = (lastPart5Report && lastPart5Report.secProfile) || { tag: "ဖိအားကြုံပါက ရှောင်လွှဲပျောက်ကွယ်သူ" };
+
+  const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
+  const sections = [
+    { heading: `အဓိက နယ်နိမိတ် ပုံစံ · ${p.tag}`, body: p.summary },
+    { heading: 'I. အပိုင်း (၁) - မသိစိတ်ခရီးစဉ် သုံးသပ်ချက်', body: p.p1 },
+    { heading: 'II. အပိုင်း (၂) - အပြုအမူဆိုင်ရာ စိစစ်ချက်', body: p.p2 },
+    { heading: 'III. အပိုင်း (၃) - အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်', body: p.p3 },
+    { heading: `ဒုတိယ အားကောင်းသော ပုံစံ · ${secProfile.tag}`, body: p.secondaryText },
+    {
+      heading: 'ကိုယ်ပိုင်နယ်နိမိတ် ခိုင်မာစေရေး လက်တွေ့ လမ်းညွှန်ချက်များ',
+      body: '၁။ ချက်ချင်းမလိုက်ရောဘဲ အချိန်ဆိုင်းသည့် အလေ့အထ ကျင့်သုံးပါ။\n၂။ ရှင်းလင်းပြီး တည်ငြိမ်သော ငြင်းဆန်စကားလုံးများ သုံးစွဲပါ။\n၃။ မိမိကိုယ်ပိုင် တန်ဖိုးနှင့် ဆန္ဒကို ရှေ့တန်းတင်ပါ။'
+    }
+  ];
+
+  const width = 1080;
+  const padX = 64;
+  const contentW = width - padX * 2;
+  const lineH = 35;
+  const mCanvas = document.createElement('canvas');
+  const mCtx = mCanvas.getContext('2d');
+
+  const prepared = sections.map(s => {
+    mCtx.font = `700 25px ${font}`;
+    const hLines = wrapMyanmarText(mCtx, s.heading, contentW - 48);
+    mCtx.font = `400 21px ${font}`;
+    const bLines = wrapMyanmarText(mCtx, s.body, contentW - 48);
+    const boxH = 36 + hLines.length * 35 + bLines.length * lineH + 28;
+    return { hLines, bLines, boxH };
+  });
+
+  const headerH = 215;
+  const footerH = 95;
+  const height = headerH + prepared.reduce((a, b) => a + b.boxH + 20, 0) + footerH;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  const bg = ctx.createLinearGradient(0, 0, width, height);
+  bg.addColorStop(0, '#160a29');
+  bg.addColorStop(0.55, '#090514');
+  bg.addColorStop(1, '#2b1055');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = 'rgba(233, 216, 166, 0.5)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(26, 26, width - 52, height - 52);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e9d8a6';
+  ctx.font = `700 20px ${font}`;
+  ctx.fillText('DASSY DIGITAL LIBRARY · MODULE 5', width / 2, 74);
+
+  ctx.fillStyle = '#f3efe2';
+  ctx.font = `700 32px ${font}`;
+  ctx.fillText('စစ်ဆေးမှု ရလဒ်နှင့် အသေးစိတ် လမ်းညွှန်ချက်', width / 2, 124);
+
+  ctx.fillStyle = 'rgba(243, 239, 226, 0.75)';
+  ctx.font = `400 20px ${font}`;
+  ctx.fillText('Power Dynamics & Boundary Vulnerability Assessment Report', width / 2, 164);
+
+  let y = headerH;
+  ctx.textAlign = 'left';
+  for (const item of prepared) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.fillRect(padX, y, contentW, item.boxH);
+    ctx.strokeStyle = 'rgba(233, 216, 166, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(padX, y, contentW, item.boxH);
+
+    ctx.fillStyle = '#c9a95c';
+    ctx.fillRect(padX, y, 6, item.boxH);
+
+    let ty = y + 40;
+    ctx.fillStyle = '#e9d8a6';
+    ctx.font = `700 25px ${font}`;
+    for (const hl of item.hLines) {
+      ctx.fillText(hl, padX + 24, ty);
+      ty += 35;
+    }
+
+    ty += 6;
+    ctx.fillStyle = '#f3efe2';
+    ctx.font = `400 21px ${font}`;
+    for (const bl of item.bLines) {
+      ctx.fillText(bl, padX + 24, ty);
+      ty += lineH;
+    }
+    y += item.boxH + 20;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(243, 239, 226, 0.72)';
+  ctx.font = `400 19px ${font}`;
+  ctx.fillText('© 2026 DASSY Digital Library · Module 5: သြဇာအာဏာနှင့် နယ်နိမိတ် ထိခိုက်လွယ်မှု', width / 2, height - 42);
+
+  const a = document.createElement('a');
+  a.download = 'DASSY-Module-5-Result.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+});
+
+$('restartBtn').addEventListener('click', () => {
+  sessionStorage.clear();
+  location.reload();
+});
+</script>
+</body>
+</html>

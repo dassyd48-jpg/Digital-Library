@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="my"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DASSY Digital Library — Master Psychology Test Hub</title>
+<style>
+:root{--bg:#070d1c;--bg2:#0f1a33;--gold:#e8c872;--gold-d:#b8892b;--em:#f0c674;--text:#f3efe4;--muted:rgba(243,239,228,.88);--font:'Pyidaungsu','Noto Sans Myanmar','Padauk','Myanmar Text',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{font-size:15px}
+body{font-family:var(--font);font-size:15px;color:var(--text);line-height:1.75;overflow-x:hidden;background:radial-gradient(1000px 650px at 12% -10%,#1b2b55,transparent 60%),radial-gradient(900px 700px at 100% 110%,#2a1f3d,transparent 55%),linear-gradient(160deg,#0f1a33,#070d1c);background-attachment:fixed}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;animation:drift 20s ease-in-out infinite alternate}
+.orb.a{width:320px;height:320px;background:#c9971f;opacity:.22;top:6%;left:-90px}
+.orb.b{width:300px;height:300px;background:#7c3aed;opacity:.28;bottom:4%;right:-80px}
+.orb.c{width:240px;height:240px;background:#e8c872;opacity:.14;top:46%;right:-60px}
+@keyframes drift{to{transform:translate(40px,-34px) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.orb{animation:none!important}}
+
+.app{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 44px}
+
+/* ===== TOP BRAND BAR ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 4px 18px;margin-bottom:6px;border-bottom:1px solid rgba(232,200,114,.18)}
+.brand-logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;user-select:none}
+.brand-mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:.95rem;color:#0b1322;background:linear-gradient(145deg,#fff3c9,#e8c872 58%,#b8892b);box-shadow:0 4px 14px rgba(232,200,114,.35),inset 0 1px 1px rgba(255,255,255,.6)}
+.brand-name{font-size:.95rem;font-weight:700;letter-spacing:.04em;color:#f3efe4}
+.brand-name span{color:var(--gold);font-weight:600}
+.sys-pill{padding:6px 13px;border-radius:999px;font-size:.74rem;letter-spacing:.08em;color:rgba(243,239,228,.92);background:rgba(255,255,255,.06);border:1px solid rgba(232,200,114,.3)}
+
+/* ===== GLASS CARD ===== */
+.glass{position:relative;border-radius:28px;padding:30px 24px;background:linear-gradient(135deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 38%,rgba(13,21,40,.72) 62%,rgba(255,255,255,.09) 100%);-webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%);border:1px solid rgba(255,255,255,.15);border-top:1px solid rgba(232,200,114,.5);box-shadow:0 24px 50px rgba(3,6,16,.65),0 0 28px rgba(232,200,114,.08),inset 0 1px 2px rgba(255,255,255,.22),inset 0 -14px 28px rgba(124,58,237,.08)}
+@media(max-width:640px){.glass{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);padding:24px 18px}}
+
+.stage{display:none}.stage.on{display:block;animation:in .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(20px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+
+h1,h2{background:linear-gradient(90deg,#fff3c9,#e8c872 55%,#c9971f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;line-height:1.65;margin-bottom:10px;filter:drop-shadow(0 0 10px rgba(232,200,114,.22))}
+h1{font-size:1.45rem}h2{font-size:1.15rem}
+p,.opt,.box,.ex,.rules li,.warn,.pp,.res li{line-height:1.8;font-size:.97rem}
+p{color:var(--muted);margin-bottom:12px}
+.opt b,.pp b,.box b,.rules b,.warn b{color:var(--gold)}
+
+.hub-badge{display:inline-block;padding:5px 14px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);background:rgba(232,200,114,.12);border:1px solid rgba(232,200,114,.38);margin-bottom:12px}
+
+.btn,.opt,label,input,button{pointer-events:auto!important;position:relative;z-index:6;touch-action:manipulation}
+.btn{width:100%;margin-top:14px;padding:15px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.26);font:inherit;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(180deg,#a78bfa,#7c3aed 60%,#6d28d9);box-shadow:0 10px 26px rgba(124,58,237,.42),inset 0 1px 1px rgba(255,255,255,.32);transition:.2s}
+.btn.gold{color:#0b1322;border-color:rgba(255,243,201,.6);background:linear-gradient(180deg,#f5dc93,#e8c872 55%,#c9971f);box-shadow:0 10px 26px rgba(232,200,114,.32),inset 0 1px 1px rgba(255,255,255,.55)}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--gold);border-color:rgba(232,200,114,.38);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== ELEGANT SAVE / UNSAVE PILL BUTTON ===== */
+.save-row{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.save-toggle{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;font:inherit;font-size:.84rem;font-weight:700;letter-spacing:.02em;cursor:pointer;color:var(--gold);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(232,200,114,.45);box-shadow:0 6px 18px rgba(3,6,16,.38),inset 0 1px 1px rgba(255,255,255,.18);transition:all .25s cubic-bezier(.2,.8,.2,1)}
+.save-toggle:hover{transform:translateY(-1px);border-color:var(--gold);background:rgba(232,200,114,.15);box-shadow:0 8px 22px rgba(232,200,114,.22)}
+.save-toggle:active{transform:scale(.97)}
+.save-toggle svg{width:15px;height:15px;flex:none;transition:transform .25s}
+.save-toggle.is-saved{color:#0b1322;background:linear-gradient(180deg,#f7e3a6,#e8c872 60%,#c9971f);border-color:rgba(255,243,201,.8);box-shadow:0 8px 22px rgba(232,200,114,.32),inset 0 1px 1px rgba(255,255,255,.55)}
+.save-toggle.is-saved:hover{background:linear-gradient(180deg,#ffd2c9,#f59e8b 60%,#dc5b46);color:#1d0805;border-color:rgba(255,210,201,.8);box-shadow:0 8px 22px rgba(220,91,70,.32)}
+
+.opt{display:block;width:100%;text-align:left;margin-top:10px;padding:14px 16px;border-radius:16px;font:inherit;color:var(--text);cursor:pointer;background:rgba(255,255,255,.07);border:1px solid rgba(232,200,114,.24);transition:.2s}
+.opt:hover,.opt:active{border-color:var(--gold);background:rgba(232,200,114,.13);box-shadow:0 0 18px rgba(232,200,114,.26)}
+
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin-top:16px;color:var(--text)}
+.check input{width:22px;height:22px;accent-color:#e8c872;flex:none;margin-top:5px}
+
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:90px;margin:14px 0}
+.wave i{width:5px;height:12px;border-radius:4px;background:linear-gradient(180deg,#fff3c9,#e8c872);opacity:.85}
+.wave.play i{animation:w 1s ease-in-out infinite alternate}
+@keyframes w{to{height:78px}}
+
+.prog{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));transition:width .4s}
+
+.hide{display:none!important}
+.bar{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px;padding:6px 0}
+.chip{padding:8px 14px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer;color:var(--muted);background:rgba(15,26,51,.9);border:1px solid rgba(232,200,114,.24);backdrop-filter:blur(10px)}
+.chip.cur{color:#ffffff;background:linear-gradient(180deg,#a78bfa,#7c3aed);border-color:var(--gold)}
+.chip.done::after{content:" ✓";color:var(--gold)}
+.chip.cur.done::after{color:#ffffff}
+.chip.locked{opacity:.48;cursor:not-allowed}
+
+iframe{width:100%;height:calc(100dvh - 155px);min-height:500px;border:0;border-radius:24px;background:transparent}
+.music{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:50;width:48px;height:48px;border-radius:50%;border:1px solid rgba(232,200,114,.45);background:rgba(15,26,51,.9);color:var(--gold);font-size:1.2rem;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+
+.warn{display:flex;gap:12px;padding:16px;border-radius:18px;background:rgba(232,200,114,.09);border:1px solid rgba(232,200,114,.34);margin:12px 0;font-size:.93rem}
+.warn i{font-style:normal}
+.rules{list-style:none;margin:12px 0}
+.rules li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);color:var(--muted);font-size:.92rem}
+.rules b{display:block;color:var(--gold)}
+.pp{margin:0 0 16px;padding:18px 20px;border-radius:20px;color:var(--text);line-height:2;font-size:.97rem;background:rgba(15,26,51,.68);border:1px solid rgba(232,200,114,.3);border-left:3px solid var(--gold-d)}
+
+/* Password gate */
+.gate-lock{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,rgba(255,243,201,.18),rgba(232,200,114,.06));border:1px solid rgba(232,200,114,.55);box-shadow:0 0 34px rgba(232,200,114,.35),inset 0 1px 2px rgba(255,255,255,.3)}
+.gate-lock svg{width:36px;height:36px;filter:drop-shadow(0 0 8px rgba(232,200,114,.7))}
+#pwgate .glass{text-align:center}
+#pwgate h1{font-size:1.25rem;letter-spacing:.12em;line-height:1.8;margin-bottom:6px;text-transform:uppercase}
+.gate-sub{letter-spacing:.2em;font-size:.72rem;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+.gate-label{display:block;text-align:left;margin:18px 0 6px;font-size:.78rem;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+#pwInput{width:100%;padding:14px 16px;border-radius:16px;font:inherit;font-size:1rem;letter-spacing:.2em;text-align:center;color:var(--text);background:rgba(7,13,28,.72);border:1px solid rgba(232,200,114,.44);outline:none;box-shadow:inset 0 2px 8px rgba(0,0,0,.4)}
+#pwInput:focus{border-color:var(--gold);box-shadow:0 0 18px rgba(232,200,114,.35),inset 0 2px 8px rgba(0,0,0,.4)}
+#pwErr{min-height:1.6em;margin:8px 0 0;font-size:.85rem;color:#ffb4a8}
+#pwBtn{margin-top:10px}
+.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.privacy{margin-top:18px;text-align:left;padding:14px 16px;border-radius:16px;font-size:.86rem;line-height:1.8;color:var(--muted);background:rgba(232,200,114,.09);border:1px solid rgba(232,200,114,.34)}
+.privacy b{color:var(--gold);letter-spacing:.08em}
+
+.sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sum-title{color:var(--gold);font-weight:700;font-size:1rem}
+.sum-badge{font-size:.78rem;padding:4px 10px;border-radius:999px;background:rgba(232,200,114,.16);border:1px solid rgba(232,200,114,.42);color:var(--gold)}
+.guide-box{margin-top:16px;padding:16px 18px;border-radius:18px;background:rgba(232,200,114,.09);border:1px solid rgba(232,200,114,.36)}
+.guide-box b{display:block;color:var(--gold);margin-bottom:6px;font-size:.95rem}
+.guide-box ul{margin:6px 0 0 18px;color:var(--muted);font-size:.89rem;line-height:1.8}
+.guide-box li{margin-bottom:4px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn-row .btn{flex:1 1 220px;margin-top:0}
+
+/* Master Dashboard / Final Report cards */
+.dash-grid{display:grid;gap:12px;margin-top:14px}
+.dash-card{padding:16px 18px;border-radius:18px;background:rgba(7,13,28,.68);border:1px solid rgba(232,200,114,.28)}
+.dash-card.is-done{border-color:rgba(232,200,114,.64);background:rgba(232,200,114,.09)}
+.dash-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.dash-mod{color:var(--gold);font-weight:700;font-size:.96rem}
+.dash-status{font-size:.76rem;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.24);color:var(--muted);background:rgba(255,255,255,.07)}
+.dash-status.ok{color:#0b1322;background:var(--gold);border-color:var(--gold);font-weight:700}
+.dash-hl{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.dash-note{font-size:.89rem;color:var(--muted);line-height:1.7;margin:0}
+.dash-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.dash-mini{padding:7px 14px;border-radius:12px;border:1px solid rgba(232,200,114,.42);background:rgba(255,255,255,.08);color:var(--gold);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s}
+.dash-mini:hover:not(:disabled){background:rgba(232,200,114,.18)}
+.dash-mini:disabled{opacity:.48;cursor:not-allowed}
+
+.copy{text-align:center;margin-top:26px;padding:14px 8px 6px;font-size:.76rem;letter-spacing:.06em;color:rgba(243,239,228,.88);border-top:1px solid rgba(232,200,114,.22)}
+@media(max-width:640px){html,body{font-size:14.5px}h1{font-size:1.3rem}}
+</style></head><body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+<!-- BACKGROUND SOUL MUSIC: put the real file path in BGM_SRC below. -->
+<audio id="bgm" loop preload="auto"></audio>
+<button class="music" id="musicBtn" aria-label="Music">♪</button>
+
+<main class="app">
+  <!-- TOP HEADER: Logo Emblem on Left + Assessment System Badge on Right -->
+  <header class="topbar">
+    <div class="brand-logo">
+      <div class="brand-mark">D</div>
+      <div class="brand-name">DASSY <span>Digital Library</span></div>
+    </div>
+    <div class="sys-pill">Deep Psychological & Shadow Assessment</div>
+  </header>
+
+  <!-- STAGE 0: PRIVATE ACCESS GATE -->
+  <section id="pwgate" class="stage on"><div class="glass">
+    <div class="gate-lock"><svg viewBox="0 0 24 24" fill="none" stroke="#e8c872" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="rgba(232,200,114,.15)"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="#e8c872"/></svg></div>
+    <h1>Deep Psychological & Shadow Assessment</h1>
+    <div class="gate-sub">Private Access</div>
+    <p>စိတ်ပညာဆိုင်ရာ စရိုက်လက္ခဏာ၊ မသိစိတ်၊ ဆက်ဆံရေးပုံစံနှင့် စိတ်ဖိစီးမှုခံနိုင်ရည်တို့ကို အဆင့်ဆင့် ဆန်းစစ်ပေးမည့် စစ်ဆေးလွှာ ဖြစ်ပါသည်။ ဝင်ရောက်ရန် သင့်ထံ ပေးထားသော Access Code ကို ထည့်သွင်းပါ။</p>
+    <label class="gate-label" for="pwInput">Private Access Code</label>
+    <input type="password" id="pwInput" autocomplete="off" placeholder="••••••••" aria-label="Private Access Code">
+    <div id="pwErr" role="alert"></div>
+    <button class="btn" id="pwBtn" type="button">စစ်ဆေးလွှာ ဖွင့်လှစ်မည်</button>
+    <button class="btn ghost hide" id="resumeBtn" type="button" style="margin-top:10px"></button>
+    <div class="privacy"><b>🔒 100% CLIENT-SIDE PRIVACY</b><br>သင်၏ အဖြေများနှင့် ရလဒ်များအားလုံးကို သင့်စက်ပစ္စည်းထဲတွင်သာ လုပ်ဆောင်ပြီး ယာယီ session တွင်သာ သိမ်းဆည်းပါသည်။ ပြင်ပ server သို့ ပေးပို့ခြင်း၊ အခြားသူများနှင့် မျှဝေခြင်း မရှိပါ။</div>
+  </div></section>
+
+  <!-- STAGE 1: MASTER HUB DISCLAIMER & RULES -->
+  <section id="gate" class="stage"><div class="glass">
+    <div class="hub-badge">Applied & Strategic Psychology Assessment</div>
+    <h1>Master Psychology Test Hub</h1>
+    <p>စိတ်ခြေရင်း အခြေခံဖွဲ့စည်းပုံ · Subconscious Core Architecture</p>
+    <div class="warn">
+      <i>⚠️</i>
+      <div>
+        <b style="color:var(--gold); display:block; margin-bottom:4px;">အရေးကြီးသော သတိပေးချက်</b>
+        ဤဆန်းစစ်ချက်သည် သင့်အား အမှတ်ကောင်းရစေရန် သို့မဟုတ် သာလွန်ကြောင်း ပြသရန် စမ်းသပ်ဖြေဆိုရမည့် စာမေးပွဲ မဟုတ်ပါ။ သင့်စိတ်ထဲတွင် "ဖြစ်ချင်သည့် ပုံစံ" သို့မဟုတ် "ပြုလုပ်သင့်သည်ဟု ထင်သည့် အရာ" ကို မရွေးချယ်ပါနှင့်။ လွန်ခဲ့သော ရက်ပိုင်း သို့မဟုတ် ဆက်ဆံရေး ပဋိပက္ခများနှင့် ပြိုင်ဆိုင်မှုများတွင် သင် တကယ် ပြုမူခဲ့သော အခြေအနေမှန်ကိုသာ အမှန်ကန်ဆုံးနှင့် အရိုးသားဆုံး ရွေးချယ်ပါ။ သို့မှသာ သင့်စိတ်ခံစားချက်၏ အဓိက ဟာကွက်ကို တိကျစွာ သိရှိပြီး စိတ်ပညာနည်းလမ်းများကို ထိရောက်စွာ အသုံးပြုနိုင်မည် ဖြစ်သည်။
+      </div>
+    </div>
+
+    <ul class="rules">
+      <li><b>ဆေးဘက်ဆိုင်ရာ ရောဂါရှာဖွေခြင်း မဟုတ်ပါ</b>ဤစစ်ဆေးမှုသည် ရောဂါရှာဖွေခြင်း သို့မဟုတ် ကုသမှု မဟုတ်ဘဲ ကိုယ့်ကိုယ်ကို ပြန်လည်သုံးသပ်ရန် ကိရိယာတစ်ခုသာ ဖြစ်သည်။</li>
+      <li><b>ရိုးသားစွာ ဖြေဆိုပါ</b>မှန်သည်/မှားသည် ဟူ၍ မရှိပါ။ အမှန်တကယ် ပြုမူနေကျအတိုင်း ရိုးသားစွာ ဖြေဆိုပါ။</li>
+      <li><b>အချိန်တိုင်းတာမှုစနစ်</b>အဖြေတစ်ခုချင်းစီအတွက် တုံ့ပြန်ချိန်ကို မှတ်သားထားသဖြင့် ပထမဆုံး ခံစားမိသည့်အတိုင်း မစဉ်းစားဘဲ ရွေးချယ်ပါ။</li>
+      <li><b>ကိုယ်ရေးလုံခြုံမှုနှင့် လျှို့ဝှက်ချက်</b>သင့်အဖြေများကို ဤစက်ပစ္စည်း၏ ယာယီ session တွင်သာ သိမ်းဆည်းထားပြီး အခြားသူများထံ မျှဝေခြင်း မရှိပါ။</li>
+    </ul>
+    <label class="check" for="agree"><input type="checkbox" id="agree"><span>နားလည်ပြီး အရိုးသားဆုံး ဖြေဆိုရန် သဘောတူပါသည်။</span></label>
+  </div></section>
+
+  <!-- STAGE 2: INTRO AUDIO -->
+  <section id="intro" class="stage"><div class="glass">
+    <div class="wave" id="waveI"></div>
+    <button class="btn" id="introNext" disabled>[ ဆက်လက်မည် ]</button>
+  </div></section>
+
+  <!-- STAGE 3A: IMAGERY RULES -->
+  <section id="kokRules" class="stage"><div class="glass">
+    <h1>စမ်းသပ်ချက် ဖြေဆိုရန် စည်းကမ်းချက်များ</h1>
+    <ul class="rules">
+      <li><b>၁။ ပတ်ဝန်းကျင်နှင့် အာရုံစူးစိုက်မှု</b>တိတ်ဆိတ်သောနေရာတွင် ရှိနေပါစေ — စိတ်ကို ငြိမ်သက်စွာ အာရုံစိုက်နိုင်အောင်လို့ပါ။ မျက်လုံးကို မှိတ်ပြီး အသံဖိုင်ကို သေချာ နားထောင်ပါ။ တခြားသော အရာတွေ မတွေးဘဲ စိတ်အာရုံကို အခု ဖြေဆိုမယ့် စမ်းသပ်ချက်မှာသာ အာရုံအပြည့် ထားပါ။</li>
+      <li><b>၂။ ဦးနှောက်နှင့် တွက်ဆမှုများမပြုပါနှင့် (First Instinct)</b>အဖြေမှန်၊ အဖြေမှား မရှိပါ။ ဘာအဓိပ္ပာယ်လဲဟု ကြိုတင်စဉ်းစား မတွက်ဆဘဲ စိတ်ထဲတွင် ပထမဆုံး အလိုလို ပေါ်လာသော ပုံရိပ်နှင့် ခံစားချက်ကိုသာ ရွေးချယ်ပါ။</li>
+      <li><b>၃။ ရိုးသားစွာ ဖြေဆိုပါ</b>ဖြစ်သင့်သည်ဟု ထင်သော အဖြေထက် သင့်စိတ်ထဲ တကယ် ခံစားရသော အဖြေကိုသာ ရွေးချယ်ပါ။</li>
+      <li><b>၄။ တစ်ဆက်တည်း ဖြေဆိုပါ</b>စိတ်အာရုံ ပြတ်တောက်မသွားစေရန် အခြားအရာများ ကြားဖြတ်မလုပ်ဘဲ တစ်ထိုင်တည်း ပြီးဆုံးအောင် ဖြေဆိုပါ။</li>
+    </ul>
+    <button class="btn" id="kokRulesNext" type="button">[ စတင်ဖြေဆိုမည် ]</button>
+  </div></section>
+
+  <!-- STAGE 3B: IMAGERY TEST -->
+  <section id="kok" class="stage"><div class="glass">
+    <div class="prog"><i id="kp"></i></div>
+    <h2 id="kt"></h2>
+    <div class="wave" id="waveK"></div>
+    <button class="btn ghost" id="kPlay">[ 🔊 မေးခွန်း နားထောင်မည် ]</button>
+    <button class="btn hide" id="kReady">[ ရွေးချယ်စရာများ ဖော်မည် ]</button>
+    <div id="kopts" class="hide"></div>
+  </div></section>
+
+  <!-- STAGE 3C: IMAGERY RESULT (2 BUTTONS: PNG DOWNLOAD + START MODULE 1) -->
+  <section id="kres" class="stage"><div class="glass">
+    <h1>မသိစိတ် ဆန်းစစ်ချက် ရလဒ်နှင့် လမ်းညွှန်</h1>
+    <div id="kr"></div>
+    <div class="guide-box">
+      <b>💡 ရလဒ် အသုံးပြုရန် လမ်းညွှန်ချက်</b>
+      <ul>
+        <li>ဤရလဒ်သည် သင့်မသိစိတ်ထဲ ပထမဆုံး ပေါ်လာခဲ့သော ပုံရိပ်များကို အခြေခံ၍ မိမိကိုယ်ကို ပြန်လည်ဆင်ခြင်နိုင်ရန် ဖော်ပြခြင်း ဖြစ်သည်။</li>
+        <li>အောက်ပါ ခလုတ်ဖြင့် ရလဒ်ပုံ (PNG) ကို ဖုန်း/ကွန်ပျူတာထဲတွင် သိမ်းဆည်းထားပြီး Module ၁ မှ ၆ ဖြေဆိုပြီး ရလဒ်များနှင့် နှိုင်းယှဉ်သုံးသပ်နိုင်သည်။</li>
+      </ul>
+    </div>
+    <div class="btn-row">
+      <button class="btn gold" id="dlKokPngBtn" type="button">[ ရလဒ်ကို (PNG) Download ဆွဲမည် ]</button>
+      <button class="btn" id="toMods" type="button">[ Module ၁ ကို စတင်ဖြေဆိုမည် ]</button>
+    </div>
+  </div></section>
+
+  <!-- STAGE 4: MODULES 1 TO 6 (STRICT SEQUENTIAL) -->
+  <section id="mods" class="stage">
+    <div class="bar" id="bar"></div>
+    <iframe id="fr" title="Module"></iframe>
+    <div class="glass" style="margin-top:16px">
+      <div class="sum-head">
+        <span class="sum-title" id="curModTitle">Module ၁</span>
+        <span class="sum-badge" id="modCountBadge">ပြီးစီးမှု: ၀ / ၆</span>
+      </div>
+      <p id="lockHint" style="font-size:.86rem;color:var(--muted);margin-bottom:8px"></p>
+
+      <!-- SHOWN ONLY AFTER THE CURRENT MODULE RESULT IS GENUINELY DISPLAYED -->
+      <div id="modResultActions" class="btn-row hide">
+        <button class="btn ghost" id="dlCurModPngBtn" type="button">[ 🖼️ Module ရလဒ်နှင့် လမ်းညွှန် (PNG) ]</button>
+        <button class="btn" id="nextModBtn" type="button">နောက် Module သို့ ဆက်သွားမည် ›</button>
+      </div>
+
+      <!-- ELEGANT SAVE / UNSAVE TOGGLE ROW -->
+      <div class="save-row">
+        <span id="saveNote" style="font-size:.84rem;color:var(--gold);flex:1 1 240px"></span>
+        <button class="save-toggle" id="saveProgressBtn" type="button" aria-pressed="false"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5: MASTER DASHBOARD & FINAL REPORT -->
+  <section id="dash" class="stage"><div class="glass">
+    <div class="sum-head">
+      <div>
+        <h1 style="margin-bottom:4px">Master Dashboard & Final Report</h1>
+        <p style="margin:0;font-size:.9rem">Module ၁ မှ ၆ အထိ ပြီးစီးမှုအခြေအနေနှင့် ပေါင်းချုပ် အစီရင်ခံစာ</p>
+      </div>
+      <span class="sum-badge" id="dashProgressBadge">ပြီးစီးမှု: ၀ / ၆</span>
+    </div>
+
+    <div class="prog"><i id="dashProgBar" style="width:0%"></i></div>
+
+    <div id="dashCards" class="dash-grid"></div>
+
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn ghost" id="backToModsBtn" type="button">‹ Module များသို့ ပြန်သွားမည်</button>
+    </div>
+  </div></section>
+
+  <footer class="copy">© 2026 DASSY Digital Library. Strategic Self-Development & Personal Growth Ecosystem.</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const my=n=>String(n).replace(/\d/g,d=>'၀၁၂၃၄၅၆၇၈၉'[d]);
+
+// ===== AUDIO SETUP =====
+const BGM_SRC="bgm.mp3";
+const INTRO_AUDIO_SRC="intro.mp3";
+const bgm=$('bgm');
+bgm.loop=true;
+if(BGM_SRC)bgm.src=BGM_SRC;
+let bgmMuted=false,bgmOk=true;
+bgm.addEventListener('error',()=>{bgmOk=false;$('musicBtn').style.display='none'});
+function startBgm(){if(!BGM_SRC||bgmMuted||!bgmOk)return;bgm.volume=.35;const p=bgm.play();if(p&&p.catch)p.catch(()=>{})}
+startBgm();
+['pointerdown','touchstart','keydown'].forEach(e=>addEventListener(e,function f(){startBgm();removeEventListener(e,f)},{once:true}));
+$('musicBtn').onclick=()=>{if(bgm.paused){bgmMuted=false;startBgm();$('musicBtn').style.opacity=1}else{bgmMuted=true;bgm.pause();$('musicBtn').style.opacity=.5}};
+document.addEventListener('visibilitychange',()=>{document.hidden?bgm.pause():startBgm()});
+
+['waveI','waveK'].forEach(id=>{let h='';for(let i=0;i<28;i++)h+=`<i style="animation-delay:${(i%7)*.12}s"></i>`;$(id).innerHTML=h});
+function show(id){document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+
+let clip=null;
+function playClip(src,wave,btn,onEnd){
+  if(clip){clip.stop()}
+  wave.classList.add('play');btn.textContent='■ ရပ်မည်';
+  let t,a;
+  const end=()=>{wave.classList.remove('play');btn.textContent='[ 🔊 ပြန်နားထောင်မည် ]';clip=null;if(a)a.pause();clearTimeout(t);onEnd()};
+  if(src){a=new Audio(src);a.onended=()=>end();a.play().catch(()=>{})}
+  else{t=setTimeout(()=>end(),3500)}
+  clip={stop:()=>end()};
+}
+
+// ===== PRIVATE ACCESS GATE =====
+const ACCESS_CODE="DASSY-/2026";
+function tryUnlock(){
+  const v=$('pwInput').value.trim();
+  if(v===ACCESS_CODE){$('pwErr').textContent='';show('gate')}
+  else{$('pwErr').textContent='Access Code မှားယွင်းနေပါသည်။ ပြန်လည်စစ်ဆေးပါ။';const g=document.querySelector('#pwgate .glass');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');$('pwInput').select()}
+}
+$('pwBtn').onclick=tryUnlock;
+$('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock()});
+
+// ===== DISCLAIMER & INTRO =====
+$('agree').onchange=e=>{if(e.target.checked)setTimeout(()=>{show('intro');introStart()},900)};
+const dummy=document.createElement('span');
+function introStart(){$('introNext').disabled=true;playClip(INTRO_AUDIO_SRC,$('waveI'),dummy,()=>{$('introNext').disabled=false})}
+$('introNext').onclick=()=>{if(clip)return;show('kokRules')};
+$('kokRulesNext').onclick=()=>{show('kok');kRender()};
+
+// ===== STAGE 3: SUBCONSCIOUS IMAGERY TEST =====
+const KOK=[
+  {"audio":"q1a-cube-glass.mp3","t":"၁။ ကုဗတုံး","o":[
+    ["သဲတွေထဲမှာ တစ်ဝက်တစ်ပျက် မြုပ်နေပါတယ်","သင်သည် အနာဂတ်အတွက် ကြိုတင်စီမံကိန်းချတတ်သူဖြစ်ပြီး ရေရှည်အကျိုးကို မျှော်တွေးလုပ်ဆောင်တတ်သူ ဖြစ်ပါသည်။"],
+    ["သဲပြင်ပေါ်မှာ ခိုင်ခိုင်မာမာ တင်နေပါတယ်","သင်သည် လက်တွေ့ကျသူဖြစ်ပြီး ဘဝမှာ မိမိဘာလိုချင်သည်ကို အတိအကျသိရှိကာ မြေပြင်ပေါ်တွင် ခြေချရပ်တည်နိုင်သူ ဖြစ်ပါသည်။"],
+    ["လေထဲမှာ မျောလွင့်ပျံသန်းနေပါတယ်","သင်သည် စိတ်ကူးစိတ်သန်း အလွန်ကောင်းမွန်ပြီး အနုပညာဆန်သော ကိုယ်ရည်ကိုယ်သွေးရှိသည့် အိပ်မက်သမားတစ်ဦး ဖြစ်ပါသည်။"],
+    ["အတုံးက လည်ပတ်လှုပ်ရှားနေပါတယ်","သင်သည် သမားရိုးကျဘောင်များကို ကျော်လွန်တွေးခေါ်တတ်သူ (Out-of-the-box thinker) ဖြစ်ပြီး ထုံးစံဟောင်းများကို ဖောက်ထွက်လိုသူ ဖြစ်ပါသည်။"]
+  ]},
+  {"audio":"q1b-cube-glass.mp3","x":1,"t":"၁။ ကုဗတုံး","o":[
+    ["ဖောက်ထွင်းမြင်ရသည်"," ထို့အပြင် ဖောက်ထွင်းမြင်ရသော ကုဗတုံး ဖြစ်သည့်အတွက် သင်သည် ပွင့်လင်းရိုးသားပြီး ခံစားချက်များကို ဖုံးကွယ်မထားတတ်သူ ဖြစ်ပါသည်။"],
+    ["အလင်းမပေါက်ပါ"," ထို့အပြင် အလင်းမပေါက်သော အခဲကုဗတုံး ဖြစ်သည့်အတွက် သင်သည် မိမိ၏ အတွင်းစိတ်နှင့် လျှို့ဝှက်ချက်များကို ထိန်းသိမ်းတတ်သူ ဖြစ်ပါသည်။"]
+  ]},
+  {"audio":"q2-ladder.mp3","t":"၂။ လှေကား","o":[
+    ["ကုဗတုံးကို မှီထားပြီး ခိုင်ခိုင်မာမာ ထိကပ်နေပါတယ်","သင်သည် သူငယ်ချင်းများနှင့် အလွန်ရင်းနှီးနွေးထွေးပြီး အပြန်အလှန် မှီခိုအားထားရသော ခိုင်မာသည့် မိတ်ဆွေဆက်ဆံရေးကို ပိုင်ဆိုင်ထားပါသည်။"],
+    ["ကုဗတုံး နဲ့ ခပ်လှမ်းလှမ်း အဝေးမှာ သီးခြားရှိနေပါတယ်","သင်သည် ကိုယ့်ကိုယ်ကိုယ် ယုံကြည်မှုရှိပြီး ကိုယ်ပိုင်လွတ်လပ်ခွင့်နှင့် သီးခြားရပ်တည်မှုကို ပိုမိုနှစ်သက်သူ ဖြစ်ပါသည်။"],
+    ["ကုဗတုံး ရဲ့ အပေါ်ဘက်အထိ မြင့်တက်ရှည်လျားနေပါတယ်","သင့်တွင် မိတ်ဆွေအပေါင်းအသင်း များပြားပြီး (Extrovert) သူငယ်ချင်းများ၏ အကြံဉာဏ်နှင့် ဦးဆောင်မှုကို တန်ဖိုးထားလေးစားတတ်သူ ဖြစ်ပါသည်။"],
+    ["ဟောင်းနွမ်းနေပြီး ကုဗတုံး အောက်ခြေနားမှာ တိုတိုလေးရှိနေပါတယ်","သင်သည် လူများစွာထက် ငယ်ပေါင်းကြီးဖော် ရင်းနှီးသူငယ်ချင်း အနည်းငယ်ကိုသာ ရွေးချယ်ပေါင်းသင်းတတ်ပြီး သူငယ်ချင်းများက သင့်ကို ဦးဆောင်သူအဖြစ် မြင်ကြပါသည်။"]
+  ]},
+  {"audio":"q3-horse.mp3","t":"၃။ မြင်း","o":[
+    ["ကြံ့ခိုင်သန်မာတဲ့ မြင်းဖြစ်ပြီး ကုဗတုံး နားမှာ ငြိမ်ငြိမ်ရပ်နေပါတယ်","သင်သည် အလုပ်ကြိုးစားပြီး ယုံကြည်အားကိုးရသော၊ လုံခြုံနွေးထွေးမှု ပေးစွမ်းနိုင်သည့် လက်တွဲဖော်မျိုးကို လိုလားတောင့်တသူ ဖြစ်ပါသည်။"],
+    ["ချည်နှောင်ထားခြင်းမရှိဘဲ သဲကန္တာရထဲ လွတ်လပ်စွာ ပြေးလွှားနေပါတယ်","သင်သည် လွတ်လပ်ပွင့်လင်းပြီး ကိုယ်ပိုင်အရည်အချင်းရှိသော၊ အချုပ်အချယ်ကင်းသည့် လက်တွဲဖော်မျိုးကို နှစ်သက်သဘောကျသူ ဖြစ်ပါသည်။"],
+    ["ကုဗတုံး နားကို ကပ်လာပြီး ကုဗတုံး ကို ပွတ်သပ်/ကိုက်စားနေပါတယ်","သင်နှင့် သင့်ချစ်သူကြားတွင် အလွန်နီးကပ်နွေးထွေးပြီး ရင်းနှီးချစ်ခင်မှု အပြည့်ရှိသော ဆက်ဆံရေးကို ပိုင်ဆိုင်ထား (သို့မဟုတ် လိုလား) ပါသည်။"],
+    ["တောင်ပံပါတဲ့ မြင်းပျံ (သို့) ထူးခြားလှပတဲ့ မြင်းဖြစ်ပြီး အဝေးကို ထွက်သွားနေပါတယ်","သင်သည် ရုပ်ရှင်ဆန်ဆန် စိတ်ကူးယဉ်ဆန်သော အချစ်ရေးနှင့် ပြင်ပအလှအပကို တန်ဖိုးထားတတ်ပြီး လက်ရှိတွင် စံပြလက်တွဲဖော်နှင့် အလှမ်းကွာနေသကဲ့သို့ ခံစားရတတ်ပါသည်။"]
+  ]},
+  {"audio":"q4-flowers.mp3","t":"၄။ ပန်းပွင့်များ","o":[
+    ["ကုဗတုံး ရဲ့ ပတ်ပတ်လည် အနီးအနားမှာ ပန်းပွင့်အနည်းငယ် စုပွင့်နေပါတယ်","သင်သည် နွေးထွေးသော မိသားစုငယ်လေးကို လိုလားပြီး မိသားစုနှင့် ရင်းနှီးချစ်ခင်စွာ နေထိုင်လိုသူ ဖြစ်ပါသည်။"],
+    ["ကုဗတုံး နားမှာ ပန်းခင်းကြီးတစ်ခုလုံး ဝေဝေဆာဆာ ပွင့်နေပါတယ်","သင်သည် မိသားစုဝင် များပြားခြင်း၊ သားသမီးများခြင်းနှင့် မိသားစုသိုက်သိုက်ဝန်းဝန်း နေထိုင်ရခြင်းကို အထူးတန်ဖိုးထားသူ ဖြစ်ပါသည်။"],
+    ["ကုဗတုံး နဲ့ အဝေးကြီး တစ်နေရာမှာ ပန်းတစ်ပွင့်တည်း ပွင့်နေပါတယ်","သင်သည် မိသားစုထက် ကိုယ်ပိုင်လွတ်လပ်ခွင့် (Personal space) ကို ပိုမိုဦးစားပေးတတ်ပြီး သားသမီးအနည်းငယ် (သို့မဟုတ် တစ်ဦးတည်း) သာ လိုလားတတ်ပါသည်။"],
+    ["သဲကန္တာရထဲမှာ ဟိုတစ်စု ဒီတစ်စု ပြန့်ကြဲပြီး ပွင့်နေပါတယ်","သင်သည် မိသားစုနှင့် ချစ်ခင်ရသူများကို ချစ်မြတ်နိုးသော်လည်း တစ်ဦးချင်းစီ၏ လွတ်လပ်မှုနှင့် ကိုယ်ပိုင်နေရာကို လေးစားတန်ဖိုးထားသူ ဖြစ်ပါသည်။"]
+  ]},
+  {"audio":"q5-storm.mp3","t":"၅။ မိုးကြိုးမုန်တိုင်း","o":[
+    ["ကုဗတုံး ရဲ့ တိုက်ရိုက်အပေါ်တည့်တည့်မှာ လေပြင်းမိုးပြင်း ရွာသွန်းနေပါတယ်","လက်ရှိအချိန်တွင် ပြဿနာများနှင့် စိတ်ဖိစီးမှုများက သင့်ကို လွှမ်းမိုးထားသကဲ့သို့ ခံစားနေရချိန် ဖြစ်ပါသည်။ ခေတ္တအနားယူပြီး စိတ်တည်ငြိမ်အောင် ထိန်းသိမ်းသင့်ပါသည်။"],
+    ["ကုဗတုံး အနီးအနားမှာ ရှိနေပေမဲ့ ကုဗတုံး ကို လုံးဝ မထိခိုက်ပါဘူး","သင့်ပတ်ဝန်းကျင်တွင် အခက်အခဲ စိန်ခေါ်မှုများ ရှိနေသော်လည်း သင်သည် ၎င်းတို့ကို ကောင်းစွာ ရင်ဆိုင်ကျော်ဖြတ်နိုင်စွမ်း ရှိသူဖြစ်ပါသည်။"],
+    ["မိုးကုပ်စက်ဝိုင်း အဝေးကြီးမှာပဲ ရှိနေပြီး လေညင်းလေးသာ တိုက်နေပါတယ်","သင်သည် လက်ရှိဘဝကို စိုးရိမ်ပူပန်မှု အနည်းငယ်သာဖြင့် အေးချမ်းတည်ငြိမ်စွာ ဖြတ်သန်းနေနိုင်သူ ဖြစ်ပါသည်။"],
+    ["ကုဗတုံး ပေါ်ကနေ ခဏတာ ဖြတ်သန်းတိုက်ခတ်ပြီး ထွက်ခွာသွားနေပါတယ်","သင်သည် ဘဝ၏ အခက်အခဲပြဿနာများကို ယာယီသာဖြစ်သည်ဟု ခံယူတတ်ပြီး အကောင်းမြင်စိတ်ဖြင့် ကျော်လွှားနိုင်သူ ဖြစ်ပါသည်။"]
+  ]}
+];
+let ki=0,picks=[],kokRows=[];
+function kRender(){
+  const q=KOK[ki];
+  $('kt').textContent=`အဆင့် ${my(ki+1)} / ${my(KOK.length)}`+(q.t?' · '+q.t.split(' — ')[0]:'');
+  $('kp').style.width=(ki/KOK.length*100)+'%';
+  $('kPlay').textContent='[ 🔊 မေးခွန်း နားထောင်မည် ]';
+  $('kReady').classList.add('hide');$('kopts').classList.add('hide');$('kopts').innerHTML='';
+  q.o.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=o[0];b.onclick=()=>{picks.push(o);if(clip)clip.stop();ki++;ki<KOK.length?kRender():kFinish()};$('kopts').appendChild(b)});
+}
+function reveal(){$('kReady').classList.add('hide');$('kopts').classList.remove('hide')}
+$('kPlay').onclick=()=>{if(clip){clip.stop();return}playClip(KOK[ki].audio,$('waveK'),$('kPlay'),()=>$('kReady').classList.remove('hide'))};
+$('kReady').onclick=()=>{if(clip)clip.stop();reveal()};
+function kFinish(){
+  kokRows=[];
+  picks.forEach((p,n)=>{const q=KOK[n];
+    if(q.x&&kokRows.length){
+      kokRows[kokRows.length-1].choice += ' / ' + p[0];
+      kokRows[kokRows.length-1].m += p[1];
+    }else{
+      kokRows.push({t:q.t,choice:p[0],m:p[1]});
+    }});
+  $('kr').innerHTML=kokRows.map(r=>`<p class="pp"><b>${r.t}</b><br>${r.m}</p>`).join('');
+  show('kres');
+}
+$('toMods').onclick=()=>{
+  try { localStorage.removeItem('DASSY_MASTER_COURSE_STATE'); } catch(e){}
+  done.clear();
+  Object.keys(modResultsData).forEach(k => delete modResultsData[k]);
+  show('mods');
+  loadMod(0);
+};
+
+// ===== HIGH-RESOLUTION PNG RENDERER =====
+const PNG_FONT = "'Pyidaungsu', 'Noto Sans Myanmar', 'Myanmar Text', sans-serif";
+
+function wrapMyanmarText(ctx, text, maxWidth) {
+  const lines = [];
+  const paragraphs = String(text || '').split('\n');
+  for (const para of paragraphs) {
+    if (!para.trim()) { lines.push(''); continue; }
+    const hasSpace = para.includes(' ');
+    const tokens = hasSpace ? para.split(/(\s+)/) : Array.from(para);
+    let current = '';
+    for (const tok of tokens) {
+      const test = current + tok;
+      if (ctx.measureText(test).width <= maxWidth || !current) {
+        current = test;
+      } else {
+        lines.push(current.trimEnd());
+        current = tok.trimStart();
+      }
+    }
+    if (current.trim()) lines.push(current.trimEnd());
+  }
+  return lines;
+}
+
+function drawSinglePngPage(headerTitle, subTitle, pageTag, sections, fileName, minHeight) {
+  const width = 1080;
+  const padX = 64;
+  const contentW = width - padX * 2;
+  const lineH = 35;
+
+  const mCanvas = document.createElement('canvas');
+  const mCtx = mCanvas.getContext('2d');
+
+  const prepared = sections.map(sec => {
+    mCtx.font = `700 26px ${PNG_FONT}`;
+    const titleLines = wrapMyanmarText(mCtx, sec.heading || '', contentW - 48);
+    mCtx.font = `400 22px ${PNG_FONT}`;
+    const bodyLines = wrapMyanmarText(mCtx, sec.body || '', contentW - 48);
+    const boxH = 34 + titleLines.length * 36 + bodyLines.length * lineH + 30;
+    return { titleLines, bodyLines, boxH };
+  });
+
+  const headerH = 225;
+  const footerH = 105;
+  const boxesH = prepared.reduce((acc, s) => acc + s.boxH + 22, 0);
+  const height = Math.max(minHeight || 720, headerH + boxesH + footerH + 30);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+  bgGrad.addColorStop(0, '#0f1a33');
+  bgGrad.addColorStop(0.55, '#070d1c');
+  bgGrad.addColorStop(1, '#1a122e');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = 'rgba(232, 200, 114, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(26, 26, width - 52, height - 52);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e8c872';
+  ctx.font = `700 20px ${PNG_FONT}`;
+  ctx.fillText('DASSY DIGITAL LIBRARY · MASTER PSYCHOLOGY TEST HUB', width / 2, 74);
+
+  ctx.fillStyle = '#fff3c9';
+  ctx.font = `700 33px ${PNG_FONT}`;
+  ctx.fillText(headerTitle, width / 2, 122);
+
+  const subLine = pageTag ? `${subTitle}  |  ${pageTag}` : subTitle;
+  ctx.fillStyle = 'rgba(243, 239, 228, 0.88)';
+  ctx.font = `400 20px ${PNG_FONT}`;
+  ctx.fillText(subLine, width / 2, 164);
+
+  let y = headerH;
+  ctx.textAlign = 'left';
+  for (const item of prepared) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.fillRect(padX, y, contentW, item.boxH);
+    ctx.strokeStyle = 'rgba(232, 200, 114, 0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(padX, y, contentW, item.boxH);
+
+    ctx.fillStyle = '#e8c872';
+    ctx.fillRect(padX, y, 6, item.boxH);
+
+    let ty = y + 40;
+    ctx.fillStyle = '#e8c872';
+    ctx.font = `700 25px ${PNG_FONT}`;
+    for (const tl of item.titleLines) {
+      ctx.fillText(tl, padX + 24, ty);
+      ty += 36;
+    }
+
+    ty += 6;
+    ctx.fillStyle = '#f3efe4';
+    ctx.font = `400 22px ${PNG_FONT}`;
+    for (const bl of item.bodyLines) {
+      if (bl === '') { ty += 14; continue; }
+      ctx.fillText(bl, padX + 24, ty);
+      ty += lineH;
+    }
+
+    y += item.boxH + 22;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(243, 239, 228, 0.85)';
+  ctx.font = `400 19px ${PNG_FONT}`;
+  ctx.fillText('© 2026 DASSY Digital Library · Personal Reflection & Guidance Record', width / 2, height - 44);
+
+  const link = document.createElement('a');
+  link.download = fileName;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+$('dlKokPngBtn').onclick = () => {
+  const secs = kokRows.length
+    ? kokRows.map(r => ({
+        heading: r.t,
+        body: (r.choice ? `ရွေးချယ်မှု: ${r.choice}\n` : '') + `သုံးသပ်ချက်: ${r.m}`
+      }))
+    : [{
+        heading: 'ရလဒ်',
+        body: 'စမ်းသပ်ချက် ရလဒ်များ မရှိသေးပါ။ ဦးစွာ မေးခွန်းများကို ဖြေဆိုပါ။'
+      }];
+  secs.push({
+    heading: 'လမ်းညွှန်ချက် (Guidance)',
+    body: 'ဤရလဒ်သည် သင့်မသိစိတ်ထဲ ပထမဆုံး ပေါ်လာခဲ့သော ပုံရိပ်များကို အခြေခံ၍ မိမိကိုယ်ကို ပြန်လည်ဆင်ခြင်နိုင်ရန် ဖော်ပြခြင်း ဖြစ်သည်။ Module ၁ မှ ၆ ကို ဆက်လက်ဖြေဆိုပြီး နှိုင်းယှဉ်သုံးသပ်ပါ။'
+  });
+  drawSinglePngPage(
+    'မသိစိတ် ဆန်းစစ်ချက် ရလဒ်',
+    'Subconscious & Relationship Insight Report',
+    '',
+    secs,
+    'subconscious-result.png',
+    720
+  );
+};
+
+// ===== STAGE 4 & 5: MODULES 1-6 (STRICT SEQUENTIAL & LIVE RESULT ONLY) =====
+const MOD_FILES=["index.1.html","index.2.html","index.3.html","index.4.html","index.5.html","index.6.html"];
+const MOD_KEYS=["part1","part2","part3","part4","part5","part6"];
+const MOD_TITLES = [
+  "Module 1 · Subconscious Core Architecture",
+  "Module 2 · Shadow Work & Limiting Beliefs",
+  "Module 3 · Attachment Styles & Relationship Dynamics",
+  "Module 4 · စိတ်ရင်း အခြေခံဖွဲ့စည်းပုံနှင့် ကိုယ်ပိုင်တန်ဖိုး",
+  "Module 5 · သြဇာအာဏာစက်ဝန်းနှင့် နယ်နိမိတ် ထိခိုက်လွယ်မှု",
+  "Module 6 · အာရုံကြောစနစ်၊ Burnout နှင့် မဟာဗျူဟာ လမ်းပြမြေပုံ"
+];
+
+let mi=0;
+const done=new Set();
+const modResultsData = {};
+let unsaveTimer = null;
+
+function detectModuleIndexFromIframe(doc){
+  try {
+    const href = (doc && doc.location && doc.location.href) || '';
+    const match = href.match(/index\.([1-6])\.html/i);
+    if (match) {
+      const idx = parseInt(match[1], 10) - 1;
+      if (idx >= 0 && idx < MOD_FILES.length) return idx;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function syncCourseStateFromStorage(){
+  try {
+    const raw = localStorage.getItem('DASSY_MASTER_COURSE_STATE');
+    if (!raw) return;
+    const state = JSON.parse(raw);
+    if (state && state.modules && typeof state.modules === 'object') {
+      // Unlock sequentially up to the first incomplete module in storage
+      for (let idx = 0; idx < MOD_KEYS.length; idx++) {
+        if (state.modules[MOD_KEYS[idx]]) {
+          done.add(idx);
+        } else {
+          break;
+        }
+      }
+    }
+  } catch (e) {}
+}
+
+function isModuleUnlocked(idx){
+  if (idx === 0) return true;
+  for (let k = 0; k < idx; k++) {
+    if (!done.has(k)) return false;
+  }
+  return true;
+}
+
+function areAllModulesDone(){
+  for (let k = 0; k < MOD_FILES.length; k++) {
+    if (!done.has(k)) return false;
+  }
+  return true;
+}
+
+function splitResultAndGuidance(rawText){
+  const clean = String(rawText || '').replace(/\r/g, '').trim();
+  if (!clean) return { resultText: '', guidanceText: '' };
+
+  const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+  const filtered = lines.filter(l => !/^(\[.*download.*\]|ပြန်လည်ဖြေဆိုမည်|နောက်တစ်ဆင့်|restart|reset)/i.test(l));
+
+  const guideMarkers = /(လမ်းညွှန်|အကြံပြုချက်|လုပ်ဆောင်ရန်|လိုက်နာရန်|guidance|actionable|roadmap|healing|မဟာဗျူဟာ)/i;
+  let splitIdx = -1;
+  for (let i = 1; i < filtered.length; i++) {
+    if (guideMarkers.test(filtered[i]) && filtered[i].length < 95) {
+      splitIdx = i;
+      break;
+    }
+  }
+
+  if (splitIdx > 0) {
+    return {
+      resultText: filtered.slice(0, splitIdx).join('\n'),
+      guidanceText: filtered.slice(splitIdx).join('\n')
+    };
+  }
+  return {
+    resultText: filtered.join('\n'),
+    guidanceText: ''
+  };
+}
+
+function bar(){
+  $('bar').innerHTML='';
+  MOD_FILES.forEach((_,i)=>{
+    const unlocked=isModuleUnlocked(i);
+    const c=document.createElement('button');
+    c.type='button';
+    c.className='chip'+(i===mi?' cur':'')+(done.has(i)?' done':'')+(!unlocked?' locked':'');
+    c.textContent=(unlocked?'':'🔒 ')+'Module '+my(i+1);
+    c.disabled=!unlocked;
+    c.setAttribute('aria-disabled', String(!unlocked));
+    c.title=unlocked ? `Module ${i+1}` : `Module ${i} ပြီးမြောက်မှ Module ${i+1} ပွင့်ပါမည်`;
+    c.onclick=(e)=>{
+      e.preventDefault();
+      if(!isModuleUnlocked(i)){
+        $('lockHint').textContent=`🔒 Module ${my(i+1)} ကို ဖြေဆိုရန် Module ${my(i)} ကို ဦးစွာ ပြီးမြောက်အောင် ဖြေဆိုပါ။`;
+        return;
+      }
+      show('mods');
+      loadMod(i);
+    };
+    $('bar').appendChild(c);
+  });
+
+  if(areAllModulesDone()){
+    const dashBtn=document.createElement('button');
+    dashBtn.type='button';
+    dashBtn.className='chip'+($('dash').classList.contains('on')?' cur':'');
+    dashBtn.textContent='🏆 Final Report';
+    dashBtn.onclick=()=>{renderDashboard();show('dash')};
+    $('bar').appendChild(dashBtn);
+  }
+}
+
+function updateModButtons(){
+  const isDone=done.has(mi);
+  $('curModTitle').textContent='Module '+my(mi+1);
+  $('modCountBadge').textContent=`ပြီးစီးမှု: ${my(done.size)} / ${my(MOD_FILES.length)}`;
+
+  if(isDone){
+    $('lockHint').textContent = mi < MOD_FILES.length - 1
+      ? `✓ Module ${my(mi+1)} ပြီးစီးပါပြီ။ Module ${my(mi+2)} သို့ ဆက်သွားနိုင်ပါပြီ။`
+      : `✓ Module ၆ အထိ ပြီးစီးပါပြီ။ Final Report ကို ကြည့်ရှုနိုင်ပါပြီ။`;
+    $('modResultActions').classList.remove('hide');
+    $('dlCurModPngBtn').textContent=`[ 🖼️ Module ${my(mi+1)} ရလဒ်နှင့် လမ်းညွှန် (PNG) ]`;
+    if(mi<MOD_FILES.length-1){
+      $('nextModBtn').classList.remove('hide');
+      $('nextModBtn').disabled=false;
+      $('nextModBtn').textContent=`Module ${my(mi+2)} သို့ ဆက်သွားမည် ›`;
+    }else{
+      $('nextModBtn').classList.add('hide');
+    }
+  }else{
+    $('lockHint').textContent = mi < MOD_FILES.length - 1
+      ? `🔒 Module ${my(mi+1)} ကို ဖြေပြီးမှသာ Module ${my(mi+2)} သို့ ဆက်သွားနိုင်ပါမည်။`
+      : `🔒 နောက်ဆုံး Module ကို ဖြေဆိုပြီးမှ Final Report ပွင့်ပါမည်။`;
+    $('modResultActions').classList.add('hide');
+  }
+}
+
+function loadMod(i){
+  syncCourseStateFromStorage();
+  if(!isModuleUnlocked(i)){
+    $('lockHint').textContent=`🔒 Module ${my(i+1)} ကို ဖြေဆိုရန် Module ${my(i)} ကို ဦးစွာ ပြီးမြောက်အောင် ဖြေဆိုပါ။`;
+    return;
+  }
+  mi=i;
+  $('fr').src=MOD_FILES[i];
+  if(unsaveTimer){clearTimeout(unsaveTimer);unsaveTimer=null;}
+  $('saveNote').textContent='';
+  bar();
+  updateModButtons();
+  syncSaveButtonUI();
+  scrollTo(0,0);
+}
+
+$('fr').addEventListener('load', () => {
+  try {
+    const d = $('fr').contentDocument;
+    if (d && d.body) attachResultObserver(d);
+    const frameIdx = detectModuleIndexFromIframe(d);
+    if (frameIdx !== null && frameIdx !== mi) {
+      if (!isModuleUnlocked(frameIdx)) {
+        const safeIdx = (() => {
+          for (let k = MOD_FILES.length - 1; k >= 0; k--) {
+            if (isModuleUnlocked(k)) return k;
+          }
+          return 0;
+        })();
+        mi = safeIdx;
+        $('fr').src = MOD_FILES[safeIdx];
+        bar();
+        updateModButtons();
+        syncSaveButtonUI();
+        return;
+      }
+      mi = frameIdx;
+      if(unsaveTimer){clearTimeout(unsaveTimer);unsaveTimer=null;}
+      $('saveNote').textContent = '';
+    }
+    syncCourseStateFromStorage();
+    bar();
+    updateModButtons();
+    syncSaveButtonUI();
+    if (d && d.body && isModuleUnlocked(mi) && getDisplayedModuleResultText(d)) {
+      captureCurrentModule();
+    }
+  } catch (e) {}
+});
+
+$('dlCurModPngBtn').onclick = () => {
+  captureCurrentModule();
+  if (!done.has(mi)) return;
+  const info = modResultsData[mi] || {};
+  const secs = [
+    {
+      heading: `${MOD_TITLES[mi]} · ရလဒ်သုံးသပ်ချက်`,
+      body: (info.resultBody || info.dominant || 'ဤ Module အတွက် ရလဒ်မှတ်တမ်း ဖြစ်ပါသည်။') +
+        '\n\n(မှတ်ချက် — ဤပုံစံသည် လက်ရှိ ဆန်းစစ်ချက်တွင် အထင်ရှားဆုံး ပေါ်လာသော တုံ့ပြန်မှုပုံစံ ဖြစ်ပါသည်။)'
+    },
+    {
+      heading: `${MOD_TITLES[mi]} · လမ်းညွှန်ချက်`,
+      body: info.guidanceBody ||
+        'ဤအခန်း၏ ရလဒ်အပေါ် အခြေခံ၍ မိမိ၏ အတွင်းစိတ် တုံ့ပြန်မှုပုံစံကို သတိပြုဆင်ခြင်ပြီး လက်တွေ့ဆက်ဆံရေးနှင့် ဆုံးဖြတ်ချက်များတွင် ဟန်ချက်ညီစွာ အသုံးချပါ။'
+    }
+  ];
+  drawSinglePngPage(
+    `${MOD_TITLES[mi]} ရလဒ်နှင့် လမ်းညွှန်`,
+    'Individual Module Assessment Snapshot',
+    'Module Snapshot',
+    secs,
+    `DASSY-Module-${mi + 1}-Result-Guidance.png`,
+    1280
+  );
+};
+
+$('nextModBtn').onclick=()=>{
+  if(!done.has(mi)){
+    $('lockHint').textContent=`🔒 Module ${my(mi+1)} ကို ဖြေပြီးမှသာ Module ${my(mi+2)} သို့ ဆက်သွားနိုင်ပါမည်။`;
+    return;
+  }
+  if(mi<MOD_FILES.length-1 && isModuleUnlocked(mi+1)){
+    loadMod(mi+1);
+  }
+};
+$('backToModsBtn').onclick=()=>{show('mods');bar();updateModButtons()};
+
+// ===== CAPTURE LIVE RESULT ONLY WHEN DISPLAYED IN ACTIVE IFRAME =====
+function getDisplayedModuleResultText(doc){
+  if(!doc || !doc.body) return '';
+  const selectors = [
+    '#resultsDisplay',
+    '#part1ResultDisplay',
+    '#part2ResultDisplay',
+    '#part3ResultDisplay',
+    '#result-card',
+    '#resultsContent',
+    '#sResults',
+    '.result-card',
+    '.results-box'
+  ];
+  const chunks = [];
+  const seen = new Set();
+
+  for (const sel of selectors) {
+    doc.querySelectorAll(sel).forEach(el => {
+      const style = doc.defaultView ? doc.defaultView.getComputedStyle(el) : null;
+      const hidden =
+        el.classList.contains('hidden') ||
+        el.classList.contains('hide') ||
+        !style ||
+        style.display === 'none' ||
+        style.visibility === 'hidden' ||
+        parseFloat(style.opacity || '1') === 0;
+
+      let parentHidden = false;
+      let p = el.parentElement;
+      while (p && p !== doc.body) {
+        const ps = doc.defaultView ? doc.defaultView.getComputedStyle(p) : null;
+        if (p.classList.contains('hidden') || p.classList.contains('hide') || (ps && (ps.display === 'none' || ps.visibility === 'hidden'))) {
+          parentHidden = true;
+          break;
+        }
+        p = p.parentElement;
+      }
+
+      const txt = (el.innerText || '').trim();
+      if (!hidden && !parentHidden && txt && txt.length > 15 && !seen.has(txt)) {
+        seen.add(txt);
+        chunks.push(txt);
+      }
+    });
+  }
+
+  return chunks.join('\n\n');
+}
+
+function captureCurrentModule(){
+  try {
+    const d = $('fr').contentDocument;
+    if (!d || !d.body) return false;
+    const frameIdx = detectModuleIndexFromIframe(d);
+    const activeIdx = frameIdx !== null ? frameIdx : mi;
+    if (!isModuleUnlocked(activeIdx)) return false;
+    const fullTxt = getDisplayedModuleResultText(d);
+    if (fullTxt) {
+      const split = splitResultAndGuidance(fullTxt);
+      modResultsData[activeIdx] = {
+        title: MOD_TITLES[activeIdx],
+        dominant: split.resultText.split('\n')[0] || 'ပြီးစီးပါပြီ',
+        resultBody: split.resultText || fullTxt,
+        guidanceBody: split.guidanceText || ''
+      };
+      if (!done.has(activeIdx)) {
+        done.add(activeIdx);
+        bar();
+        updateModButtons();
+      }
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+let observedDoc = null;
+const resultObserver = new MutationObserver(() => {
+  try {
+    const d = $('fr').contentDocument;
+    if (d && d.body && isModuleUnlocked(mi) && getDisplayedModuleResultText(d)) {
+      captureCurrentModule();
+    }
+  } catch (e) {}
+});
+
+function attachResultObserver(doc) {
+  if (!doc || !doc.body || observedDoc === doc) return;
+  observedDoc = doc;
+  resultObserver.disconnect();
+  resultObserver.observe(doc.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'style', 'hidden']
+  });
+}
+
+setInterval(()=>{
+  try{
+    const d=$('fr').contentDocument;
+    if(!d||!d.body)return;
+    attachResultObserver(d);
+    const frameIdx = detectModuleIndexFromIframe(d);
+    if(frameIdx !== null && frameIdx !== mi && isModuleUnlocked(frameIdx)){
+      mi = frameIdx;
+      bar();
+      updateModButtons();
+      syncSaveButtonUI();
+    }
+    syncCourseStateFromStorage();
+    const resText = getDisplayedModuleResultText(d);
+    if(resText && isModuleUnlocked(mi)){
+      captureCurrentModule();
+    }
+  }catch(e){}
+},250);
+
+// ===== RENDER MASTER DASHBOARD =====
+function renderDashboard(){
+  const count = done.size;
+  const pct = Math.round((count / MOD_FILES.length) * 100);
+  $('dashProgressBadge').textContent = `ပြီးစီးမှု: ${my(count)} / ${my(MOD_FILES.length)} (${my(pct)}%)`;
+  $('dashProgBar').style.width = pct + '%';
+
+  const container = $('dashCards');
+  container.innerHTML = '';
+
+  MOD_KEYS.forEach((_, idx) => {
+    const isComplete = done.has(idx);
+    const captured = modResultsData[idx] || {};
+    const dominantTitle = captured.dominant || 'ပြီးစီးပါပြီ';
+
+    const card = document.createElement('div');
+    card.className = 'dash-card' + (isComplete ? ' is-done' : '');
+
+    const top = document.createElement('div');
+    top.className = 'dash-top';
+    top.innerHTML = `<span class="dash-mod">${MOD_TITLES[idx]}</span><span class="dash-status ${isComplete ? 'ok' : ''}">${isComplete ? 'ပြီးစီးပါပြီ' : 'မပြီးသေးပါ'}</span>`;
+    card.appendChild(top);
+
+    const hl = document.createElement('div');
+    hl.className = 'dash-hl';
+    hl.textContent = isComplete ? dominantTitle : 'မဖြေဆိုရသေးပါ';
+    card.appendChild(hl);
+
+    const note = document.createElement('p');
+    note.className = 'dash-note';
+    note.textContent = isComplete
+      ? 'ဤပုံစံသည် လက်ရှိ ဆန်းစစ်ချက်တွင် အထင်ရှားဆုံး ပေါ်လာသော တုံ့ပြန်မှုပုံစံ ဖြစ်ပါသည်။'
+      : 'ရှေ့အဆင့် Module များ ပြီးစီးပါက ဤအခန်းကို ဆက်လက်ဖြေဆိုနိုင်ပါမည်။';
+    card.appendChild(note);
+
+    const actions = document.createElement('div');
+    actions.className = 'dash-actions';
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'dash-mini';
+    const unlocked = isModuleUnlocked(idx);
+    openBtn.disabled = !unlocked;
+    openBtn.textContent = isComplete ? 'Module ပြန်ကြည့်မည်' : (unlocked ? 'ဆက်လက်ဖြေဆိုမည်' : `🔒 Module ${my(idx)} ပြီးမှ ဖွင့်မည်`);
+    openBtn.onclick = () => {
+      if(!isModuleUnlocked(idx)) return;
+      show('mods');
+      loadMod(idx);
+    };
+    actions.appendChild(openBtn);
+
+    card.appendChild(actions);
+    container.appendChild(card);
+  });
+}
+
+// ===== SAVE & UNSAVE (TOGGLE) PROGRESS =====
+const SAVE_KEY = 'dassy_assessment_progress_v3';
+
+const ICON_BOOKMARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+const ICON_SAVED = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+
+function showTransientUnsaveNote(msg) {
+  if (unsaveTimer) {
+    clearTimeout(unsaveTimer);
+    unsaveTimer = null;
+  }
+  $('saveNote').textContent = msg;
+  unsaveTimer = setTimeout(() => {
+    $('saveNote').textContent = '';
+    unsaveTimer = null;
+  }, 2600);
+}
+
+function getSavedProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function syncSaveButtonUI() {
+  const btn = $('saveProgressBtn');
+  if (!btn) return;
+  const saved = getSavedProgress();
+  if (saved && saved.mi === mi) {
+    btn.classList.add('is-saved');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.innerHTML = `${ICON_SAVED}<span>မှတ်သားပြီး · ဖြုတ်မည်</span>`;
+  } else {
+    btn.classList.remove('is-saved');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = `${ICON_BOOKMARK}<span>လက်ရှိအဆင့် မှတ်သားမည်</span>`;
+  }
+}
+
+$('saveProgressBtn').onclick = () => {
+  const saved = getSavedProgress();
+  // Unsave if this module is currently saved
+  if (saved && saved.mi === mi) {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+      syncSaveButtonUI();
+      const rBtn = $('resumeBtn');
+      if (rBtn) rBtn.classList.add('hide');
+      showTransientUnsaveNote(`✕ Module ${my(mi + 1)} မှတ်သားထားမှုကို ဖြုတ်လိုက်ပါပြီ။`);
+    } catch (e) {
+      showTransientUnsaveNote('မှတ်သားမှု ဖြုတ်ရာတွင် အဆင်မပြေပါ။');
+    }
+    return;
+  }
+
+  // Save current progress
+  if (unsaveTimer) {
+    clearTimeout(unsaveTimer);
+    unsaveTimer = null;
+  }
+  captureCurrentModule();
+  const payload = {
+    mi: mi,
+    done: Array.from(done),
+    modResultsData: modResultsData,
+    picks: picks,
+    kokRows: kokRows
+  };
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    syncSaveButtonUI();
+    $('saveNote').textContent = `✓ Module ${my(mi + 1)} ကို မှတ်သားပြီးပါပြီ။ မမှတ်ချင်တော့ပါက ခလုတ်ကို ထပ်နှိပ်၍ ဖြုတ်နိုင်ပါသည်။`;
+  } catch (e) {
+    $('saveNote').textContent = 'မှတ်သားရာတွင် အဆင်မပြေပါ (Browser storage ပိတ်ထားနိုင်ပါသည်)။';
+  }
+};
+
+(function initResume() {
+  syncCourseStateFromStorage();
+  syncSaveButtonUI();
+  const saved = getSavedProgress();
+  if (!saved || typeof saved.mi !== 'number') return;
+  const btn = $('resumeBtn');
+  btn.textContent = `Module ${my(saved.mi + 1)} ဆက်လက်ဖြေဆိုမည်`;
+  btn.classList.remove('hide');
+  btn.onclick = () => {
+    done.clear();
+    syncCourseStateFromStorage();
+    if (Array.isArray(saved.done)) {
+      saved.done.slice().sort((a,b)=>a-b).forEach(idx => {
+        if (isModuleUnlocked(idx)) done.add(idx);
+      });
+    }
+    if (saved.modResultsData && typeof saved.modResultsData === 'object') {
+      Object.keys(saved.modResultsData).forEach(k => {
+        modResultsData[k] = saved.modResultsData[k];
+      });
+    }
+    if (Array.isArray(saved.picks)) {
+      picks = saved.picks;
+    }
+    if (Array.isArray(saved.kokRows)) {
+      kokRows = saved.kokRows;
+    }
+    const targetMod = isModuleUnlocked(saved.mi) ? saved.mi : 0;
+    show('mods');
+    loadMod(targetMod);
+  };
+})();
+</script></body></html>

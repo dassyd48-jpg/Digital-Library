@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DASSY Digital Library · Full Assessment & Detailed Results</title>
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --bg:#0b1322; --bg2:#17223b;
+  --gold:#d9ccff; --gold-d:#8b5cf6; --emerald:#a78bfa;
+  --text:#f1f5ff; --muted:rgba(241,245,255,.68);
+  --glass:rgba(255,255,255,.07); --glass-h:rgba(255,255,255,.13);
+  --font:'Pyidaungsu','Noto Sans Myanmar','Padauk','Myanmar Text',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:var(--font);color:var(--text);line-height:1.85;
+  background:radial-gradient(1200px 700px at 15% -10%,#2e1a6b 0%,transparent 60%),
+             radial-gradient(900px 700px at 100% 110%,#3b1d8f 0%,transparent 55%),
+             linear-gradient(160deg,var(--bg2),var(--bg));
+  background-attachment:fixed;overflow-x:hidden;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+/* ambient luminous orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.orb.a{width:340px;height:340px;background:#6d28d9;top:8%;left:-80px}
+.orb.b{width:300px;height:300px;background:#8b5cf6;bottom:6%;right:-70px;animation-delay:-7s;opacity:.3}
+@keyframes drift{to{transform:translate(50px,-40px) scale(1.15)}}
+
+/* ============ LAYOUT ============ */
+.app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 16px 48px}
+.brand{text-align:center;color:var(--gold);letter-spacing:.14em;font-size:.8rem;margin:6px 0 18px;opacity:.9}
+
+/* ============ LIQUID GLASS ============ */
+.glass{
+  position:relative;border-radius:28px;
+  background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.4);
+  box-shadow:0 20px 40px rgba(0,0,0,.4),0 4px 10px rgba(0,0,0,.25),
+             inset 0 1px 2px rgba(255,255,255,.2),inset 0 -12px 24px rgba(167,139,250,.05);
+  overflow:hidden;
+}
+.glass::before{content:"";position:absolute;inset:0 0 auto 0;height:48%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),transparent);border-radius:28px 28px 60% 60%/28px 28px 24px 24px}
+.pad{padding:28px 22px}
+@media(min-width:640px){.pad{padding:40px 44px}}
+
+/* ============ STEP TRANSITIONS ============ */
+.step{display:none}
+.step.active{display:block;animation:enter .6s cubic-bezier(.2,.8,.2,1)}
+.step.leaving{animation:leave .35s ease forwards}
+@keyframes enter{from{opacity:0;transform:translateY(24px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes leave{to{opacity:0;transform:translateY(-14px) scale(.98);filter:blur(6px)}}
+
+/* ============ TYPOGRAPHY ============ */
+h1{font-size:clamp(1.25rem,4.6vw,1.7rem);line-height:1.6;color:var(--gold);font-weight:700;text-shadow:0 0 24px rgba(196,181,253,.35)}
+h2{font-size:clamp(1.1rem,3.8vw,1.35rem);line-height:1.5;color:var(--gold);font-weight:600;margin-bottom:10px}
+.sub{color:var(--muted);margin-top:4px;font-size:.95rem}
+.q{font-size:clamp(1.05rem,3.8vw,1.28rem);line-height:1.9;font-weight:600;margin:18px 0 22px}
+
+/* ============ DISCLAIMER & WARNING BOXES ============ */
+.warn{display:flex;gap:12px;margin:18px 0 16px;padding:16px;border-radius:18px;
+  background:rgba(196,181,253,.09);border:1px solid rgba(196,181,253,.35);border-top-color:rgba(196,181,253,.6);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.15),0 0 24px rgba(139,92,246,.12);font-size:.95rem;line-height:1.75}
+.warn i{font-style:normal;font-size:1.3rem;flex:none}
+.rules{list-style:none;margin:14px 0 22px;display:grid;gap:10px}
+.rules li{padding:12px 16px;border-radius:16px;background:var(--glass);border:1px solid rgba(255,255,255,.08);
+  border-top-color:rgba(255,255,255,.22);font-size:.95rem;color:var(--muted)}
+.rules b{color:var(--gold);display:block;font-weight:600}
+.check{display:flex;gap:14px;align-items:flex-start;cursor:pointer;padding:16px;border-radius:18px;
+  background:var(--glass);border:1px solid rgba(255,255,255,.14);transition:.3s}
+.check:hover{background:var(--glass-h);box-shadow:0 0 22px rgba(196,181,253,.2)}
+.check input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:26px;height:26px;border-radius:99px;margin-top:4px;border:1.5px solid var(--gold);
+  background:rgba(0,0,0,.25);display:grid;place-items:center;transition:.3s;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.box svg{width:16px;height:16px;stroke:#ffffff;stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:.35s}
+.check input:checked+.box{background:linear-gradient(145deg,#c4b5fd,#8b5cf6);box-shadow:0 0 18px rgba(196,181,253,.6)}
+.check input:checked+.box svg{stroke-dashoffset:0}
+.check input:focus-visible+.box{outline:2px solid var(--emerald);outline-offset:3px}
+.check span.t{font-size:.95rem}
+
+/* ============ BUTTONS ============ */
+.btn{display:block;width:100%;margin-top:24px;padding:16px 22px;border:0;border-radius:20px;cursor:pointer;
+  font:700 1.05rem var(--font);color:#ffffff;
+  background:linear-gradient(180deg,#ddd6fe,#a78bfa 50%,#7c3aed);
+  border-top:1px solid rgba(255,255,255,.8);
+  box-shadow:0 14px 30px rgba(139,92,246,.35),0 4px 8px rgba(0,0,0,.3),inset 0 1px 2px rgba(255,255,255,.7);
+  transition:transform .3s,box-shadow .3s,filter .3s}
+.btn:hover:not(:disabled){transform:translateY(-4px);box-shadow:0 20px 40px rgba(196,181,253,.45),0 4px 8px rgba(0,0,0,.3),inset 0 1px 2px rgba(255,255,255,.7)}
+.btn:active:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{cursor:not-allowed;filter:grayscale(.9) brightness(.55);box-shadow:none;opacity:.7}
+.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--emerald);outline-offset:3px}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--gold);border:1px solid rgba(196,181,253,.38);box-shadow:none}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn-row .btn{flex:1 1 220px;margin-top:0}
+
+/* ============ PROGRESS ============ */
+.prog{margin-bottom:20px}
+.prog-top{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.prog-top b{color:var(--gold)}
+.bar{height:8px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(90deg,var(--emerald),var(--gold));box-shadow:0 0 14px rgba(196,181,253,.6)}
+.chip{display:inline-block;padding:4px 14px;border-radius:99px;font-size:.82rem;color:var(--gold);
+  background:rgba(196,181,253,.1);border:1px solid rgba(196,181,253,.3)}
+
+/* ============ IMAGE & INKBLOT FRAME ============ */
+.img-frame{
+  margin:18px auto 14px;width:100%;max-width:540px;
+  aspect-ratio:16/9;border-radius:20px;overflow:hidden;position:relative;
+  background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);
+  border-top:1px solid rgba(255,255,255,.4);
+  box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+}
+.img-frame img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s ease}
+.img-frame.ink-mode{
+  width:min(240px,64vw);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),rgba(225,230,245,.9) 70%,rgba(190,198,220,.9));
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 20px 40px rgba(0,0,0,.45),0 0 40px rgba(196,181,253,.25),inset 0 2px 6px rgba(255,255,255,.9),inset 0 -10px 20px rgba(0,0,0,.12);
+}
+.img-frame.ink-mode svg{width:92%;height:92%}
+
+/* ============ REVEAL BOX ============ */
+.reveal-box{
+  text-align:center;margin:16px 0 8px;padding:18px;border-radius:22px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  border-top:1px solid rgba(255,255,255,.3);
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+
+/* ============ OPTIONS & BLUR STATES ============ */
+.opts{display:grid;gap:12px;transition:all 0.5s ease}
+.opts.blurred .opt{
+  filter:blur(14px) opacity(0.25);
+  pointer-events:none;
+  user-select:none;
+  transform:scale(0.98);
+}
+.opts.revealed .opt{
+  filter:blur(0) opacity(1);
+  pointer-events:auto;
+  transform:scale(1);
+}
+
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;
+  padding:16px 18px;border-radius:20px;color:var(--text);font:500 .98rem/1.85 var(--font);
+  background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.1);border-top:1px solid rgba(255,255,255,.38);
+  box-shadow:0 10px 24px rgba(0,0,0,.3),inset 0 1px 2px rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+  transition:transform .3s,box-shadow .3s,border-color .3s,background .3s, filter 0.5s ease, opacity 0.5s ease}
+.opt .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;
+  margin-top:3px;color:var(--gold);border:1px solid rgba(196,181,253,.5);background:rgba(0,0,0,.2)}
+.opt:hover{transform:translateY(-4px);border-color:rgba(196,181,253,.55);
+  box-shadow:0 18px 34px rgba(0,0,0,.4),0 0 26px rgba(196,181,253,.28),inset 0 1px 2px rgba(255,255,255,.3)}
+.opt.sel{background:linear-gradient(155deg,rgba(196,181,253,.3),rgba(167,139,250,.12));border-color:var(--gold);
+  transform:translateY(-2px) scale(1.01);box-shadow:0 0 34px rgba(196,181,253,.45),inset 0 1px 2px rgba(255,255,255,.4)}
+.opt.sel .n{background:linear-gradient(145deg,#c4b5fd,#8b5cf6);color:#ffffff}
+.opts.locked .opt:not(.sel){opacity:.45;pointer-events:none}
+
+/* ============ DONE & RESULTS ============ */
+.done{text-align:center}
+.seal{width:92px;height:92px;margin:6px auto 18px;border-radius:50%;display:grid;place-items:center;font-size:2.4rem;
+  background:radial-gradient(circle at 35% 30%,#ede9fe,#8b5cf6 70%);color:#ffffff;
+  box-shadow:0 0 50px rgba(196,181,253,.6),0 14px 30px rgba(0,0,0,.4),inset 0 2px 4px rgba(255,255,255,.8)}
+
+.result-card{
+  text-align:left;margin:20px 0;padding:22px;border-radius:22px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(196,181,253,.3);
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+.arch-tag{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.8rem;color:#ffffff;background:var(--gold);font-weight:700;margin-bottom:6px}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== violet glassmorphism refinements ===== */
+.glass{border-color:rgba(255,255,255,.14)!important;border-top-color:rgba(255,255,255,.5)!important;background:linear-gradient(135deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.04) 38%,rgba(17,27,46,.55) 62%,rgba(255,255,255,.12) 100%)!important;box-shadow:0 24px 50px rgba(5,8,20,.6),0 0 0 1px rgba(196,181,253,.06),inset 0 1px 2px rgba(255,255,255,.28),inset 0 -14px 28px rgba(124,58,237,.1)!important}
+@media(max-width:640px){.glass{-webkit-backdrop-filter:blur(14px) saturate(150%)!important;backdrop-filter:blur(14px) saturate(150%)!important}}
+@media(prefers-reduced-motion:reduce){.orb{animation:none!important}}
+</style>
+<style id="dassy-unify">
+:root{--bg:#0b1322!important;--bg2:#17223b!important}
+body{background:radial-gradient(1000px 650px at 12% -10%,#4c1d95 0%,transparent 60%),radial-gradient(900px 700px at 100% 110%,#3b1d8f 0%,transparent 55%),linear-gradient(160deg,#17223b,#0b1322)!important;background-attachment:fixed!important}
+button,label,input,select,.opt,.option-btn,.card-item,.btn,.check{pointer-events:auto!important;touch-action:manipulation;position:relative;z-index:5}
+.orb{pointer-events:none!important}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+
+<main class="app">
+  <div class="brand">DASSY DIGITAL LIBRARY</div>
+
+  <!-- ===== STEP 1 : DISCLAIMER ===== -->
+  <section id="s1" class="step active">
+    <div class="glass pad">
+      <h1>DASSY DIGITAL LIBRARY<br>စိတ်ခြေရင်း အခြေခံဖွဲ့စည်းပုံ</h1>
+      <p class="sub">Subconscious Core Architecture</p>
+
+      <div class="warn">
+        <i>⚠️</i>
+        <div>
+          <b style="color:var(--gold); display:block; margin-bottom:4px;">အရေးကြီးသော သတိပေးချက်</b>
+          ဤဆန်းစစ်ချက်သည် သင့်အား အမှတ်ကောင်းရစေရန် သို့မဟုတ် သာလွန်ကြောင်း ပြသရန် ဖြေဆိုရမည့် စာမေးပွဲ မဟုတ်ပါ။ သင့်စိတ်ထဲတွင် "ဖြစ်ချင်သည့် ပုံစံ" သို့မဟုတ် "ပြုလုပ်သင့်သည်ဟု ထင်သည့် အရာ" ကို မရွေးချယ်ပါနှင့်။ လွန်ခဲ့သော ရက်ပိုင်း သို့မဟုတ် ဆက်ဆံရေး ပဋိပက္ခများနှင့် ပြိုင်ဆိုင်မှုများတွင် သင် တကယ် ပြုမူခဲ့သော အခြေအနေမှန်ကိုသာ အမှန်ကန်ဆုံးနှင့် အရိုးသားဆုံး ရွေးချယ်ပါ။ သို့မှသာ သင့်စိတ်ခံစားချက်၏ အဓိက ဟာကွက်ကို တိကျစွာ သိရှိပြီး စာအုပ်ပါ အဓိပတိ စိတ်တဗျူဟာများကို ထိရောက်စွာ အသုံးပြုနိုင်မည် ဖြစ်သည်။
+        </div>
+      </div>
+
+      <ul class="rules">
+        <li><b>ဆေးဘက်ဆိုင်ရာ ရောဂါရှာဖွေခြင်း မဟုတ်ပါ</b>ဤစစ်ဆေးမှုသည် ရောဂါရှာဖွေခြင်း သို့မဟုတ် ကုသမှု မဟုတ်ဘဲ ကိုယ့်ကိုယ်ကို ပြန်လည်သုံးသပ်ရန် ကိရိယာတစ်ခုသာ ဖြစ်သည်။</li>
+        <li><b>ရိုးသားစွာ ဖြေဆိုပါ</b>မှန်သည်/မှားသည် ဟူ၍ မရှိပါ။ အမှန်တကယ် ပြုမူနေကျအတိုင်း ရိုးသားစွာ ဖြေဆိုပါ။</li>
+        <li><b>အချိန်တိုင်းတာမှုစနစ်</b>အဖြေတစ်ခုချင်းစီအတွက် တုံ့ပြန်ချိန်ကို မှတ်သားထားသဖြင့် ပထမဆုံး ခံစားမိသည့်အတိုင်း မစဉ်းစားဘဲ ရွေးချယ်ပါ။</li>
+        <li><b>ကိုယ်ရေးလုံခြုံမှုနှင့် လျှို့ဝှက်ချက်</b>သင့်အဖြေများကို ဤစက်ပစ္စည်း၏ ယာယီ session တွင်သာ သိမ်းဆည်းထားပြီး အခြားသူများထံ မျှဝေခြင်း မရှိပါ။</li>
+      </ul>
+
+      <label class="check" for="agree">
+        <input type="checkbox" id="agree">
+        <span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span class="t">ဤအရာသည် ကိုယ့်ကိုယ်ကို ပြန်လည်သုံးသပ်ရန် ကိရိယာတစ်ခု ဖြစ်ကြောင်း နားလည်ပြီး ဖြေဆိုရန် စည်းကမ်းချက်များအားလုံးကို လိုက်နာရန် သဘောတူပါသည်။</span>
+      </label>
+
+      <button class="btn" id="startBtn" disabled>[ဆန်းစစ်ချက်ကို စတင်မည်]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 2 : ASSESSMENT (PART 1) ===== -->
+  <section id="s2" class="step">
+    <div class="prog">
+      <div class="prog-top"><span id="partLbl" class="chip"></span><span><b id="cur">1</b> / 12</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+    <div class="glass pad" id="card">
+      <div id="mediaFrame" class="img-frame" aria-hidden="true"></div>
+      <p class="q" id="qText"></p>
+      
+      <div id="promptContainer" class="reveal-box" style="display:none;">
+        <p class="sub" style="margin-bottom:12px; color:var(--gold);">ပုံနှင့် မေးခွန်းကို အရင်ဆုံး စိတ်ထဲတွင် ညင်သာစွာ ခံစားကြည့်ပါ။ ပြီးမှ ရွေးချယ်စရာတစ်ခု ပြုလုပ်ရန် အောက်ပါခလုတ်ကို နှိပ်ပါ။</p>
+        <button type="button" class="btn" id="revealBtn" style="margin-top:0;">[ရွေးချယ်ရန်]</button>
+      </div>
+
+      <div class="opts" id="opts" role="group" style="margin-top: 16px;"></div>
+    </div>
+  </section>
+
+  <!-- ===== STEP 3 : PART 1 COMPLETE SCREEN ===== -->
+  <section id="s3" class="step">
+    <div class="glass pad done">
+      <div class="seal">✦</div>
+      <h1>အပိုင်း (၁) ပြီးဆုံးပါပြီ</h1>
+      <p class="sub" style="margin-top:12px">သင့်အဖြေများကို လုံခြုံစွာ မှတ်သားပြီးပါပြီ။ ဆက်လက်၍ အပိုင်း (၂) (Behavioral Dot Matrix) သို့ ဆက်သွားပါမည်။</p>
+      
+      <div class="warn" style="text-align:left; margin-top:20px;">
+        <i>💡</i>
+        <div><b>သတိပေးချက်:</b> အပိုင်း (၂) တွင် မိမိ "ဖြစ်ချင်သည့် ပုံစံ" ကို မရွေးဘဲ လက်တွေ့ဘဝတွင် သင် "တကယ် ပြုမူခဲ့သော အခြေအနေမှန်" ကိုသာ ရိုးသားစွာ ရွေးချယ်ပါ။</div>
+      </div>
+
+      <button class="btn" id="toPart2Btn">[အပိုင်း (၂) သို့ စတင်မည်]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 4 : ASSESSMENT (PART 2) ===== -->
+  <section id="s4" class="step">
+    <div class="prog">
+      <div class="prog-top"><span class="chip">အပိုင်း ၂ · အပြုအမူဆိုင်ရာ စမ်းသပ်ချက်</span><span><b id="cur2">1</b> / 8</span></div>
+      <div class="bar"><i id="barFill2"></i></div>
+    </div>
+    <div class="glass pad" id="card2">
+      <p class="q" id="qText2"></p>
+      <div class="opts" id="opts2" role="group" style="margin-top: 20px;"></div>
+    </div>
+  </section>
+
+  <!-- ===== STEP 5 : PART 2 COMPLETE ===== -->
+  <section id="s5" class="step">
+    <div class="glass pad done">
+      <div class="seal">✦</div>
+      <h1>အပိုင်း (၂) ပြီးဆုံးပါပြီ</h1>
+      <p class="sub" style="margin-top:12px">အချက်အလက်အားလုံးကို လုံခြုံစွာ မှတ်သားပြီးပါပြီ။ ဆက်လက်၍ အပိုင်း (၃) (Scenario Dilemmas) သို့ ဆက်သွားပါမည်။</p>
+
+      <div class="warn" style="text-align:left; margin-top:20px;">
+        <i>💡</i>
+        <div><b>သတိပေးချက်:</b> အပိုင်း (၃) Dilemmas အခြေအနေများတွင် သင်ပြုလုပ်သင့်သည်ဟု ထင်သည့် အရာထက် သင် တကယ် ကြုံခဲ့ရပါက တိုက်ရိုက် တုံ့ပြန်မည့် အမှန်တန်း ရွေးချယ်မှုကိုသာ ရွေးချယ်ပါ။</div>
+      </div>
+
+      <button class="btn" id="toPart3Btn">[အပိုင်း (၃) သို့ စတင်မည်]</button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 6 : ASSESSMENT (PART 3) ===== -->
+  <section id="s6" class="step">
+    <div class="prog">
+      <div class="prog-top"><span class="chip">အပိုင်း ၃ · အကျပ်အတည်း ဆုံးဖြတ်ချက်များ</span><span><b id="cur3">1</b> / 3</span></div>
+      <div class="bar"><i id="barFill3"></i></div>
+    </div>
+    <div class="glass pad" id="card3">
+      <p class="sub" id="scenarioTitle" style="color:var(--gold); font-weight:600; margin-bottom:8px;"></p>
+      <p class="q" id="qText3"></p>
+      <div class="opts" id="opts3" role="group" style="margin-top: 20px;"></div>
+    </div>
+  </section>
+
+  <!-- ===== STEP 7 : FINAL RESULTS SCREEN (PART 4) ===== -->
+  <section id="s7" class="step">
+    <div class="glass pad done">
+      <div class="seal">✦</div>
+      <h1>စစ်ဆေးမှု ရလဒ်နှင့် အသေးစိတ် လမ်းညွှန်ချက်</h1>
+      <p class="sub" style="margin-top:4px">Subconscious Core Architecture - Detailed Professional Report</p>
+
+      <div id="resultsDisplay"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="dlPngBtn" type="button">[ ရလဒ် (PNG) Download လုပ်မည် ]</button>
+        <button class="btn ghost" id="restartBtn" type="button">[ ပြန်လည်စမ်းသပ်မယ် ]</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* =====================================================
+   DETAILED ARCHETYPE DEFINITIONS (Full Myanmar Explanations)
+   ===================================================== */
+const ARCHETYPE_DETAILED = {
+  Guard: {
+    name: "The Guard",
+    title: "နယ်နိမိတ် စည်းရိုးရှင် (The Guard Architecture)",
+    part1Text: "မှင်စက်ပုံရိပ်များနှင့် သင်္ကေတခရီးစဉ်တွင် သင့်မသိစိတ်သည် 'အကာအကွယ်၊ အတားအဆီးနှင့် လုံခြုံမှု' ကို ပထမဆုံး အာရုံစိုက်မိခဲ့သည်။ မရေရာသော အခြေအနေများတွင် ချက်ချင်း တိုးဝင်ခြင်းမရှိဘဲ ဘေးကင်းရာမှ သတိကြီးစွာ စောင့်ကြည့်လိုသည့် ဗီဇရှိသည်။",
+    part2Text: "အပြုအမူဆိုင်ရာစမ်းသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ ရင်းနှီးပြီးသားသူများနှင့်ပင်လျှင် စိတ်ထဲ လျှို့ဝှက်ချက်များကို အပြည့်အစုံ ထုတ်မပြဘဲ စည်း တစ်ခု အမြဲ ပိုင်းခြားထားတတ်ကြောင်း တွေ့ရသည်။ ယုံကြည်မှု တည်ဆောက်ရန် အချိန်ယူပြီး မိမိစိတ်ခံစားချက်ကို အဖျက်ခံရမည်ကို စိုးရိမ်လေ့ရှိသည်။",
+    part3Text: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် သင့်မသိစိတ်သည် ပြဿနာများအတွင်းသို့ အလွန်အမင်း တိုးဝင်မပတ်သက်ဘဲ မိမိ၏ နယ်နိမိတ်နှင့် လုံခြုံရေးကို အရင်ဆုံး ထိန်းသိမ်းကာ ရှောင်ဖယ်သည့် လမ်းကြောင်းကို ဦးစားပေး ရွေးချယ်တတ်သည်။",
+    overallSummary: "သင်သည် အမှားနည်းပါးပြီး သတိကြီးစွာထား၍ မိမိကိုယ်ကို ကာကွယ်နိုင်စွမ်း မြင့်မားသူ ဖြစ်သည်။ သို့သော် လွန်ကဲပါက အခြားသူများနှင့် ဝေးကွာသွားပြီး စိတ်ထဲတွင် စည်းရိုး တံတိုင်းခတ်ထားသကဲ့သို့ ခံစားရကာ အထီးကျန်လာရသည့် စိတ်တဗျူဟာ ဟာကွက် ရှိနေသည်။",
+    guidance: [
+      "၁။ ယုံကြည်မှု နယ်နိမိတ်ကို ဖြည်းဖြည်းချင်း ဖြေလျှော့ပါ — လူတိုင်းကို စည်းရိုးခတ်ထားမည့်အစား စိတ်ချရသော စိစစ်ပြီးသားသူများကို စိတ်ထဲမှ ခံစားချက်အချို့ မျှဝေပြသပါ။",
+      "၂။ အရာရာကို အန္တရာယ်ဟု မရှုမြင်ပါနှင့် — တစ်ဖက်လူ၏ သာမန်ပြုမူပုံကို မိမိအား စော်ကားရန် သို့မဟုတ် တိုက်ခိုက်ရန် ကြံရွယ်သည်ဟု မသိစိတ်မှ အလွန်အမင်း သတိမထားပါနှင့်။",
+      "၃။ အထီးကျန်မှုကို အကာအကွယ် မလုပ်ပါနှင့် — ဘေးကင်းသည်ဆိုကာ တစ်ယောက်တည်း ပုန်းကွယ်နေခြင်းထက် ချစ်ခင်ရသူများနှင့် အနည်းငယ် နီးကပ်စွာ နေထိုင်ပါ။"
+    ]
+  },
+  Pull: {
+    name: "The Pull",
+    title: "ချိတ်ဆက်လိုသူ (The Pull Architecture)",
+    part1Text: "မှင်စက်ပုံရိပ်များနှင့် သင်္ကေတခရီးစဉ်တွင် သင့်မသိစိတ်သည် 'နွေးထွေးမှု၊ လက်တွဲမှုနှင့် နားလည်ပေးမှု' ကို ပထမဆုံး အာရုံစိုက်မိခဲ့သည်။ အထီးကျန်ခြင်းထက် တစ်စုံတစ်ဦးနှင့် ချိတ်ဆက်မိနေခြင်းကို မသိစိတ်မှ မြတ်နိုးသည်။",
+    part2Text: "အပြုအမူဆိုင်ရာစမ်းသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ ဆက်ဆံရေးတစ်ခုခု တစ်ဖက်လူ၏ အမူအယာ ပြောင်းလဲမှုကို သတိထားမိလေ့ရှိပြီး ဆုံးဖြတ်ချက်များ မချမီ အခြားသူများ၏ အားပေးစကား သို့မဟုတ် အသိအမှတ်ပြုမှုကို လိုအပ်နေတတ်ကြောင်း တွေ့ရသည်။",
+    part3Text: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် ပြဿနာများကို ချက်ချင်း ပြတ်တောက်ပစ်လိုက်ခြင်းထက် ဆက်ဆံရေးနှင့် ချိတ်ဆက်မှုများ ပြန်လည်ကောင်းမွန်လာစေရန် အစွမ်းကုန် ညှိနှိုင်းဖြေရှင်းသည့် လမ်းကြောင်းကို ဦးစားပေး ရွေးချယ်တတ်သည်။",
+    overallSummary: "သင်သည် စာနာထောက်ထားမှု အင်မတန်မြင့်မားပြီး ဆက်ဆံရေးကို တန်ဖိုးထားသူ ဖြစ်သည်။ သို့သော် လွန်ကဲပါက မိမိကိုယ်ကို တန်ဖိုးထားမှုထက် အခြားသူများ၏ အသိအမှတ်ပြုမှုပေါ် လွန်ကဲစွာ မှီခိုမိခြင်းနှင့် စိုးရိမ်စိတ် လွန်ကဲခြင်း စောကများ ကြုံရတတ်သည်။",
+    guidance: [
+      "၁။ မိမိကိုယ်ကို အရင်ဆုံး အသိအမှတ်ပြုပါ — အခြားသူများ၏ အားပေးစကားကို မျှော်လင့်နေမည့်အစား မိမိလုပ်ဆောင်ချက်ကို မိမိကိုယ်တိုင် အနှစ်သာရရှိကြောင်း သတ်မှတ်ပါ။",
+      "၂။ သီးခြားရပ်တည်နိုင်စွမ်းကို လေ့ကျင့်ပါ — ဆက်ဆံရေးများ ပြောင်းလဲသွားသည့်အခါ ကိုယ့်ကြောင့်ဟု စိုးရိမ်မနေဘဲ တစ်ဖက်လူ၏ ကိုယ်ပိုင် အခြေအနေကြောင့် ဖြစ်နိုင်ကြောင်း လက်ခံပါ။",
+      "၃။ မိမိဆန္ဒကို ဦးစားပေးပါ — အခြားသူများ ကျေနပ်စေရန်အတွက် မိမိ၏ စည်းရိုးနှင့် ဆန္ဒများကို လျှော့ပေးစနစ်ဖြင့် မနေထိုင်ပါနှင့်။"
+    ]
+  },
+  Storm: {
+    name: "The Storm",
+    title: "ထိုးဖောက်ရင်ဆိုင်သူ (The Storm Architecture)",
+    part1Text: "မှင်စက်ပုံရိပ်များနှင့် သင်္ကေတခရီးစဉ်တွင် သင့်မသိစိတ်သည် 'ပြင်းထန်မှု၊ အင်အားနှင့် စိန်ခေါ်မှုကို တိုက်ခိုက်လိုစိတ်' ကို ပထမဆုံး အာရုံစိုက်မိခဲ့သည်။ အတားအဆီးများကို ရှောင်ဖယ်ခြင်းမရှိဘဲ ရင်ဆိုင်လိုသော ဗီဇရှိသည်။",
+    part2Text: "အပြုအမူဆိုင်ရာစမ်းသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ မတရားမှု သို့မဟုတ် အလိုမကျစရာ အခြေအနေတစ်ခုနှင့် ကြုံရပါက ငြိမ်ခံမနေဘဲ ချက်ချင်း ထိပ်တိုက်ရင်ဆိုင် စကားပြောဆိုရန် ဝန်မလေးသူ ဖြစ်ကြောင်း တွေ့ရသည်။",
+    part3Text: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် အချိန်ဆွဲမနေဘဲ အမှန်တရားနှင့် တရားမျှတမှုကို အဓိကထားကာ ပြတ်ပြတ်သားသား ဖြတ်တောက်ရန် သို့မဟုတ် တိုက်ခိုက် အရေးယူရန် လမ်းကြောင်းကို ဦးစားပေး ရွေးချယ်တတ်သည်။",
+    overallSummary: "သင်သည် ရဲရင့်ပြတ်သားပြီး စိန်ခေါ်မှုများကို ရင်ဆိုင်နိုင်စွမ်းရှိသူ ဖြစ်သည်။ သို့သော် လွန်ကဲပါက ဒေါသပြင်းထန်ခြင်း၊ အလျင်စလို ပြုမူမိခြင်းနှင့် လူအများနှင့် ထိပ်တိုက်တွေ့မှုများ များကာ ဆက်ဆံရေးများ ပျက်စီးရသည့် ဟာကွက် ရှိနေသည်။",
+    guidance: [
+      "၁။ တုံ့ပြန်ခြင်းမပြုမီ ခဏရပ်တန့်ပါ — အခြေအနေတစ်ခု ကြုံရသည့်အခါ ဒေါသအတိုင်း ချက်ချင်း တုံ့ပြန်မည့်အစား စက္ကန့်ပိုင်းမျှ စိတ်ကို အေးအေးထားပါ။",
+      "၂။ စာနာမှုကို ပေါင်းစပ်ပါ — ပြတ်သားစွာ ပြောဆိုရာတွင် တစ်ဖက်လူ၏ ခံစားချက်နှင့် အခြေအနေကို စာနာပေးသည့် စကားလုံးများကို သုံးစွဲပါ။",
+      "၃။ အနိုင်ရရှိရေးထက် ရေရှည်အဆင်ပြေမှုကို ကြည့်ပါ — မလိုလားအပ်သော အသေးအဖွဲ ငြင်းခုံမှုများတွင် အနိုင်ရရန် အင်အားသုံးမနေပါနှင့်။"
+    ]
+  },
+  Void: {
+    name: "The Void",
+    title: "တိတ်ဆိတ်သောအတွင်းစိတ် ပုံစံ",
+    part1Text: "မှင်စက်ပုံရိပ်များနှင့် သင်္ကေတခရီးစဉ်တွင် သင့်မသိစိတ်သည် 'တိတ်ဆိတ်မှု၊ ငြိမ်းချမ်းခြင်းနှင့် ဗလာနတ္ထိ ခံစားချက်' ကို ပထမဆုံး အာရုံစိုက်မိခဲ့သည်။ ရှုပ်ထွေးမှုများမှ ကင်းဝေးရာ စိတ်၏ အေးချမ်းမှုကို ရှာဖွေလိုသော ဗီဇရှိသည်။",
+    part2Text: "အပြုအမူဆိုင်ရာစမ်းသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ စိတ်ဖိအားနှင့် ပြဿနာများ လွန်ကဲလာပါက ဖြေရှင်းရန် ကြိုးစားမနေတော့ဘဲ စိတ်ကို လုံးဝ ပိတ်ချလိုက်ပြီး ဘာမှမခံစားရတော့ဘဲ ငြိမ်သက်သွားလေ့ရှိကြောင်း တွေ့ရသည်။",
+    part3Text: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် အပိုင်းအဆိုင်း သို့မဟုတ် ညှိနှိုင်းမှုများမှ လုံးဝ ရပ်တန့်ကာ အရာရာကို လက်လွှတ်လိုက်ပြီး အတွေးမဲ့စွာ ထွက်ခွာသွားမည့် လမ်းကြောင်းကို ဦးစားပေး ရွေးချယ်တတ်သည်။",
+    overallSummary: "သင်သည် ဖိအားများကြားတွင် စိတ်ကို ငြိမ်သက်အောင် ထိန်းနိုင်ပြီး အရာရာကို လက်လွှတ်နိုင်စွမ်း ရှိသူ ဖြစ်သည်။ သို့သော် လွန်ကဲပါက စိတ်ခံစားချက် ကင်းမဲ့သွားခြင်း၊ ဘဝကို စိတ်အားထက်သန်မှု ပျောက်ကွယ်သွားခြင်း ဟာကွက် ရှိနေသည်။",
+    guidance: [
+      "၁။ စိတ်ကို လုံးဝ ပိတ်မချပါနှင့် — ဖိအားကြုံသည့်အခါ ထွက်ပြေးမသွားဘဲ မိမိခံစားချက်ကို သတိရှိရှိ ရင်ဆိုင် ခံစားပေးပါ။",
+      "၂။ နေ့စဉ်ဘဝ၌ စိတ်အားထက်သန်မှု ပြန်ရှာပါ — ဝေးယား၍ ကြုံတွေ့ရသော ကိစ္စအသေးအဖွဲလေးများတွင် စိတ်ပါဝင်စားစွာ ပါဝင်လှုပ်ရှားပါ။",
+      "၃။ အဆက်အသွယ် မပြတ်ပါစေနှင့် — ပြဿနာကြုံတိုင်း ကမ္ဘာကြီးနှင့် အဆက်အသွယ်ဖြတ်မသွားဘဲ ယုံကြည်ရသူများနှင့် စကားပြောပါ။"
+    ]
+  }
+};
+
+/* =====================================================
+   DATA — ITEMS FOR ALL PARTS
+   ===================================================== */
+const G='Guard', P='Pull', S='Storm', V='Void';
+
+const ITEMS_PART1 = [
+ {img: "images/inkblot_1.jpg", t:"ဤမသိစိတ် သင်္ကေတပုံရိပ်ကို ပထမဆုံး မြင်လိုက်သည်နှင့် သင့်အသိစိတ်ထဲတွင် မည်သည့်ပုံစံကို အရင်ဆုံး ခံစားရသနည်း။", o:[["နောက်ကွယ်တွင် တစ်စုံတစ်ရာ လှုပ်ရှားနေသော မျက်နှာဖုံးတစ်ခု",G],["မှန်ထဲ မိမိပုံရိပ်ဆီသို့ လက်လှမ်းနေသော လူပုံတစ်ခု",P],["အလယ်မှ ကွဲထွက်သွားနေသော ပုံသဏ္ဌာန်တစ်ခု",S],["တစ်ဦးနှင့်တစ်ဦး ညင်သာစွာ မျက်နှာလွှဲထားသော မျက်နှာနှစ်ခု",V]]},
+ {img: "images/inkblot_2.jpg", t:"ဤပုံသဏ္ဌာန်သည် မြူနှင်းများကြားတွင် ဖြည်းဖြည်းချင်း ပြောင်းလဲနေသည်။ ထိုပြောင်းလဲမှုကို မည်သို့ ခံစားရသနည်း။", o:[["အထဲတွင် တစ်စုံတစ်ရာ ဝှက်ထားပြီး ဘာလဲဆိုတာ ရှာဖွေချင်သည်",G],["ဝေးကွာသွားနေပြီး ၎င်းနှင့် နီးနီးနေချင်သည်",P],["ကျွန်ုပ်ဆီသို့ ဝိုင်းလာနေပြီး ထိုးဖောက်ထွက်ချင်သည်",S],["ကျွန်ုပ်ထံ ဘာမှ မတောင်းဆိုသောကြောင့် ငြိမ်းချမ်းသည်",V]]},
+ {img: "images/inkblot_3.jpg", t:"ဤပုံသဏ္ဌာန်သည် သင့်ဘဝမှ အချိန်ကာလတစ်ခု ဖြစ်လျှင် မည်သည်နှင့် တူမည်နည်း။", o:[["လူတိုင်း စီစဉ်ထားသည်ထက် ပိုဆူညံလာသော ပွဲတစ်ခု",S],["ပြုံးနေသော်လည်း အစွန်းမှ ကြည့်နေသော လူအုပ်စုတစ်စု",V],["လူတိုင်း၏ စိတ်ခံစားမှုကို တိတ်တဆိတ် ဖတ်နေသော အခန်းတစ်ခု",P],["ယိမ်းယိုင်နေသော အစီအစဉ်ကို တိတ်တဆိတ် ပြန်စီနေခြင်း",G]]},
+ {img: "images/inkblot_4.jpg", t:"ဤဝေဝါးနေသော ပုံသဏ္ဌာန်နှစ်ခု ထိစပ်နေမှုကို ကြည့်လိုက်သည့်အခါ မည်သည့် စိတ်တစ်ခုကို သတိထားမိသနည်း။", o:[["ဘေးကင်းအောင် တစ်ခုနှင့်တစ်ခု အတားအဆီး ကာထားသည့် ပုံစံ",G],["စာနာမှုဖြင့် အချင်းချင်း ဆွဲယူမှီတွဲထားသည့် ပုံစံ",P],["တစ်ခုနှင့်တစ်ခု အပြိုင်အဆိုင် အားပြိုင်နေသည့် ပုံစံ",S],["အလယ်ဗဟိုတွင် ဘာမှမရှိဘဲ ဟာလာဟင်းလင်း ဖြစ်နေသည့် ပုံစံ",V]]},
+ {img: "images/inkblot_5.jpg", t:"ဤသင်္ကေတ၏ အလယ်ဗဟို အလင်းရောင်ထဲသို့ စိတ်ဝင်ကြည့်လိုက်ချိန်တွင် သင့်စိတ်ထဲတွင် ပထမဆုံး ရောက်ရှိသွားသည့် ခံစားချက်က ဘာလဲ။", o:[["ဘာလာမည်မှန်း မသိသဖြင့် သတိကြီးစွာထား၍ စောင့်ကြည့်လိုခြင်း",G],["တစ်စုံတစ်ဦး၏ အနီးကပ် နွေးထွေးမှုကို ရှာဖွေချင်လာခြင်း",P],["ရှေ့တွင်ရှိသည့် စိန်ခေါ်မှုကို ချက်ချင်း တိုးဝင် ရင်ဆိုင်လိုခြင်း",S],["အရာအားလုံးကို လက်လွှတ်လိုက်ပြီး ငြိမ်သက်ခြင်းထဲသို့ စီးမျောလိုခြင်း",V]]},
+ {img: "images/journey_6_forest.jpg", t:"သင်သည် မြူနှင်းများ ဝန်းရံဆိုင်းနေသော ရှေးဟောင်း တောအုပ်နက်ကြီး၏ အဝင်ဝသို့ ရောက်ရှိလာသည်။ အဝေးတွင် လမ်းကြောင်းသည် မြူနှင်းများကြား ကွယ်ပျောက်နေသည်။ ဘာမှ မစဉ်းစားဘဲ မသိစိတ်၏ ပထမဆုံး လှုံ့ဆော်မှုအတိုင်း သင် မည်သို့ ပြုမူမည်နည်း။", o:[["မြူနှင်းများ ကင်းစင်သွားမည်ကို သတိကြီးစွာထား၍ သစ်ပင်ရိပ်အောက်မှ စောင့်ကြည့်မည်",G],["တောအုပ်ထဲတွင် တစ်စုံတစ်ဦး ရှိနေနိုင်သည်ဟု ခံစားရပြီး နွေးထွေးမှုကို မျှော်လင့်ကာ တိုးဝင်မည်",P],["မရေရာမှုကို ဂရုမစိုက်ဘဲ အရှိန်ဖြင့် တောနက်ထဲသို့ တန်းတိုးဝင်မည်",S],["တောအုပ်အဝင်ဝ၌ပင် လှုပ်ရှားခြင်းမရှိဘဲ တိတ်ဆိတ်မှုကို ခံစားရင်း ငြိမ်သက်နေမည်",V]]},
+ {img: "images/journey_7_shrine.jpg", t:"တောအုပ်အတွင်း ဆက်လက် လျှောက်လှမ်းလာစဉ် ကျောက်စက္ကပန်းဆွဲများဖြင့် အုပ်ဆိုင်းနေသော ကျောက်ခုံငယ်တစ်ခုပေါ်တွင် ပစ္စည်း ၃ ခု တင်ထားသည်ကို တွေ့ရသည်။ အရေးကြုံပါက အသုံးပြုရန် မည်သည့်ပစ္စည်းကို ယူဆောင်သွားမည်နည်း။", o:[["အမှောင်ထဲတွင် လမ်းပြပေးမည့် ဖန်အိမ်မီးအိမ်",G],["ခရီးအတွက် အရေးပါမည့် သလင်းကျောက် ရေဗူး",P],["မိမိကိုယ်ကို ကာကွယ်ရန် သို့မဟုတ် ထိုးဖောက်ရန် သံမဏိဓားမြှောင်",S],["ဘာပစ္စည်းမှ မယူတော့ဘဲ ဒီအတိုင်းပဲ လက်လွတ်စပယ် ရှေ့ဆက်လျှောက်မည်",V]]},
+ {img: "images/journey_8_gates.jpg", t:"တောအုပ်ကို လွန်မြောက်လာချိန်တွင် သင့်ရှေ့၌ ထည်ဝါလှသော ရှေးဟောင်း နန်းတော်ဂေဟာကြီး၏ တံခါးမုခ်ကို တွေ့ရသည်။ တံခါးသည် အနည်းငယ် ဟဟပွင့်နေသည်။ မေးခွန်း ၇ တွင် ယူဆောင်လာသော အရာ/ဗီဇဖြင့် သင် မည်သို့ ပြုမူမည်နည်း။", o:[["တံခါးနောက်ကွယ်တွင် အန္တရာယ် ရှိ/မရှိ ဘေးမှ အရင်ချောင်းကြည့်မည်",G],["တံခါးကို ညင်သာစွာ ခေါက်ပြီး အထဲမှ တစ်စုံတစ်ဦး၏ ကြိုဆိုမှုကို စောင့်မည်",P],["မဆိုင်းမတွ တံခါးကို အားဖြင့် တွန်းဖွင့်၍ အထဲသို့ ဝင်ရောက်မည်",S],["တံခါးဝတွင်ပင် မှီထိုင်ရင်း ဘာမှ ဆက်မလုပ်တော့ဘဲ ငြိမ်သက်နေမည်",V]]},
+ {img: "images/journey_9_corridor.jpg", t:"နန်းတော်အတွင်း လျှောက်လှမ်းလာစဉ် စင်္ကြံလမ်းအဆုံး၌ သော့ခတ်ထားသော တံခါးကြီးတစ်ချပ်က လမ်းကို ပိတ်ဆို့ထားသည်။ ဤအတားအဆီးရှေ့တွင် သင့်ပထမဆုံး တုံ့ပြန်မှုက ဘာလဲ။", o:[["သော့ခလောက် ပုံစံကို လေ့လာပြီး ပဟေဠိကို စနစ်တကျ ရှင်းရန် ကြိုးစားမည်",G],["အထဲမှ အကူအညီတောင်းသံ သို့မဟုတ် လှုပ်ရှားသံ ကြားရမလားဟု နားထောင်မည်",P],["တံခါးကို ရအောင်ပွင့်ရန် အင်အားသုံး၍ တိုက်ခိုက် ရိုက်ခွဲမည်",S],["တံခါးကို ကျောမှီထားရင်း စိတ်ထဲမှ တိတ်ဆိတ်မှုကိုသာ ဒီအတိုင်း လက်ခံထားမည်",V]]},
+ {img: "images/journey_10_stairs.jpg", t:"အတားအဆီးကို ကျော်ဖြတ်လိုက်သည်နှင့် ရေအောက်သို့ ဆင်းသွားသော အောက်ဆီဂျင်ပြည့်ဝသည့် ရှေးဟောင်း ရေအောက် လှေကားထစ်များကို တွေ့ရသည်။ လှေကားအတိုင်း ဆင်းသွားချိန် သင့်စိတ်ထဲတွင် မည်သို့ ခံစားရသနည်း။", o:[["ခြေလှမ်းတိုင်းကို ဂရုတစိုက် လှမ်းရင်း သတိကြီးစွာထား၍ ဆင်းသွားမည်",G],["အောက်တွင် တစ်စုံတစ်ဦး ရှိနေနိုင်သည်ဟု ခံစားရပြီး ချိတ်ဆက်မှုကို မျှော်လင့်မည်",P],["အရှိန်ဖြင့် မြန်မြန်ဆင်းကာ အောက်မှာ ဘာရှိလဲဆိုတာ ချက်ချင်း ရင်ဆိုင်မည်",S],["ရေလှိုင်းသံများကိုသာ နားထောင်ရင်း အတွေးဗလာဖြင့် ဆင်းသွားမည်",V]]},
+ {img: "images/journey_11_mirror.jpg", t:"ရေအောက် လျှို့ဝှက်ခန်းမ၏ အလယ်ဗဟိုတွင် ရွှေရောင်လင်းလက်နေသော 'ရှေးဟောင်း မှန်တစ်ချပ်' တန်ခိုးပြိုင် စက်ဝိုင်းပုံ တည်ရှိနေသည်။ ထိုမှန်ထဲသို့ စိုက်ကြည့်လိုက်ချိန်တွင် ဘာကို တွေးမိသနည်း။", o:[["မိမိ၏ အပြင်ပန်း ပုံရိပ်ထက် အတွေးထဲက ကာကွယ်မှုနှင့် စည်းရိုးများကို တွေးမည်",G],["မိမိချစ်မြတ်နိုးရသူများ၏ မျက်နှာနှင့် ဆက်ဆံရေး အရိပ်အယောင်များကို တွေးမည်",P],["မိမိအတွင်းထဲမှ ပြင်းထန်သော ဆန္ဒ၊ မကျေနပ်မှုနှင့် အင်အားများကို တွေးမည်",S],["ဘာမှမရှိဘဲ ငြိမ်သက်နေသော ဗလာနတ္ထိ အလင်းရောင်ကိုသာ တွေးမည်",V]]},
+ {img: "images/journey_12_review.jpg", t:"ဤတောအုပ်၊ နန်းတော်နှင့် ရေအောက် လျှို့ဝှက်ခန်းမ ခရီးစဉ်တစ်ခုလုံးကို ပြန်လည်ကြည့်ရှုလိုက်ချိန်တွင် မိမိကိုယ်ကို မည်သို့ သုံးသပ်မိသနည်း။", o:[["\"ငါ့ရဲ့ လုံခြုံရေးနဲ့ နယ်နိမိတ်တွေကို အမြဲ သတိကြီးစွာထား ကာကွယ်ခဲ့တာပဲ\"",G],["\"ငါ့ရဲ့ ဆက်ဆံရေးနဲ့ နားလည်ပေးမှုတွေကို ပိုပြီး ဂရုစိုက်မိခဲ့တာပဲ\"",P],["\"ငါ့ရဲ့ အင်အားနဲ့ တိုက်ခိုက်လိုစိတ်က ခရီးစဉ်ကို ရှေ့ဆက်စေခဲ့တာပဲ\"",S],["\"ငါ့ရဲ့ တိတ်ဆိတ်မှုနဲ့ ငြိမ်းချမ်းခြင်းကပဲ ငါ့ကို ဘေးကင်းစေခဲ့တာပဲ\"",V]]}
+];
+
+const ITEMS_PART2 = [
+ {t: "ကျွန်ုပ်သည် ရင်းနှီးပြီးသား သူများနှင့်ပင်လျှင် စိတ်ထဲ လျှို့ဝှက်ချက်နှင့် စိတ်ခံစားချက် အပြည့်အစုံကို ထုတ်ပြလေ့ မရှိဘဲ စည်း တစ်ခု အမြဲ ပိုင်းခြားထားလေ့ရှိသည်။", archetype: G, reverse: false},
+ {t: "အနီးကပ် ဆက်ဆံရေးတစ်ခုတွင် တစ်ဖက်လူ၏ အမူအယာ အနည်းငယ် ပြောင်းလဲသွားပါက ကျွန်ုပ်ကြောင့်ဟု စိုးရိမ်စိတ် လုံးဝ မဝင်ဘဲ ပုံမှန်အတိုင်း အေးအေး စိတ်အေးလက်အေး နေနိုင်သည်။", archetype: P, reverse: true},
+ {t: "မတရားမှု သို့မဟုတ် အလိုမကျစရာ အခြေအနေတစ်ခုနှင့် ကြုံရပါက ကျွန်ုပ် ချက်ချင်း ငြင်းခုန်ပြောဆိုရန် သို့မဟုတ် ထိပ်တိုက်ရင်ဆိုင်ရန် ဝန်မလေးပေ။", archetype: S, reverse: false},
+ {t: "ပြဿနာ သို့မဟုတ် စိတ်ဖိအား အလွန်များလာသည့်အခါ ဖြေရှင်းရန် ကြိုးစားမနေတော့ဘဲ စိတ်ကို လုံးဝ ပိတ်ချလိုက်ပြီး ဘာမှ မခံစားရတော့ဘဲ ငြိမ်သက်သွားလေ့ရှိသည်။", archetype: V, reverse: false},
+ {t: "ကျွန်ုပ်သည် လူတစ်ယောက်နှင့် စတင် သိရှိပြီးသည်နှင့် အချိန်အများကြီး ယူစရာ မလိုဘဲ ထိုသူ့အား လွယ်လွယ်ကူကူ ယုံကြည်စိတ်ချ လွှတ်ပေးလိုက်လေ့ရှိသည်။", archetype: G, reverse: true},
+ {t: "ကျွန်ုပ် ဆုံးဖြတ်ချက်တစ်ခု မချမီ သို့မဟုတ် ကိစ္စတစ်ခု အဆင်ပြေစေရန် အခြားသူများ၏ အသိအမှတ်ပြုမှု သို့မဟုတ် အားပေးစကားကို အမြဲ လိုအပ်နေလေ့ရှိသည်။", archetype: P, reverse: false},
+ {t: "ကျွန်ုပ်၏ စေတနာ သို့မဟုတ် စည်းရိုးကို အခြားသူများက ကျော်လွန်စော်ကားလာသည့်အခါ၌ပင် ဒေါသနှင့် အာဃာတမဖြစ်ဘဲ စိတ်အေးအေးထား၍ ညင်သာစွာ ခွင့်လွှတ်ပေးနိုင်လေ့ရှိသည်။", archetype: S, reverse: true},
+ {t: "နေ့စဉ်ဘဝတွင် ကြုံတွေ့ရသော ကိစ္စအသေးအဖွဲလေးများ၌ပင်လျှင် ကျွန်ုပ် စိတ်အားထက်သန်မှုနှင့် အသက်ဝင်လှုပ်ရှားမှုကို အပြည့်အဝ ခံစားရလေ့ရှိသည်။", archetype: V, reverse: true}
+];
+
+const LIKERT_OPTS = [
+ {text: "လုံးဝ မတူပါ", val: 1},
+ {text: "မတူပါ", val: 2},
+ {text: "မသေချာပါ / အလယ်အလတ်", val: 3},
+ {text: "တူပါသည်", val: 4},
+ {text: "အလွန် တူပါသည်", val: 5}
+];
+
+const ITEMS_PART3 = [
+ {
+  title: "မေးခွန်း ၁: The Burden of Secrets (လျှို့ဝှက်ချက်နှင့် တာဝန်ယူမှု အကျပ်အတည်း)",
+  scenario: "သင့်ရဲ့ အရင်းနှီးဆုံး လုပ်ဖော်ကိုင်ဖက် သို့မဟုတ် သူငယ်ချင်းရင်းကြီးက မတော်တဆ အမှားကြီးတစ်ခု ကျူးလွန်မိထားပြီး အဲ့ဒီအမှားကြောင့် အဖွဲ့အစည်း သို့မဟုတ် အခြားသူတစ်ဦး ထိခိုက်နစ်နာသွားနိုင်ခြေ ရှိနေပါတယ်။ သို့သော် ထိုသူက သင့်ကို ကျိန်ဆိုတိုင်ပင်ထားပြီး \"ဘယ်သူ့ကိုမှ မပြောပြဖို့\" လျှို့ဝှက်ပေးထားပါတယ်။ သင့်ရှေ့တွင် ဤကိစ္စ ပေါ်ပေါက်လာပါက သင် မည်သို့ ဆုံးဖြတ်မည်နည်း။",
+  o: [
+    ["မည်သူ့ကိုမျှ မပြောဘဲ ကိုယ့်နယ်နိမိတ်ကို ထိန်းသိမ်းကာ ဤပြဿနာနှင့် လုံးဝ မပတ်သက်မိအောင် ချက်ချင်း ရှောင်ဖယ်သွားမည်။", G],
+    ["ထိုသူငယ်ချင်းကို ကိုယ်တိုင် သွားတွေ့ကာ အမှန်အတိုင်း ပြန်လည်ဖြေရှင်းရန် သို့မဟုတ် အမှားပြင်ရန် ညင်သာစွာ တိုက်တွန်း အကြံပေးမည်။", P],
+    ["အမှန်တရားနှင့် တရားမျှတမှုကို ဦးစားပေးသည့်အနေဖြင့် သက်ဆိုင်ရာ တာဝန်ရှိသူများထံ သို့မဟုတ် ထိခိုက်နစ်နာသူ ဘက်မှ ရပ်တည်၍ ချက်ချင်း ဖော်ထုတ်တိုင်ကြားမည်။", S],
+    ["မည်သို့ ဆုံးဖြတ်ရမှန်း မသိတော့ဘဲ နှစ်ဖက်လုံးနှင့် အဆက်အသွယ် ဖြတ်ကာ စိတ်ကို လုံးဝ ပိတ်ချထားလိုက်မည်။", V]
+  ]
+ },
+ {
+  title: "မေးခွန်း ၂: The Crossroads of Loss (ဆုံးရှုံးမှုနှင့် စွန့်လွှတ်ခြင်း အကျပ်အတည်း)",
+  scenario: "သင် အလွန်တရာ တန်ဖိုးထား မြတ်နိုးရပြီး နှစ်ပေါင်းများစွာ စွာ တည်ဆောက်လာခဲ့ရသော လုပ်ငန်း သို့မဟုတ် ဆက်ဆံရေးတစ်ခုသည် ယခုအခါ သင့်အား စိတ်ဖိအားများနှင့် အဆိပ်အတောက်များသာ ပေးစွမ်းနေတော့သည်။ ဆက်လက် ထိန်းသိမ်းထားပါက သင် ဆက်လက် ပင်ပန်းနေရမည်ဖြစ်ပြီး၊ စွန့်လွှတ်လိုက်ပါကလည်း အရာရာ ဆုံးရှုံးသွားမည် ဖြစ်သည်။ ဤအခိုက်အတန့်တွင် သင် မည်သို့ ပြုမူမည်နည်း။",
+  o: [
+    ["အကုန်လုံးကို ချက်ချင်း မစွန့်လွှတ်သေးဘဲ နောက်ထပ် ထိခိုက်မှု မရှိအောင် သတိကြီးစွာဖြင့် အပိုင်းလိုက် ကာကွယ် ထိန်းသိမ်းသွားမည်။", G],
+    ["ဤဆက်ဆံရေး သို့မဟုတ် လုပ်ငန်းတွင် ကျန်ရှိနေသေးသော ချိတ်ဆက်မှုနှင့် ခံစားချက်များကို ပြန်လည်ရှင်သန်လာအောင် အစွမ်းကုန် ကြိုးစားညှိနှိုင်းမည်။", P],
+    ["ဖိအားများနှင့် အဆိပ်အတောက်များကို ဆက်လက် မခံစားတော့ဘဲ ယခုပင် ချက်ချင်း အပြီးအပျက် ဖြတ်တောက်ကာ လမ်းခွဲပစ်လိုက်မည်။", S],
+    ["ဘာမှ ဆက်မတွေးတော့ဘဲ အရာရာကို လက်လွှတ်လိုက်ကာ အတွေးမဲ့စွာဖြင့် ငြိမ်သက်ရာအရပ်သို့ ထွက်ခွာသွားမည်။", V]
+  ]
+ },
+ {
+  title: "မေးခွန်း ၃: The Edge of Silence (အထီးကျန်မှုနှင့် ရွေးချယ်မှု အကျပ်အတည်း)",
+  scenario: "ဘဝ၏ အခက်ခဲဆုံးနှင့် အထီးကျန်ဆန်ဆုံး အချိန်အခါတစ်ခုသို့ ရောက်ရှိနေချိန်တွင် သင့်ထံသို့ လမ်းကြောင်း ၂ ခု ပေါ်လာသည်။ တစ်ခုမှာ လူအများနှင့် ပြန်လည် ရောနှော၍ အတူတကွ ရပ်တည်ရန်ဖြစ်ပြီး၊ နောက်တစ်ခုမှာ လုံးဝ တစ်ကိုယ်တည်း တိတ်ဆိတ်စွာဖြင့် ကိုယ့်လမ်းကိုယ် ဆက်လျှောက်ရန် ဖြစ်သည်။ သင့်မသိစိတ်က မည်သည့်လမ်းကို အလိုအလျောက် ရွေးချယ်မည်နည်း။",
+  o: [
+    ["မည်သူ့ကိုမျှ လုံးဝ မယုံကြည်တော့ဘဲ ကိုယ့်ဘာသာ တိတ်တဆိတ် ရပ်တည်နိုင်မည့် လုံခြုံသော နယ်နိမိတ်ကို တည်ဆောက်မည်။", G],
+    ["မိမိကို နားလည်ပေးမည့် သို့မဟုတ် အသိအမှတ်ပြုမည့် တစ်စုံတစ်ဦး၏ နွေးထွေးသော လက်တွဲမှုကို တိတ်တဆိတ် ရှာဖွေမည်။", P],
+    ["ဤအထီးကျန်မှုကို အခွင့်အရေးတစ်ခုအနေဖြင့် အသုံးချကာ ကိုယ့်အင်အားဖြင့် ဘဝကို အပြင်းအထန် ထိုးဖောက် တက်လှမ်းမည်။", S],
+    ["အရာရာကို ရပ်တန့်လိုက်ပြီး ကမ္ဘာကြီးနှင့် အဆက်အသွယ် ဖြတ်ကာ အတွေးမဲ့သော တိတ်ဆိတ်ခြင်းကိုသာ အပြီးတိုင် ခံစားနေမည်။", V]
+  ]
+ }
+];
+
+/* =====================================================
+   STORAGE KEYS & HELPERS
+   ===================================================== */
+const KEY_S1='dassy_p1', KEY_S2='dassy_p2', KEY_S3='dassy_p3';
+const MASTER_KEY='DASSY_MASTER_COURSE_STATE';
+const blank=()=>({Guard:0,Pull:0,Storm:0,Void:0});
+const load=(k,d)=>{try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+function saveToMasterPart1(payload){
+  try{
+    const cur = JSON.parse(localStorage.getItem(MASTER_KEY) || '{}');
+    cur.modules = cur.modules || {};
+    cur.modules.part1 = { ...payload, completedAt: new Date().toISOString() };
+    cur.updatedAt = new Date().toISOString();
+    localStorage.setItem(MASTER_KEY, JSON.stringify(cur));
+  }catch(e){}
+}
+
+let s1=blank(), s2=blank(), s3=blank(), idx1=0, idx2=0, idx3=0, shownAt=0, busy=false;
+let lastResultData=null;
+
+const $=id=>document.getElementById(id);
+const toMy=n=>String(n).replace(/\d/g,d=>'၀၁၂၃၄၅၆၇၈၉'[d]);
+
+function go(fromId,toId){
+  const f=$(fromId),t=$(toId);
+  f.classList.add('leaving');
+  setTimeout(()=>{f.classList.remove('active','leaving');t.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})},330);
+}
+
+function inkblot(seed){
+  let s=seed*9301+49297; const r=()=>{s=(s*9301+49297)%233280;return s/233280};
+  let shapes='';
+  for(let i=0;i<9;i++){
+    const cx=100+r()*42-6, cy=24+r()*152, rx=8+r()*26, ry=8+r()*30;
+    shapes+=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/>`;
+  }
+  shapes+=`<rect x="92" y="${(60+r()*20).toFixed(0)}" width="16" height="${(40+r()*40).toFixed(0)}" rx="8"/>`;
+  return `<svg viewBox="0 0 200 200"><defs><filter id="goo${seed}">
+    <feGaussianBlur stdDeviation="4"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></defs>
+    <g filter="url(#goo${seed})" fill="#17120c" opacity=".92">
+      <g>${shapes}</g><g transform="translate(200,0) scale(-1,1)">${shapes}</g></g></svg>`;
+}
+
+/* =====================================================
+   STEP 1 — DISCLAIMER LOGIC
+   ===================================================== */
+const agree=$('agree'), startBtn=$('startBtn');
+agree.addEventListener('change',()=>{startBtn.disabled=!agree.checked});
+startBtn.addEventListener('click',()=>{
+  if(!agree.checked) return;
+  s1=blank(); idx1=0; save(KEY_S1,s1);
+  renderPart1(); go('s1','s2');
+});
+
+/* =====================================================
+   PART 1 RENDER & HANDLING
+   ===================================================== */
+function renderPart1(){
+  const it=ITEMS_PART1[idx1], n=idx1+1, isInk=n<=5;
+  $('cur').textContent=n;
+  $('partLbl').textContent=isInk?'၁.၁ · မှင်စက်ပုံရိပ် ခံစားမှု':'၁.၂ · သင်္ကေတ ခရီးစဉ်';
+  $('barFill').style.width=((n-1)/12*100)+'%';
+
+  const frame=$('mediaFrame');
+  if(it.img && it.img.trim() !== "") {
+    frame.className = 'img-frame';
+    frame.innerHTML = `<img src="${it.img}" alt="Item ${n}" onerror="this.onerror=null; renderFallbackInk(${n});">`;
+  } else {
+    renderFallbackInk(n);
+  }
+
+  $('qText').textContent=it.t;
+
+  const promptContainer = $('promptContainer');
+  const box=$('opts'); 
+  box.innerHTML=''; box.classList.remove('locked');
+
+  if(isInk){
+    promptContainer.style.display = 'block';
+    box.className = 'opts blurred';
+    it.o.forEach((o,i)=>{
+      const b=document.createElement('button');
+      b.type='button'; b.className='opt';
+      b.innerHTML=`<span class="n">${toMy(i+1)}</span><span>${o[0]}</span>`;
+      b.addEventListener('click',()=>choosePart1(b,o[1]));
+      box.appendChild(b);
+    });
+    $('revealBtn').onclick = () => {
+      promptContainer.style.display = 'none';
+      box.className = 'opts revealed';
+    };
+  } else {
+    promptContainer.style.display = 'none';
+    box.className = 'opts revealed';
+    it.o.forEach((o,i)=>{
+      const b=document.createElement('button');
+      b.type='button'; b.className='opt';
+      b.innerHTML=`<span class="n">${toMy(i+1)}</span><span>${o[0]}</span>`;
+      b.addEventListener('click',()=>choosePart1(b,o[1]));
+      box.appendChild(b);
+    });
+  }
+
+  const card=$('card'); card.style.animation='none'; card.offsetHeight; card.style.animation='enter .55s cubic-bezier(.2,.8,.2,1)';
+  shownAt=performance.now(); busy=false;
+}
+
+function renderFallbackInk(seed) {
+  const frame=$('mediaFrame');
+  frame.className = 'img-frame ink-mode';
+  frame.innerHTML = inkblot(seed);
+}
+
+function choosePart1(btn,tag){
+  if(busy) return; busy=true;
+  btn.classList.add('sel'); $('opts').classList.add('locked');
+  s1[tag]+=1; save(KEY_S1,s1);
+
+  setTimeout(()=>{
+    idx1++;
+    if(idx1>=ITEMS_PART1.length){
+      $('barFill').style.width='100%';
+      go('s2','s3');
+    } else renderPart1();
+  },520);
+}
+
+$('toPart2Btn').addEventListener('click',()=>{
+  s2=blank(); idx2=0; save(KEY_S2,s2);
+  renderPart2(); go('s3','s4');
+});
+
+/* =====================================================
+   PART 2 RENDER & HANDLING
+   ===================================================== */
+function renderPart2(){
+  const it=ITEMS_PART2[idx2], n=idx2+1;
+  $('cur2').textContent=n;
+  $('barFill2').style.width=((n-1)/8*100)+'%';
+  $('qText2').textContent=it.t;
+
+  const box2=$('opts2');
+  box2.innerHTML=''; box2.className='opts revealed'; box2.classList.remove('locked');
+
+  LIKERT_OPTS.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='opt';
+    b.innerHTML=`<span class="n">${toMy(i+1)}</span><span>${opt.text}</span>`;
+    b.addEventListener('click',()=>choosePart2(b, it.archetype, opt.val, it.reverse));
+    box2.appendChild(b);
+  });
+
+  const card2=$('card2'); card2.style.animation='none'; card2.offsetHeight; card2.style.animation='enter .55s cubic-bezier(.2,.8,.2,1)';
+  busy=false;
+}
+
+function choosePart2(btn, archetype, val, isReverse){
+  if(busy) return; busy=true;
+  btn.classList.add('sel'); $('opts2').classList.add('locked');
+
+  const finalScore = isReverse ? (6 - val) : val;
+  s2[archetype] += finalScore;
+  save(KEY_S2, s2);
+
+  setTimeout(()=>{
+    idx2++;
+    if(idx2>=ITEMS_PART2.length){
+      $('barFill2').style.width='100%';
+      go('s4','s5');
+    } else renderPart2();
+  },520);
+}
+
+$('toPart3Btn').addEventListener('click',()=>{
+  s3=blank(); idx3=0; save(KEY_S3,s3);
+  renderPart3(); go('s5','s6');
+});
+
+/* =====================================================
+   PART 3 RENDER & HANDLING
+   ===================================================== */
+function renderPart3(){
+  const it=ITEMS_PART3[idx3], n=idx3+1;
+  $('cur3').textContent=n;
+  $('barFill3').style.width=((n-1)/3*100)+'%';
+  
+  $('scenarioTitle').textContent=it.title;
+  $('qText3').textContent=it.scenario;
+
+  const box3=$('opts3');
+  box3.innerHTML=''; box3.className='opts revealed'; box3.classList.remove('locked');
+
+  it.o.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='opt';
+    b.innerHTML=`<span class="n">${toMy(i+1)}</span><span>${o[0]}</span>`;
+    b.addEventListener('click',()=>choosePart3(b, o[1]));
+    box3.appendChild(b);
+  });
+
+  const card3=$('card3'); card3.style.animation='none'; card3.offsetHeight; card3.style.animation='enter .55s cubic-bezier(.2,.8,.2,1)';
+  busy=false;
+}
+
+function choosePart3(btn,tag){
+  if(busy) return; busy=true;
+  btn.classList.add('sel'); $('opts3').classList.add('locked');
+  s3[tag]+=1; save(KEY_S3,s3);
+
+  setTimeout(()=>{
+    idx3++;
+    if(idx3>=ITEMS_PART3.length){
+      $('barFill3').style.width='100%';
+      calculateAndDisplayResults();
+      go('s6','s7');
+    } else renderPart3();
+  },520);
+}
+
+/* =====================================================
+   FINAL SCORING & DETAILED RESULTS DISPLAY (PART 4)
+   ===================================================== */
+function calculateAndDisplayResults(){
+  const p1 = load(KEY_S1, blank());
+  const p2 = load(KEY_S2, blank());
+  const p3 = load(KEY_S3, blank());
+
+  // Aggregate Total Scores
+  const totals = {
+    Guard: p1.Guard + p2.Guard + (p3.Guard * 3),
+    Pull:  p1.Pull  + p2.Pull  + (p3.Pull  * 3),
+    Storm: p1.Storm + p2.Storm + (p3.Storm * 3),
+    Void:  p1.Void  + p2.Void  + (p3.Void  * 3)
+  };
+
+  const sortedKeys = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+  const domKey = sortedKeys[0];
+  const secKey = sortedKeys[1];
+
+  saveToMasterPart1({ dominant: domKey, secondary: secKey, totals });
+
+  const dom = ARCHETYPE_DETAILED[domKey];
+  const sec = ARCHETYPE_DETAILED[secKey];
+  lastResultData = { dom, sec };
+
+  const display = $('resultsDisplay');
+  display.innerHTML = `
+    <!-- 1. Dominant Archetype Overall -->
+    <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(196,181,253,.08);">
+      <span class="arch-tag">အဓိက ပုံစံ (Dominant Subconscious Architecture)</span>
+      <h2 style="font-size:1.4rem; color:var(--gold); margin:8px 0;">${dom.title}</h2>
+      <p style="font-size:0.98rem; line-height:1.85; margin-bottom:14px;"><b>ခြုံငုံသုံးသပ်ချက်:</b> ${dom.overallSummary}</p>
+    </div>
+
+    <!-- 2. Part-by-Part Analysis -->
+    <div style="text-align:left; margin:24px 0 12px;">
+      <h3 style="color:var(--gold); font-size:1.15rem; border-bottom:1px solid rgba(255,255,255,.2); padding-bottom:6px;">📊 အပိုင်းလိုက် အသေးစိတ် သုံးသပ်ချက်များ</h3>
+    </div>
+
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:6px;">၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်</h4>
+      <p style="font-size:0.95rem; color:var(--muted);">${dom.part1Text}</p>
+    </div>
+
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:6px;">၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာသုံးသပ်ချက်</h4>
+      <p style="font-size:0.95rem; color:var(--muted);">${dom.part2Text}</p>
+    </div>
+
+    <div class="result-card">
+      <h4 style="color:var(--emerald); margin-bottom:6px;">၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်</h4>
+      <p style="font-size:0.95rem; color:var(--muted);">${dom.part3Text}</p>
+    </div>
+
+    <!-- 3. Secondary Archetype -->
+    <div class="result-card" style="border-color:rgba(255,255,255,.15);">
+      <span class="arch-tag" style="background:rgba(196,181,253,.2); color:var(--gold);">ဒုတိယ အားကောင်းသော ပုံစံ (Secondary Archetype)</span>
+      <h3 style="color:var(--gold); margin:6px 0;">${sec.title}</h3>
+      <p style="font-size:0.95rem; color:var(--muted);">${sec.overallSummary}</p>
+    </div>
+
+    <!-- 4. Actionable Guidance -->
+    <div class="result-card" style="background:rgba(167,139,250,.08); border-color:var(--emerald);">
+      <h3 style="color:var(--emerald); margin-bottom:12px;">💡 သင့်မသိစိတ် မျှခြေ ရရှိစေရေး အသေးစိတ် လမ်းညွှန်ချက်များ</h3>
+      <ul style="list-style:none; display:grid; gap:10px;">
+        ${dom.guidance.map(g => `<li style="font-size:0.95rem; line-height:1.8;">${g}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+}
+
+/* =====================================================
+   PNG DOWNLOAD RENDERER
+   ===================================================== */
+function wrapMyanmarText(ctx, text, maxWidth) {
+  const lines = [];
+  const paragraphs = String(text || '').split('\n');
+  for (const para of paragraphs) {
+    if (!para.trim()) { lines.push(''); continue; }
+    const tokens = para.includes(' ') ? para.split(/(\s+)/) : Array.from(para);
+    let current = '';
+    for (const tok of tokens) {
+      const test = current + tok;
+      if (ctx.measureText(test).width <= maxWidth || !current) {
+        current = test;
+      } else {
+        lines.push(current.trimEnd());
+        current = tok.trimStart();
+      }
+    }
+    if (current.trim()) lines.push(current.trimEnd());
+  }
+  return lines;
+}
+
+$('dlPngBtn').addEventListener('click', () => {
+  if (!lastResultData) return;
+  const { dom, sec } = lastResultData;
+  const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
+  const sections = [
+    { heading: `အဓိက ပုံစံ · ${dom.title}`, body: `ခြုံငုံသုံးသပ်ချက်: ${dom.overallSummary}` },
+    { heading: '၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်', body: dom.part1Text },
+    { heading: '၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာသုံးသပ်ချက်', body: dom.part2Text },
+    { heading: '၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်', body: dom.part3Text },
+    { heading: `ဒုတိယ အားကောင်းသော ပုံစံ · ${sec.title}`, body: sec.overallSummary },
+    { heading: 'သင့်မသိစိတ် မျှခြေ ရရှိစေရေး အသေးစိတ် လမ်းညွှန်ချက်များ', body: dom.guidance.join('\n') }
+  ];
+
+  const width = 1080;
+  const padX = 64;
+  const contentW = width - padX * 2;
+  const lineH = 36;
+  const mCanvas = document.createElement('canvas');
+  const mCtx = mCanvas.getContext('2d');
+
+  const prepared = sections.map(s => {
+    mCtx.font = `700 26px ${font}`;
+    const hLines = wrapMyanmarText(mCtx, s.heading, contentW - 48);
+    mCtx.font = `400 22px ${font}`;
+    const bLines = wrapMyanmarText(mCtx, s.body, contentW - 48);
+    const boxH = 34 + hLines.length * 36 + bLines.length * lineH + 28;
+    return { hLines, bLines, boxH };
+  });
+
+  const headerH = 215;
+  const footerH = 95;
+  const height = headerH + prepared.reduce((a, b) => a + b.boxH + 22, 0) + footerH;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  const bg = ctx.createLinearGradient(0, 0, width, height);
+  bg.addColorStop(0, '#17223b');
+  bg.addColorStop(0.5, '#0b1322');
+  bg.addColorStop(1, '#2e1a6b');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = 'rgba(217, 204, 255, 0.5)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(26, 26, width - 52, height - 52);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#d9ccff';
+  ctx.font = `700 20px ${font}`;
+  ctx.fillText('DASSY DIGITAL LIBRARY · MODULE 1', width / 2, 74);
+
+  ctx.fillStyle = '#f1f5ff';
+  ctx.font = `700 32px ${font}`;
+  ctx.fillText('စိတ်ခြေရင်း အခြေခံဖွဲ့စည်းပုံ · စစ်ဆေးမှု ရလဒ်', width / 2, 124);
+
+  ctx.fillStyle = 'rgba(241, 245, 255, 0.78)';
+  ctx.font = `400 20px ${font}`;
+  ctx.fillText('Subconscious Core Architecture · Detailed Report', width / 2, 164);
+
+  let y = headerH;
+  ctx.textAlign = 'left';
+  for (const item of prepared) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.fillRect(padX, y, contentW, item.boxH);
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(padX, y, contentW, item.boxH);
+
+    ctx.fillStyle = '#8b5cf6';
+    ctx.fillRect(padX, y, 6, item.boxH);
+
+    let ty = y + 40;
+    ctx.fillStyle = '#d9ccff';
+    ctx.font = `700 25px ${font}`;
+    for (const hl of item.hLines) {
+      ctx.fillText(hl, padX + 24, ty);
+      ty += 36;
+    }
+
+    ty += 6;
+    ctx.fillStyle = '#f1f5ff';
+    ctx.font = `400 22px ${font}`;
+    for (const bl of item.bLines) {
+      ctx.fillText(bl, padX + 24, ty);
+      ty += lineH;
+    }
+    y += item.boxH + 22;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(241, 245, 255, 0.75)';
+  ctx.font = `400 19px ${font}`;
+  ctx.fillText('© 2026 DASSY Digital Library · Subconscious Core Architecture', width / 2, height - 42);
+
+  const a = document.createElement('a');
+  a.download = 'DASSY-Module-1-Result.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+});
+
+/* Reset Test */
+$('restartBtn').addEventListener('click', () => {
+  sessionStorage.clear();
+  location.reload();
+});
+</script>
+</body>
+</html>

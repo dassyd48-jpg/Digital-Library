@@ -1,0 +1,6 @@
+{
+  "name": "DASSY Digital Library — Master Psychology Test Hub",
+  "description": "Deep Psychological & Shadow Assessment unified single-file clinical dossier covering Subconscious Core Architecture, Shadow Work, Attachment Styles, Core Values, Boundary Vulnerability, and Burnout Roadmap.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
