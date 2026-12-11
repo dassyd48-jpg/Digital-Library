@@ -1871,9 +1871,20 @@ function getSliderVolume() {
   return Number.isFinite(v) ? v / 100 : 0.25;
 }
 
+const bgmVolumeReadOnly = (() => { try { bgm.volume = 0.5; return Math.abs(bgm.volume - 0.5) > 0.01; } catch (e) { return false; } })();
+let bgmAudioCtx = null, bgmGainNode = null;
 function syncVolumeUI() {
   const vol = getSliderVolume();
+  bgm.muted = vol <= 0;
   bgm.volume = vol;
+  if (bgmVolumeReadOnly && location.protocol !== 'file:') {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !bgmAudioCtx) { bgmAudioCtx = new AC(); bgmGainNode = bgmAudioCtx.createGain(); bgmAudioCtx.createMediaElementSource(bgm).connect(bgmGainNode); bgmGainNode.connect(bgmAudioCtx.destination); }
+      if (bgmAudioCtx && bgmAudioCtx.state === 'suspended') bgmAudioCtx.resume().catch(() => {});
+      if (bgmGainNode) bgmGainNode.gain.value = vol;
+    } catch (e) {}
+  }
   if (bgmVolPct) bgmVolPct.textContent = Math.round(vol * 100) + '%';
 }
 
