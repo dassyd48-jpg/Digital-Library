@@ -1850,15 +1850,170 @@ const my = n => String(n).replace(/\d/g, d => '၀၁၂၃၄၅၆၇၈၉'[d
 const BGM_SRC = "bgm.mp3";
 const INTRO_AUDIO_SRC = "intro.mp3";
 const bgm = $('bgm');
+const musicWrap = $('musicWrap');
+const musicBtn = $('musicBtn');
+const musicPanel = $('musicPanel');
+const bgmPlayPauseBtn = $('bgmPlayPauseBtn');
+const bgmVol = $('bgmVol');
+const bgmVolPct = $('bgmVolPct');
+
 bgm.loop = true;
 if (BGM_SRC) bgm.src = BGM_SRC;
-let bgmMuted = false, bgmOk = true;
-bgm.addEventListener('error', () => { bgmOk = false; $('musicBtn').style.display = 'none'; });
-function startBgm() { if (!BGM_SRC || bgmMuted || !bgmOk) return; bgm.volume = .35; const p = bgm.play(); if (p && p.catch) p.catch(() => {}); }
-startBgm();
-['pointerdown', 'touchstart', 'keydown'].forEach(e => addEventListener(e, function f() { startBgm(); removeEventListener(e, f); }, { once: true }));
-$('musicBtn').onclick = () => { if (bgm.paused) { bgmMuted = false; startBgm(); $('musicBtn').style.opacity = 1; } else { bgmMuted = true; bgm.pause(); $('musicBtn').style.opacity = .5; } };
-document.addEventListener('visibilitychange', () => { document.hidden ? bgm.pause() : startBgm(); });
+
+let bgmMuted = false;
+let bgmOk = Boolean(BGM_SRC);
+let autoplayUnlocked = false;
+let wasPlayingBeforeHide = false;
+
+function getSliderVolume() {
+  if (!bgmVol) return 0.25;
+  const v = Math.max(0, Math.min(100, Number(bgmVol.value)));
+  return Number.isFinite(v) ? v / 100 : 0.25;
+}
+
+function syncVolumeUI() {
+  const vol = getSliderVolume();
+  bgm.volume = vol;
+  if (bgmVolPct) bgmVolPct.textContent = Math.round(vol * 100) + '%';
+}
+
+function syncMusicUI() {
+  const isPlaying = Boolean(BGM_SRC && bgmOk && !bgm.paused && !bgm.ended);
+  if (musicBtn) {
+    musicBtn.style.opacity = isPlaying ? '1' : '0.5';
+    musicBtn.setAttribute('aria-pressed', String(isPlaying));
+    musicBtn.setAttribute('aria-expanded', String(Boolean(musicPanel && musicPanel.classList.contains('open'))));
+  }
+  if (bgmPlayPauseBtn) {
+    bgmPlayPauseBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    bgmPlayPauseBtn.setAttribute('aria-pressed', String(isPlaying));
+  }
+}
+
+const unlockEvents = ['click', 'touchend', 'keydown'];
+function removeUnlockListeners() {
+  unlockEvents.forEach(ev => document.removeEventListener(ev, onFirstGesture, true));
+}
+function onFirstGesture(e) {
+  if (musicWrap && e.target && e.target.closest && e.target.closest('#musicWrap')) return;
+  if (bgmMuted || !BGM_SRC) { removeUnlockListeners(); return; }
+  playBgm(false);
+}
+unlockEvents.forEach(ev => document.addEventListener(ev, onFirstGesture, { capture: true, passive: true }));
+
+function playBgm(fromUserToggle) {
+  if (!BGM_SRC) return;
+  if (fromUserToggle) bgmMuted = false;
+  if (bgmMuted) return;
+  syncVolumeUI();
+  if (!bgmOk || bgm.error) {
+    bgmOk = true;
+    bgm.src = BGM_SRC;
+    bgm.load();
+  }
+  let p;
+  try {
+    p = bgm.play();
+  } catch (err) {
+    syncMusicUI();
+    return;
+  }
+  if (p && typeof p.then === 'function') {
+    p.then(() => {
+      if (bgmMuted) {
+        bgm.pause();
+      } else {
+        autoplayUnlocked = true;
+        bgmOk = true;
+        removeUnlockListeners();
+      }
+      syncMusicUI();
+    }).catch(() => {
+      syncMusicUI();
+    });
+  } else {
+    autoplayUnlocked = !bgm.paused;
+    if (autoplayUnlocked) removeUnlockListeners();
+    syncMusicUI();
+  }
+}
+
+function pauseBgm(byUser) {
+  if (byUser) bgmMuted = true;
+  bgm.pause();
+  syncMusicUI();
+}
+
+function toggleBgm() {
+  if (bgm.paused || bgm.ended) {
+    playBgm(true);
+  } else {
+    pauseBgm(true);
+  }
+}
+
+bgm.addEventListener('play', syncMusicUI);
+bgm.addEventListener('pause', syncMusicUI);
+bgm.addEventListener('ended', syncMusicUI);
+bgm.addEventListener('canplay', () => { bgmOk = true; });
+bgm.addEventListener('error', () => {
+  bgmOk = false;
+  syncMusicUI();
+});
+
+if (bgmVol) {
+  const onVolChange = () => {
+    syncVolumeUI();
+    if (getSliderVolume() > 0 && bgm.paused && !bgmMuted && autoplayUnlocked) {
+      playBgm(false);
+    }
+  };
+  bgmVol.addEventListener('input', onVolChange);
+  bgmVol.addEventListener('change', onVolChange);
+}
+
+if (bgmPlayPauseBtn) {
+  bgmPlayPauseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    removeUnlockListeners();
+    toggleBgm();
+  });
+}
+
+if (musicBtn) {
+  musicBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    removeUnlockListeners();
+    const opening = musicPanel ? !musicPanel.classList.contains('open') : false;
+    if (musicPanel) musicPanel.classList.toggle('open', opening);
+    if (!bgmMuted && bgm.paused) {
+      playBgm(true);
+    } else {
+      syncMusicUI();
+    }
+  });
+}
+
+document.addEventListener('click', (e) => {
+  if (musicPanel && musicPanel.classList.contains('open') && musicWrap && !musicWrap.contains(e.target)) {
+    musicPanel.classList.remove('open');
+    syncMusicUI();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    wasPlayingBeforeHide = !bgm.paused && !bgmMuted;
+    if (!bgm.paused) bgm.pause();
+  } else if (wasPlayingBeforeHide && !bgmMuted) {
+    wasPlayingBeforeHide = false;
+    playBgm(false);
+  }
+});
+
+syncVolumeUI();
+syncMusicUI();
+if (BGM_SRC) playBgm(false);
 
 ['waveI', 'waveK'].forEach(id => { let h = ''; for (let i = 0; i < 28; i++) h += `<i style="animation-delay:${(i % 7) * .12}s"></i>`; $(id).innerHTML = h; });
 function show(id) { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
