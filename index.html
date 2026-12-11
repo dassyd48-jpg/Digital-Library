@@ -1163,6 +1163,9 @@
         <button type="button" class="gate-btn" onclick="enterVault('assessment')">
           အခမဲ့ စိတ်ပညာ စစ်ဆေးမှု
         </button>
+        <button type="button" class="gate-btn" onclick="enterVault('premium_assessment')">
+          စိတ်၏ နက်ရှိုင်းရာ ဆန်းစစ်မှု (Premium Test)
+        </button>
         <button type="button" class="gate-btn" onclick="enterVault('kids')">
           ကလေးများအတွက်
         </button>
@@ -1811,6 +1814,8 @@
           };
         } else if (vaultType === 'assessment') {
           window.location.href = 'master-psychology-test/master-psychology-test.html';
+        } else if (vaultType === 'premium_assessment') {
+          window.location.href = 'psychology-test/index.html';
         } else if (vaultType === 'kids') {
           window.location.href = 'kids-landing.html';
         }
