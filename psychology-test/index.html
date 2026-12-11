@@ -379,13 +379,37 @@ p { color: var(--muted); margin-bottom: 12px; }
 .chip.cur.done::after { color: #fff; }
 .chip.locked { opacity: 0.42; cursor: not-allowed; }
 
-.music {
+.music-wrap {
   position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+}
+.music {
   width: 46px; height: 46px; border-radius: 6px;
   border: 1px solid rgba(201, 174, 114, 0.42);
   background: rgba(12, 13, 19, 0.94); color: var(--gold);
   font-size: 1.15rem; cursor: pointer;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+  display: grid; place-items: center;
+}
+.music-panel {
+  display: none; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 10px;
+  background: rgba(12, 13, 19, 0.96);
+  border: 1px solid rgba(201, 174, 114, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
+}
+.music-panel.open { display: flex; animation: dossierIn 0.2s ease; }
+.music-toggle-mini {
+  background: rgba(201, 174, 114, 0.14); border: 1px solid rgba(201, 174, 114, 0.4);
+  color: var(--gold-bright); border-radius: 6px; padding: 5px 9px;
+  font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+#bgmVol {
+  width: 105px; accent-color: var(--gold); cursor: pointer; height: 5px;
+}
+#bgmVolPct {
+  font-family: var(--mono); font-size: 0.75rem; color: var(--gold); min-width: 34px; text-align: right;
 }
 
 .gate-lock {
@@ -791,7 +815,14 @@ p { color: var(--muted); margin-bottom: 12px; }
 </div>
 <!-- BACKGROUND SOUL MUSIC: put the real file path in BGM_SRC below. -->
 <audio id="bgm" loop preload="auto"></audio>
-<button class="music" id="musicBtn" aria-label="Music">♪</button>
+<div class="music-wrap" id="musicWrap">
+  <div class="music-panel" id="musicPanel" role="group" aria-label="Background Music Volume">
+    <button type="button" class="music-toggle-mini" id="bgmPlayPauseBtn">Pause</button>
+    <input type="range" id="bgmVol" min="0" max="100" value="25" aria-label="Music Volume">
+    <span id="bgmVolPct">25%</span>
+  </div>
+  <button class="music" id="musicBtn" type="button" aria-label="Music Controls">♪</button>
+</div>
 
 <main class="app">
 
