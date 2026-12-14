@@ -329,7 +329,7 @@ const ARCHETYPE_DETAILED = {
     name: "The Guard",
     title: "နယ်နိမိတ် စည်းရိုးရှင်",
     part1Text: "မှင်စက်ပုံရိပ်များနှင့် သင်္ကေတခရီးစဉ်တွင် သင့်မသိစိတ်သည် 'အကာအကွယ်၊ အတားအဆီးနှင့် လုံခြုံမှု' ကို ပထမဆုံး အာရုံစိုက်မိခဲ့သည်။ မရေရာသော အခြေအနေများတွင် ချက်ချင်း တိုးဝင်ခြင်းမရှိဘဲ ဘေးကင်းရာမှ သတိကြီးစွာ စောင့်ကြည့်လိုသည့် ဗီဇရှိသည်။",
-    part2Text: "အပြုအမူဆိုင်ရာစမ်းသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ ရင်းနှီးပြီးသားသူများနှင့်ပင်လျှင် စိတ်ထဲ လျှို့ဝှက်ချက်များကို အပြည့်အစုံ ထုတ်မပြဘဲ စည်း တစ်ခု အမြဲ ပိုင်းခြားထားတတ်ကြောင်း တွေ့ရသည်။ ယုံကြည်မှု တည်ဆောက်ရန် အချိန်ယူပြီး မိမိစိတ်ခံစားချက်ကို အဖျက်ခံရမည်ကို စိုးရိမ်လေ့ရှိသည်။",
+    part2Text: "အပြုအမူဆိုင်ရာ သုံးသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ ရင်းနှီးပြီးသားသူများနှင့်ပင်လျှင် စိတ်ထဲ လျှို့ဝှက်ချက်များကို အပြည့်အစုံ ထုတ်မပြဘဲ စည်း တစ်ခု အမြဲ ပိုင်းခြားထားတတ်ကြောင်း တွေ့ရသည်။ ယုံကြည်မှု တည်ဆောက်ရန် အချိန်ယူပြီး မိမိစိတ်ခံစားချက်ကို အဖျက်ခံရမည်ကို စိုးရိမ်လေ့ရှိသည်။",
     part3Text: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် သင့်မသိစိတ်သည် ပြဿနာများအတွင်းသို့ အလွန်အမင်း တိုးဝင်မပတ်သက်ဘဲ မိမိ၏ နယ်နိမိတ်နှင့် လုံခြုံရေးကို အရင်ဆုံး ထိန်းသိမ်းကာ ရှောင်ဖယ်သည့် လမ်းကြောင်းကို ဦးစားပေး ရွေးချယ်တတ်သည်။",
     overallSummary: "သင်သည် အမှားနည်းပါးပြီး သတိကြီးစွာထား၍ မိမိကိုယ်ကို ကာကွယ်နိုင်စွမ်း မြင့်မားသူ ဖြစ်သည်။ သို့သော် လွန်ကဲပါက အခြားသူများနှင့် ဝေးကွာသွားပြီး စိတ်ထဲတွင် စည်းရိုး တံတိုင်းခတ်ထားသကဲ့သို့ ခံစားရကာ အထီးကျန်လာရသည့် စိတ်တဗျူဟာ ဟာကွက် ရှိနေသည်။",
     guidance: [
@@ -342,7 +342,7 @@ const ARCHETYPE_DETAILED = {
     name: "The Pull",
     title: "ချိတ်ဆက်လိုသူ",
     part1Text: "မှင်စက်ပုံရိပ်များနှင့် သင်္ကေတခရီးစဉ်တွင် သင့်မသိစိတ်သည် 'နွေးထွေးမှု၊ လက်တွဲမှုနှင့် နားလည်ပေးမှု' ကို ပထမဆုံး အာရုံစိုက်မိခဲ့သည်။ အထီးကျန်ခြင်းထက် တစ်စုံတစ်ဦးနှင့် ချိတ်ဆက်မိနေခြင်းကို မသိစိတ်မှ မြတ်နိုးသည်။",
-    part2Text: "အပြုအမူဆိုင်ရာစမ်းသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ ဆက်ဆံရေးတစ်ခုခု တစ်ဖက်လူ၏ အမူအယာ ပြောင်းလဲမှုကို သတိထားမိလေ့ရှိပြီး ဆုံးဖြတ်ချက်များ မချမီ အခြားသူများ၏ အားပေးစကား သို့မဟုတ် အသိအမှတ်ပြုမှုကို လိုအပ်နေတတ်ကြောင်း တွေ့ရသည်။",
+    part2Text: "အပြုအမူဆိုင်ရာ သုံးသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ ဆက်ဆံရေးတစ်ခုခု တစ်ဖက်လူ၏ အမူအယာ ပြောင်းလဲမှုကို သတိထားမိလေ့ရှိပြီး ဆုံးဖြတ်ချက်များ မချမီ အခြားသူများ၏ အားပေးစကား သို့မဟုတ် အသိအမှတ်ပြုမှုကို လိုအပ်နေတတ်ကြောင်း တွေ့ရသည်။",
     part3Text: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် ပြဿနာများကို ချက်ချင်း ပြတ်တောက်ပစ်လိုက်ခြင်းထက် ဆက်ဆံရေးနှင့် ချိတ်ဆက်မှုများ ပြန်လည်ကောင်းမွန်လာစေရန် အစွမ်းကုန် ညှိနှိုင်းဖြေရှင်းသည့် လမ်းကြောင်းကို ဦးစားပေး ရွေးချယ်တတ်သည်။",
     overallSummary: "သင်သည် စာနာထောက်ထားမှု အင်မတန်မြင့်မားပြီး ဆက်ဆံရေးကို တန်ဖိုးထားသူ ဖြစ်သည်။ သို့သော် လွန်ကဲပါက မိမိကိုယ်ကို တန်ဖိုးထားမှုထက် အခြားသူများ၏ အသိအမှတ်ပြုမှုပေါ် လွန်ကဲစွာ မှီခိုမိခြင်းနှင့် စိုးရိမ်စိတ် လွန်ကဲခြင်း စောကများ ကြုံရတတ်သည်။",
     guidance: [
@@ -355,7 +355,7 @@ const ARCHETYPE_DETAILED = {
     name: "The Storm",
     title: "ထိုးဖောက်ရင်ဆိုင်သူ",
     part1Text: "မှင်စက်ပုံရိပ်များနှင့် သင်္ကေတခရီးစဉ်တွင် သင့်မသိစိတ်သည် 'ပြင်းထန်မှု၊ အင်အားနှင့် စိန်ခေါ်မှုကို တိုက်ခိုက်လိုစိတ်' ကို ပထမဆုံး အာရုံစိုက်မိခဲ့သည်။ အတားအဆီးများကို ရှောင်ဖယ်ခြင်းမရှိဘဲ ရင်ဆိုင်လိုသော ဗီဇရှိသည်။",
-    part2Text: "အပြုအမူဆိုင်ရာစမ်းသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ မတရားမှု သို့မဟုတ် အလိုမကျစရာ အခြေအနေတစ်ခုနှင့် ကြုံရပါက ငြိမ်ခံမနေဘဲ ချက်ချင်း ထိပ်တိုက်ရင်ဆိုင် စကားပြောဆိုရန် ဝန်မလေးသူ ဖြစ်ကြောင်း တွေ့ရသည်။",
+    part2Text: "အပြုအမူဆိုင်ရာ သုံးသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ မတရားမှု သို့မဟုတ် အလိုမကျစရာ အခြေအနေတစ်ခုနှင့် ကြုံရပါက ငြိမ်ခံမနေဘဲ ချက်ချင်း ထိပ်တိုက်ရင်ဆိုင် စကားပြောဆိုရန် ဝန်မလေးသူ ဖြစ်ကြောင်း တွေ့ရသည်။",
     part3Text: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် အချိန်ဆွဲမနေဘဲ အမှန်တရားနှင့် တရားမျှတမှုကို အဓိကထားကာ ပြတ်ပြတ်သားသား ဖြတ်တောက်ရန် သို့မဟုတ် တိုက်ခိုက် အရေးယူရန် လမ်းကြောင်းကို ဦးစားပေး ရွေးချယ်တတ်သည်။",
     overallSummary: "သင်သည် ရဲရင့်ပြတ်သားပြီး စိန်ခေါ်မှုများကို ရင်ဆိုင်နိုင်စွမ်းရှိသူ ဖြစ်သည်။ သို့သော် လွန်ကဲပါက ဒေါသပြင်းထန်ခြင်း၊ အလျင်စလို ပြုမူမိခြင်းနှင့် လူအများနှင့် ထိပ်တိုက်တွေ့မှုများ များကာ ဆက်ဆံရေးများ ပျက်စီးရသည့် ဟာကွက် ရှိနေသည်။",
     guidance: [
@@ -368,7 +368,7 @@ const ARCHETYPE_DETAILED = {
     name: "The Void",
     title: "တိတ်ဆိတ်သောအတွင်းစိတ် ပုံစံ",
     part1Text: "မှင်စက်ပုံရိပ်များနှင့် သင်္ကေတခရီးစဉ်တွင် သင့်မသိစိတ်သည် 'တိတ်ဆိတ်မှု၊ ငြိမ်းချမ်းခြင်းနှင့် ဗလာနတ္ထိ ခံစားချက်' ကို ပထမဆုံး အာရုံစိုက်မိခဲ့သည်။ ရှုပ်ထွေးမှုများမှ ကင်းဝေးရာ စိတ်၏ အေးချမ်းမှုကို ရှာဖွေလိုသော ဗီဇရှိသည်။",
-    part2Text: "အပြုအမူဆိုင်ရာစမ်းသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ စိတ်ဖိအားနှင့် ပြဿနာများ လွန်ကဲလာပါက ဖြေရှင်းရန် ကြိုးစားမနေတော့ဘဲ စိတ်ကို လုံးဝ ပိတ်ချလိုက်ပြီး ဘာမှမခံစားရတော့ဘဲ ငြိမ်သက်သွားလေ့ရှိကြောင်း တွေ့ရသည်။",
+    part2Text: "အပြုအမူဆိုင်ရာ သုံးသပ်ချက်တွင် သင့်ဖြေဆိုမှုများအရ စိတ်ဖိအားနှင့် ပြဿနာများ လွန်ကဲလာပါက ဖြေရှင်းရန် ကြိုးစားမနေတော့ဘဲ စိတ်ကို လုံးဝ ပိတ်ချလိုက်ပြီး ဘာမှမခံစားရတော့ဘဲ ငြိမ်သက်သွားလေ့ရှိကြောင်း တွေ့ရသည်။",
     part3Text: "အကျပ်အတည်း ဆုံးဖြတ်ချက်များတွင် အပိုင်းအဆိုင်း သို့မဟုတ် ညှိနှိုင်းမှုများမှ လုံးဝ ရပ်တန့်ကာ အရာရာကို လက်လွှတ်လိုက်ပြီး အတွေးမဲ့စွာ ထွက်ခွာသွားမည့် လမ်းကြောင်းကို ဦးစားပေး ရွေးချယ်တတ်သည်။",
     overallSummary: "သင်သည် ဖိအားများကြားတွင် စိတ်ကို ငြိမ်သက်အောင် ထိန်းနိုင်ပြီး အရာရာကို လက်လွှတ်နိုင်စွမ်း ရှိသူ ဖြစ်သည်။ သို့သော် လွန်ကဲပါက စိတ်ခံစားချက် ကင်းမဲ့သွားခြင်း၊ ဘဝကို စိတ်အားထက်သန်မှု ပျောက်ကွယ်သွားခြင်း ဟာကွက် ရှိနေသည်။",
     guidance: [
@@ -614,7 +614,8 @@ function choosePart2(btn, archetype, val, isReverse){
   btn.classList.add('sel'); $('opts2').classList.add('locked');
 
   const finalScore = isReverse ? (6 - val) : val;
-  s2[archetype] += finalScore;
+  const normalizedWeight = finalScore >= 4 ? 1 : (finalScore === 3 ? 0.5 : 0);
+  s2[archetype] += normalizedWeight;
   save(KEY_S2, s2);
 
   setTimeout(()=>{
@@ -675,6 +676,21 @@ function choosePart3(btn,tag){
 /* =====================================================
    FINAL SCORING & DETAILED RESULTS DISPLAY (PART 4)
    ===================================================== */
+function getDominantKey(scoreObj, fallbackKey){
+  const keys = Object.keys(scoreObj);
+  const sorted = keys.sort((a,b) => scoreObj[b] - scoreObj[a]);
+  return scoreObj[sorted[0]] > 0 ? sorted[0] : fallbackKey;
+}
+
+function rankArchetypes(totals, p1, p3){
+  const keys = Object.keys(totals);
+  return keys.sort((a,b) => {
+    if (totals[b] !== totals[a]) return totals[b] - totals[a];
+    if ((p3[b] || 0) !== (p3[a] || 0)) return (p3[b] || 0) - (p3[a] || 0);
+    return (p1[b] || 0) - (p1[a] || 0);
+  });
+}
+
 function calculateAndDisplayResults(){
   const p1 = load(KEY_S1, blank());
   const p2 = load(KEY_S2, blank());
@@ -688,15 +704,28 @@ function calculateAndDisplayResults(){
     Void:  p1.Void  + p2.Void  + (p3.Void  * 3)
   };
 
-  const sortedKeys = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+  const sortedKeys = rankArchetypes(totals, p1, p3);
   const domKey = sortedKeys[0];
-  const secKey = sortedKeys[1];
+  const secKey = sortedKeys.find(k => k !== domKey) || sortedKeys[1];
 
-  saveToMasterPart1({ dominant: domKey, secondary: secKey, totals });
+  const dom1Key = getDominantKey(p1, domKey);
+  const dom2Key = getDominantKey(p2, domKey);
+  const dom3Key = getDominantKey(p3, domKey);
+
+  saveToMasterPart1({
+    dominant: domKey,
+    secondary: secKey,
+    partDominants: { part1: dom1Key, part2: dom2Key, part3: dom3Key },
+    totals
+  });
 
   const dom = ARCHETYPE_DETAILED[domKey];
   const sec = ARCHETYPE_DETAILED[secKey];
-  lastResultData = { dom, sec };
+  const part1Text = (ARCHETYPE_DETAILED[dom1Key] || dom).part1Text;
+  const part2Text = (ARCHETYPE_DETAILED[dom2Key] || dom).part2Text;
+  const part3Text = (ARCHETYPE_DETAILED[dom3Key] || dom).part3Text;
+
+  lastResultData = { dom, sec, part1Text, part2Text, part3Text };
 
   const display = $('resultsDisplay');
   display.innerHTML = `
@@ -714,17 +743,17 @@ function calculateAndDisplayResults(){
 
     <div class="result-card">
       <h4 style="color:var(--emerald); margin-bottom:6px;">၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်</h4>
-      <p style="font-size:0.95rem; color:var(--muted);">${dom.part1Text}</p>
+      <p style="font-size:0.95rem; color:var(--muted);">${part1Text}</p>
     </div>
 
     <div class="result-card">
-      <h4 style="color:var(--emerald); margin-bottom:6px;">၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာသုံးသပ်ချက်</h4>
-      <p style="font-size:0.95rem; color:var(--muted);">${dom.part2Text}</p>
+      <h4 style="color:var(--emerald); margin-bottom:6px;">၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာ သုံးသပ်ချက်</h4>
+      <p style="font-size:0.95rem; color:var(--muted);">${part2Text}</p>
     </div>
 
     <div class="result-card">
       <h4 style="color:var(--emerald); margin-bottom:6px;">၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်</h4>
-      <p style="font-size:0.95rem; color:var(--muted);">${dom.part3Text}</p>
+      <p style="font-size:0.95rem; color:var(--muted);">${part3Text}</p>
     </div>
 
     <!-- 3. Secondary Archetype -->
@@ -770,13 +799,13 @@ function wrapMyanmarText(ctx, text, maxWidth) {
 
 $('dlPngBtn').addEventListener('click', () => {
   if (!lastResultData) return;
-  const { dom, sec } = lastResultData;
+  const { dom, sec, part1Text, part2Text, part3Text } = lastResultData;
   const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
   const sections = [
     { heading: `အဓိက ပုံစံ · ${dom.title}`, body: `ခြုံငုံသုံးသပ်ချက်: ${dom.overallSummary}` },
-    { heading: '၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်', body: dom.part1Text },
-    { heading: '၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာသုံးသပ်ချက်', body: dom.part2Text },
-    { heading: '၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်', body: dom.part3Text },
+    { heading: '၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်', body: part1Text },
+    { heading: '၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာ သုံးသပ်ချက်', body: part2Text },
+    { heading: '၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်', body: part3Text },
     { heading: `ဒုတိယ အားကောင်းသော ပုံစံ · ${sec.title}`, body: sec.overallSummary },
     { heading: 'သင့်မသိစိတ် မျှခြေ ရရှိစေရေး အသေးစိတ် လမ်းညွှန်ချက်များ', body: dom.guidance.join('\n') }
   ];
