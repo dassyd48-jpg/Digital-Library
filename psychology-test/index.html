@@ -2847,16 +2847,62 @@ function syncCourseStateFromStorage() {
     if (!raw) return;
     const state = JSON.parse(raw);
     if (state && state.modules && typeof state.modules === 'object') {
+      let chainIntact = true;
       for (let idx = 0; idx < MOD_KEYS.length; idx++) {
-        if (state.modules[MOD_KEYS[idx]]) {
+        if (chainIntact && state.modules[MOD_KEYS[idx]]) {
           done.add(idx);
         } else {
-          break;
+          chainIntact = false;
+          done.delete(idx);
+          if (!state.modules[MOD_KEYS[idx]]) {
+            delete modResultsData[idx];
+          }
         }
       }
     }
   } catch (e) {}
 }
+
+window.__dassyResetModState = function(modIdx, opts) {
+  if (opts && opts.skipNotify) return;
+  try {
+    const modKey = MOD_KEYS[modIdx];
+    const raw = localStorage.getItem('DASSY_MASTER_COURSE_STATE');
+    if (raw) {
+      const state = JSON.parse(raw);
+      if (state && state.modules && typeof state.modules === 'object' && modKey) {
+        delete state.modules[modKey];
+        state.updatedAt = new Date().toISOString();
+        localStorage.setItem('DASSY_MASTER_COURSE_STATE', JSON.stringify(state));
+      }
+    }
+    if (modIdx === 2) {
+      localStorage.removeItem('dassy_p3_title');
+      const mtRaw = localStorage.getItem('DASSY_MASTER_TEST');
+      if (mtRaw) {
+        const mt = JSON.parse(mtRaw);
+        if (mt && typeof mt === 'object') {
+          delete mt.part3;
+          localStorage.setItem('DASSY_MASTER_TEST', JSON.stringify(mt));
+        }
+      }
+    }
+  } catch (e) {}
+  if (typeof modIdx === 'number') {
+    done.delete(modIdx);
+    delete modResultsData[modIdx];
+  }
+  syncCourseStateFromStorage();
+  if (currentSession && currentSession.authenticated && currentSession.completed && !areAllModulesDone()) {
+    currentSession.completed = false;
+    saveClientSession(currentSession);
+    updateSessionUI();
+  }
+  bar();
+  updateModButtons();
+  syncSaveButtonUI();
+  autoPersistSnapshot(activeStageId);
+};
 
 function isModuleUnlocked(idx) {
   if (idx === 0) return true;
@@ -3210,13 +3256,13 @@ const FINAL_SYNTHESIS_MAP = {
       name: 'စွန့်ပစ်ခံရခြင်း ဒဏ်ရာ',
       guide: 'မိမိကိုယ်ကို ပြန်လည်ပြုစုပျိုးထောင်ပြီး တစ်ယောက်တည်း ရှိနေခြင်းသည် အန္တရာယ်မဟုတ်ကြောင်း မသိစိတ်ကို နေ့စဉ် လေ့ကျင့်ပေးပါ။'
     },
-    Rejection: {
-      name: 'အသိအမှတ်မပြုခံရခြင်း ဒဏ်ရာ',
-      guide: 'အများ၏ အသိအမှတ်ပြုမှုကို မစောင့်ဘဲ မိမိကိုယ်ကို ပထမဆုံး လက်ခံပါ၊ အမှားလုပ်ခွင့်ရှိကြောင်း နားလည်ပါ။'
-    },
     Humiliation: {
       name: 'အရှက်ကွဲရခြင်း ဒဏ်ရာ',
       guide: 'အတိတ်က အရှက်ရမှုသည် ယခုလက်ရှိ ဂုဏ်သိက္ခာမဟုတ်ကြောင်း မိမိကိုယ်ကို ညင်သာစွာ အတည်ပြု အားပေးပါ။'
+    },
+    Rejection: {
+      name: 'အသိအမှတ်မပြုခံရခြင်း ဒဏ်ရာ',
+      guide: 'အများ၏ အသိအမှတ်ပြုမှုကို မစောင့်ဘဲ မိမိကိုယ်ကို ပထမဆုံး လက်ခံပါ၊ အမှားလုပ်ခွင့်ရှိကြောင်း နားလည်ပါ။'
     },
     Betrayal: {
       name: 'သစ္စာဖောက်ခံရခြင်း ဒဏ်ရာ',
@@ -3242,6 +3288,11 @@ const FINAL_SYNTHESIS_MAP = {
       tag: 'ယုံကြည်ချက် စွဲမြဲသူ',
       summary: 'မိမိယခင်က လက်ခံထားပြီးသား အယူအဆနှင့် ကိုက်ညီသော အချက်အလက်များကိုသာ ဦးစားပေး လက်ခံပြီး ဆန့်ကျင်ဘက်အမြင်ကို ပယ်ချတတ်သည်။',
       guide: 'အရေးကြီးသော ဆုံးဖြတ်ချက်များ မချမီ မိမိအမြင်နှင့် ကွဲပြားသော အချက်အလက် (၁) ချက်ကို ရည်ရွယ်ချက်ရှိရှိ ထည့်သွင်းစဉ်းစားသည့် အလေ့အထ ကျင့်သုံးပါ။'
+    },
+    Balanced: {
+      tag: 'အချက်အလက်အမှန်ကို မျှတစွာ သုံးသပ်နိုင်သူ',
+      summary: 'ဖိအားနှင့် ဝေဖန်မှုများ ကြုံလာသည့်တိုင် ဘက်လိုက်တွေးတောခြင်း သို့မဟုတ် အစွန်းရောက် စိုးရိမ်ခြင်းထက် လက်တွေ့အချက်အလက်အမှန်ကို တည်ငြိမ်စွာ စစ်ဆေးဆုံးဖြတ်နိုင်စွမ်း ရှိသည်။',
+      guide: 'လက်ရှိ မျှတတည်ငြိမ်သော သုံးသပ်နိုင်စွမ်းကို ဆက်လက်ထိန်းသိမ်းပြီး စိတ်ဖိစီးမှု မြင့်တက်ချိန်များတွင်လည်း အချက်အလက်နှင့် စိတ်ခံစားချက်ကို ခွဲခြားသုံးသပ်သည့် အလေ့အထကို ဆက်လက်ကျင့်သုံးပါ။'
     }
   },
   m5: {
@@ -3300,7 +3351,9 @@ function buildFinalReportData() {
   const m2DomText = (modResultsData[1] && modResultsData[1].resultBody) || '';
   const woundMapKeys = Object.keys(FINAL_SYNTHESIS_MAP.m2Wound);
   let detectedWound = FINAL_SYNTHESIS_MAP.m2Wound.Abandonment;
-  if (p2.woundAnswers) {
+  if (p2.dominantWound && FINAL_SYNTHESIS_MAP.m2Wound[p2.dominantWound]) {
+    detectedWound = FINAL_SYNTHESIS_MAP.m2Wound[p2.dominantWound];
+  } else if (p2.woundAnswers) {
     const wQMap = { 1: 'Abandonment', 2: 'Humiliation', 3: 'Rejection', 4: 'Betrayal', 5: 'Insecurity', 6: 'Abandonment', 7: 'Humiliation', 8: 'Betrayal' };
     const wTotals = {}, wCounts = {};
     Object.keys(p2.woundAnswers).forEach(qid => {
@@ -3310,12 +3363,37 @@ function buildFinalReportData() {
         wCounts[wKey] = (wCounts[wKey] || 0) + 1;
       }
     });
-    let bestW = 'Abandonment', bestAvg = -1;
+    let bestW = 'Abandonment', bestAvg = -1, bestTotal = -1;
     woundMapKeys.forEach(k => {
-      const avg = wCounts[k] ? wTotals[k] / wCounts[k] : 0;
-      if (avg > bestAvg) { bestAvg = avg; bestW = k; }
+      const tot = wTotals[k] || 0;
+      const avg = wCounts[k] ? tot / wCounts[k] : 0;
+      if (avg > bestAvg || (avg === bestAvg && tot > bestTotal)) {
+        bestAvg = avg;
+        bestTotal = tot;
+        bestW = k;
+      }
     });
     detectedWound = FINAL_SYNTHESIS_MAP.m2Wound[bestW] || detectedWound;
+  }
+
+  const m2DataRef = window.__dassyM2Data || {};
+  const m2Scenarios = Array.isArray(m2DataRef.SCENARIOS_DATA) ? m2DataRef.SCENARIOS_DATA : [];
+  const m2Guides = m2DataRef.BELIEFS_REFRAMING_GUIDE || {};
+  const m2ScenarioLines = [];
+  const m2ScenarioGuides = [];
+  if (p2.scenarioAnswers && m2Scenarios.length) {
+    m2Scenarios.forEach(sc => {
+      const chosenKey = p2.scenarioAnswers[sc.id] || p2.scenarioAnswers[String(sc.id)];
+      const opt = chosenKey ? sc.options.find(o => o.key === chosenKey) : null;
+      if (opt) {
+        const tagLbl = opt.healthy ? 'အားသာချက်' : 'ပိတ်ဆို့မှု';
+        m2ScenarioLines.push('• ' + sc.title + ' [' + tagLbl + ']: ' + opt.belief);
+        const g = m2Guides[opt.belief];
+        if (g && g.action) {
+          m2ScenarioGuides.push('• ' + opt.belief + ': ' + String(g.action).replace(/<[^>]+>/g, ''));
+        }
+      }
+    });
   }
 
   // Module 3
@@ -3323,6 +3401,14 @@ function buildFinalReportData() {
   const m3Title = p3.title || (modResultsData[2] && modResultsData[2].dominant) || 'Attachment Profile';
   const m3Summary = p3.summary || (modResultsData[2] && modResultsData[2].resultBody) || 'ဆက်ဆံရေးနှင့် မေတ္တာနှောင်ကြိုး တုံ့ပြန်မှုပုံစံ မှတ်တမ်းတင်ပြီးဖြစ်ပါသည်။';
   const m3Healing = p3.healing || (modResultsData[2] && modResultsData[2].guidanceBody) || 'ကိုယ့်မသိစိတ်၏ တွယ်တာမှုပုံစံကို သတိပြု၍ တည်ငြိမ်လုံခြုံသော နယ်နိမိတ်ဖြင့် ဆက်ဆံရေးကို တည်ဆောက်ပါ။';
+  let m3ScoreRatioLine = '';
+  if (p3.scores && typeof p3.scores === 'object') {
+    const aN = Number(p3.scores.anxious || 0), avN = Number(p3.scores.avoidant || 0), sN = Number(p3.scores.secure || 0);
+    const tN = aN + avN + sN;
+    if (tN > 0) {
+      m3ScoreRatioLine = '\nရွေးချယ်မှု အချိုးအစား: Anxious ' + my(Math.round((aN / tN) * 100)) + '% (' + my(aN) + ') · Avoidant ' + my(Math.round((avN / tN) * 100)) + '% (' + my(avN) + ') · Secure ' + my(Math.round((sN / tN) * 100)) + '% (' + my(sN) + ')';
+    }
+  }
 
   // Module 4
   const p4 = mods.part4 || {};
@@ -3406,11 +3492,11 @@ function buildFinalReportData() {
     },
     {
       heading: 'Module 2 · အရိပ်စွမ်းအားနှင့် ကန့်သတ်ယုံကြည်ချက်များ',
-      body: 'အဓိက အရိပ်ပုံစံ: ' + primaryShadow + (secShadows ? ' | ဒုတိယ: ' + secShadows : '') + '\nအဓိက စိတ်ဒဏ်ရာ: ' + detectedWound.name + (m2DomText ? '\n\nပိတ်ဆို့နေသော အတွေးစွဲမှတ်တမ်း:\n' + m2DomText.slice(0, 380) : '')
+      body: 'အဓိက အရိပ်ပုံစံ: ' + primaryShadow + (secShadows ? ' | ဒုတိယ: ' + secShadows : '') + '\nအဓိက စိတ်ဒဏ်ရာ: ' + detectedWound.name + (m2ScenarioLines.length ? '\n\nအပိုင်း (၃) အတွေးစွဲ ရွေးချယ်မှုမှတ်တမ်း:\n' + m2ScenarioLines.join('\n') : (m2DomText ? '\n\nပိတ်ဆို့နေသော အတွေးစွဲမှတ်တမ်း:\n' + m2DomText.slice(0, 380) : ''))
     },
     {
       heading: 'Module 3 · မေတ္တာနှောင်ကြိုးနှင့် ဆက်ဆံရေး ပုံစံ',
-      body: 'Attachment Profile: ' + m3Title + '\n' + m3Summary
+      body: 'Attachment Profile: ' + m3Title + m3ScoreRatioLine + '\n' + m3Summary
     },
     {
       heading: 'Module 4 · စိတ်ရင်း အခြေခံဖွဲ့စည်းပုံနှင့် ကိုယ်ပိုင်တန်ဖိုး',
@@ -3441,7 +3527,7 @@ function buildFinalReportData() {
     },
     {
       heading: '၂။ စိတ်ဒဏ်ရာ ကုစားခြင်းနှင့် အတွေးစွဲ ဖြိုခွဲခြင်း (Module 2 Practical Healing)',
-      body: '• စိတ်ဒဏ်ရာ ကုစားမှု (' + detectedWound.name + '): ' + detectedWound.guide + '\n• အရိပ်စွမ်းအား (' + primaryShadow + ') ကို မိမိ၏ သတိမထားမိသော ကာကွယ်ရေးယန္တရားအဖြစ် အသိအမှတ်ပြုပြီး နေ့စဉ် မှန်ကန်သော အတွေးသစ် (Reframing) ဖြင့် အစားထိုးလေ့ကျင့်ပါ။'
+      body: '• စိတ်ဒဏ်ရာ ကုစားမှု (' + detectedWound.name + '): ' + detectedWound.guide + '\n• အရိပ်စွမ်းအား (' + primaryShadow + ') ကို မိမိ၏ သတိမထားမိသော ကာကွယ်ရေးယန္တရားအဖြစ် အသိအမှတ်ပြုပြီး နေ့စဉ် မှန်ကန်သော အတွေးသစ် (Reframing) ဖြင့် အစားထိုးလေ့ကျင့်ပါ။' + (m2ScenarioGuides.length ? '\n\nအပိုင်း (၃) ရွေးချယ်မှုအလိုက် လက်တွေ့လုပ်ဆောင်ရန်:\n' + m2ScenarioGuides.join('\n') : '')
     },
     {
       heading: '၃။ ဆက်ဆံရေးနှင့် မေတ္တာနှောင်ကြိုး တည်ငြိမ်စေရေး (Module 3 Guidance)',
@@ -4115,6 +4201,7 @@ function saveToMasterPart1(payload){
 }
 
 let s1=blank(), s2=blank(), s3=blank(), idx1=0, idx2=0, idx3=0, shownAt=0, busy=false;
+let lastP1Tag=null, lastP2Tag=null, lastP3Tag=null, lastOverallTag=null;
 let lastResultData=null;
 
 const toMy=n=>String(n).replace(/\d/g,d=>'၀၁၂၃၄၅၆၇၈၉'[d]);
@@ -4217,7 +4304,7 @@ function renderFallbackInk(seed) {
 function choosePart1(btn,tag){
   if(busy) return; busy=true;
   btn.classList.add('sel'); $('m1_opts').classList.add('locked');
-  s1[tag]+=1; save(KEY_S1,s1);
+  s1[tag]+=1; lastP1Tag=tag; lastOverallTag=tag; save(KEY_S1,s1);
 
   setTimeout(()=>{
     idx1++;
@@ -4263,6 +4350,7 @@ function choosePart2(btn, archetype, val, isReverse){
 
   const finalScore = isReverse ? (6 - val) : val;
   s2[archetype] += finalScore;
+  if (finalScore >= 3) { lastP2Tag = archetype; lastOverallTag = archetype; }
   save(KEY_S2, s2);
 
   setTimeout(()=>{
@@ -4308,7 +4396,7 @@ function renderPart3(){
 function choosePart3(btn,tag){
   if(busy) return; busy=true;
   btn.classList.add('sel'); $('m1_opts3').classList.add('locked');
-  s3[tag]+=1; save(KEY_S3,s3);
+  s3[tag]+=1; lastP3Tag=tag; lastOverallTag=tag; save(KEY_S3,s3);
 
   setTimeout(()=>{
     idx3++;
@@ -4323,6 +4411,21 @@ function choosePart3(btn,tag){
 /* =====================================================
    FINAL SCORING & DETAILED RESULTS DISPLAY (PART 4)
    ===================================================== */
+function pickRankedArchetypes(primaryScores, tieLayers, preferredTag) {
+  return Object.keys(primaryScores).sort((a, b) => {
+    if (primaryScores[b] !== primaryScores[a]) return primaryScores[b] - primaryScores[a];
+    for (let i = 0; i < tieLayers.length; i++) {
+      const layer = tieLayers[i];
+      if (layer && layer[b] !== layer[a]) return layer[b] - layer[a];
+    }
+    if (preferredTag) {
+      if (a === preferredTag && b !== preferredTag) return -1;
+      if (b === preferredTag && a !== preferredTag) return 1;
+    }
+    return 0;
+  });
+}
+
 function calculateAndDisplayResults(){
   const p1 = load(KEY_S1, blank());
   const p2 = load(KEY_S2, blank());
@@ -4336,15 +4439,27 @@ function calculateAndDisplayResults(){
     Void:  p1.Void  + p2.Void  + (p3.Void  * 3)
   };
 
-  const sortedKeys = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+  const sortedKeys = pickRankedArchetypes(totals, [p3, p1, p2], lastOverallTag);
   const domKey = sortedKeys[0];
   const secKey = sortedKeys[1];
 
-  saveToMasterPart1({ dominant: domKey, secondary: secKey, totals });
+  const p1DomKey = pickRankedArchetypes(p1, [totals, p3, p2], lastP1Tag)[0];
+  const p2DomKey = pickRankedArchetypes(p2, [totals, p3, p1], lastP2Tag)[0];
+  const p3DomKey = pickRankedArchetypes(p3, [totals, p1, p2], lastP3Tag)[0];
+
+  saveToMasterPart1({
+    dominant: domKey,
+    secondary: secKey,
+    totals,
+    sectionDominants: { p1: p1DomKey, p2: p2DomKey, p3: p3DomKey }
+  });
 
   const dom = ARCHETYPE_DETAILED[domKey];
   const sec = ARCHETYPE_DETAILED[secKey];
-  lastResultData = { dom, sec };
+  const p1Arch = ARCHETYPE_DETAILED[p1DomKey] || dom;
+  const p2Arch = ARCHETYPE_DETAILED[p2DomKey] || dom;
+  const p3Arch = ARCHETYPE_DETAILED[p3DomKey] || dom;
+  lastResultData = { dom, sec, p1Arch, p2Arch, p3Arch, p1DomKey, p2DomKey, p3DomKey, totals };
 
   const display = $('m1_resultsDisplay');
   display.innerHTML = `
@@ -4362,17 +4477,17 @@ function calculateAndDisplayResults(){
 
     <div class="result-card">
       <h4 style="color:var(--emerald); margin-bottom:6px;">၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်</h4>
-      <p style="font-size:0.95rem; color:var(--muted);">${dom.part1Text}</p>
+      <p style="font-size:0.95rem; color:var(--muted);">${p1Arch.part1Text}</p>
     </div>
 
     <div class="result-card">
       <h4 style="color:var(--emerald); margin-bottom:6px;">၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာသုံးသပ်ချက်</h4>
-      <p style="font-size:0.95rem; color:var(--muted);">${dom.part2Text}</p>
+      <p style="font-size:0.95rem; color:var(--muted);">${p2Arch.part2Text}</p>
     </div>
 
     <div class="result-card">
       <h4 style="color:var(--emerald); margin-bottom:6px;">၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်</h4>
-      <p style="font-size:0.95rem; color:var(--muted);">${dom.part3Text}</p>
+      <p style="font-size:0.95rem; color:var(--muted);">${p3Arch.part3Text}</p>
     </div>
 
     <!-- 3. Secondary Archetype -->
@@ -4397,13 +4512,13 @@ function calculateAndDisplayResults(){
    ===================================================== */
 $('m1_dlPngBtn').addEventListener('click', () => {
   if (!lastResultData) return;
-  const { dom, sec } = lastResultData;
+  const { dom, sec, p1Arch, p2Arch, p3Arch } = lastResultData;
   const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
   const sections = [
     { heading: `အဓိက ပုံစံ · ${dom.title}`, body: `ခြုံငုံသုံးသပ်ချက်: ${dom.overallSummary}` },
-    { heading: '၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်', body: dom.part1Text },
-    { heading: '၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာသုံးသပ်ချက်', body: dom.part2Text },
-    { heading: '၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်', body: dom.part3Text },
+    { heading: '၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်', body: (p1Arch || dom).part1Text },
+    { heading: '၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာသုံးသပ်ချက်', body: (p2Arch || dom).part2Text },
+    { heading: '၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်', body: (p3Arch || dom).part3Text },
     { heading: `ဒုတိယ အားကောင်းသော ပုံစံ · ${sec.title}`, body: sec.overallSummary },
     { heading: 'သင့်မသိစိတ် မျှခြေ ရရှိစေရေး အသေးစိတ် လမ်းညွှန်ချက်များ', body: dom.guidance.join('\n') }
   ];
@@ -4501,11 +4616,13 @@ $('m1_dlPngBtn').addEventListener('click', () => {
 /* Reset Test */
 function resetModule(opts) {
   try { sessionStorage.removeItem(KEY_S1); sessionStorage.removeItem(KEY_S2); sessionStorage.removeItem(KEY_S3); } catch(e){}
-  s1=blank(); s2=blank(); s3=blank(); idx1=0; idx2=0; idx3=0; busy=false; lastResultData=null;
+  s1=blank(); s2=blank(); s3=blank(); idx1=0; idx2=0; idx3=0; busy=false;
+  lastP1Tag=null; lastP2Tag=null; lastP3Tag=null; lastOverallTag=null; lastResultData=null;
   agree.checked = false; startBtn.disabled = true;
   $('m1_resultsDisplay').innerHTML = '';
-  go('m1_s7', 'm1_s1');
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(0);
+  const activeStep = $('modView1').querySelector('.step.active');
+  if (activeStep && activeStep.id !== 'm1_s1') go(activeStep.id, 'm1_s1');
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(0, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[0] = resetModule;
@@ -4732,6 +4849,8 @@ const BELIEFS_REFRAMING_GUIDE = {
   }
 };
 
+window.__dassyM2Data = { SCENARIOS_DATA, BELIEFS_REFRAMING_GUIDE };
+
 const LIKERT_LABELS = ["(၁) လုံးဝ မတူပါ", "(၂) မတူပါ", "(၃) မသေချာပါ", "(၄) တူပါသည်", "(၅) အလွန် တူပါသည်"];
 
 let selectedCards = [];
@@ -4739,6 +4858,8 @@ let woundAnswers = {};
 let currentScenarioIndex = 0;
 let userAnswers = {};
 let part3SummaryItems = [];
+let lastWoundKey = null;
+let lastDominantWound = null;
 
 const toMy=n=>String(n).replace(/\d/g,d=>'၀၁၂၃၄၅၆၇၈၉'[d]);
 
@@ -4789,6 +4910,7 @@ function saveMasterPart2State() {
     cur.modules.part2 = {
       selectedCards,
       woundAnswers,
+      dominantWound: lastDominantWound,
       scenarioAnswers: userAnswers,
       completedAt: new Date().toISOString()
     };
@@ -4911,7 +5033,11 @@ function renderMatrixQuestions() {
 
   container.querySelectorAll('.likert-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
-      woundAnswers[parseInt(e.target.dataset.qid)] = parseInt(e.target.dataset.score);
+      const qid = parseInt(e.target.dataset.qid);
+      const scVal = parseInt(e.target.dataset.score);
+      woundAnswers[qid] = scVal;
+      const qObj = WOUNDS_QUESTIONS.find(item => item.id === qid);
+      if (qObj && scVal >= 3) lastWoundKey = qObj.wound;
       renderMatrixQuestions();
       updateWoundProgress();
     });
@@ -4938,12 +5064,19 @@ function displayPart2Results() {
     woundScores[q.wound].count += 1;
   });
 
-  let highestWoundKey = null;
-  let maxAvg = -1;
-  for(let key in woundScores) {
-    let avg = woundScores[key].total / woundScores[key].count;
-    if(avg > maxAvg) { maxAvg = avg; highestWoundKey = key; }
-  }
+  const sortedWoundKeys = Object.keys(woundScores).sort((a, b) => {
+    const avgA = woundScores[a].total / woundScores[a].count;
+    const avgB = woundScores[b].total / woundScores[b].count;
+    if (avgB !== avgA) return avgB - avgA;
+    if (woundScores[b].total !== woundScores[a].total) return woundScores[b].total - woundScores[a].total;
+    if (lastWoundKey) {
+      if (a === lastWoundKey && b !== lastWoundKey) return -1;
+      if (b === lastWoundKey && a !== lastWoundKey) return 1;
+    }
+    return 0;
+  });
+  const highestWoundKey = sortedWoundKeys[0] || "Abandonment";
+  lastDominantWound = highestWoundKey;
 
   const profile = WOUNDS_PROFILES[highestWoundKey] || WOUNDS_PROFILES["Abandonment"];
   const woundName = woundScores[highestWoundKey].name;
@@ -5175,6 +5308,7 @@ $('m2_dlPngBtn').addEventListener('click', () => {
 /* Reset Test */
 function resetModule(opts) {
   selectedCards = []; woundAnswers = {}; currentScenarioIndex = 0; userAnswers = {}; part3SummaryItems = [];
+  lastWoundKey = null; lastDominantWound = null;
   $('m2_counterBadge').textContent = 'ရွေးချယ်မှု: ၀ / ၃ ခု';
   $('m2_confirmPart1Btn').disabled = true;
   $('m2_woundCounter').textContent = 'ဖြေဆိုပြီး: ၀ / ၈ ခု';
@@ -5184,8 +5318,9 @@ function resetModule(opts) {
   $('m2_part2ResultDisplay').innerHTML = '';
   $('m2_part3ResultDisplay').innerHTML = '';
   agree.checked = false; startBtn.disabled = true;
-  go('m2_s7', 'm2_s1');
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(1);
+  const activeStep = $('modView2').querySelector('.step.active');
+  if (activeStep && activeStep.id !== 'm2_s1') go(activeStep.id, 'm2_s1');
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(1, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[1] = resetModule;
@@ -5316,6 +5451,7 @@ const agree = document.getElementById('m3_agree');
 
   let currentQuestion = 0;
   let scores = { anxious: 0, avoidant: 0, secure: 0 };
+  let choiceHistory = [];
   let lastResultPayload = null;
 
   function startQuiz() {
@@ -5348,6 +5484,7 @@ const agree = document.getElementById('m3_agree');
 
   function selectOption(type) {
     scores[type]++;
+    choiceHistory[currentQuestion] = type;
     currentQuestion++;
     if (currentQuestion < questions.length) {
       showQuestion();
@@ -5359,9 +5496,16 @@ const agree = document.getElementById('m3_agree');
   function resetQuiz() {
     currentQuestion = 0;
     scores = { anxious: 0, avoidant: 0, secure: 0 };
+    choiceHistory = [];
     lastResultPayload = null;
+    document.getElementById('m3_quiz-card').classList.add('hidden');
     document.getElementById('m3_result-card').classList.add('hidden');
     document.getElementById('m3_intro-card').classList.remove('hidden');
+    document.getElementById('m3_result-title').innerText = '';
+    document.getElementById('m3_result-summary').innerText = '';
+    document.getElementById('m3_result-healing').innerText = '';
+    const bd = document.getElementById('m3_score-breakdown');
+    if (bd) bd.innerHTML = '';
     document.getElementById('m3_agree').checked = false;
     document.getElementById('m3_startBtn').disabled = true;
   }
@@ -5370,12 +5514,27 @@ const agree = document.getElementById('m3_agree');
     document.getElementById('m3_quiz-card').classList.add('hidden');
     document.getElementById('m3_result-card').classList.remove('hidden');
 
-    let resultType = "secure";
-    if (scores.anxious >= scores.avoidant && scores.anxious > scores.secure) {
-      resultType = "anxious";
-    } else if (scores.avoidant > scores.anxious && scores.avoidant > scores.secure) {
-      resultType = "avoidant";
-    }
+    const lateScores = { anxious: 0, avoidant: 0, secure: 0 };
+    choiceHistory.slice(6).forEach(t => { if (lateScores[t] !== undefined) lateScores[t]++; });
+    const typesOrder = ['anxious', 'avoidant', 'secure'].sort((a, b) => {
+      if (scores[b] !== scores[a]) return scores[b] - scores[a];
+      if (lateScores[b] !== lateScores[a]) return lateScores[b] - lateScores[a];
+      for (let i = choiceHistory.length - 1; i >= 0; i--) {
+        if (choiceHistory[i] === a) return -1;
+        if (choiceHistory[i] === b) return 1;
+      }
+      return 0;
+    });
+    const resultType = typesOrder[0];
+
+    const totalQ = Math.max(1, scores.anxious + scores.avoidant + scores.secure);
+    const pct = {
+      anxious: Math.round((scores.anxious / totalQ) * 100),
+      avoidant: Math.round((scores.avoidant / totalQ) * 100),
+      secure: Math.round((scores.secure / totalQ) * 100)
+    };
+    const toMyDigits = n => String(n).replace(/\d/g, d => '၀၁၂၃၄၅၆၇၈၉'[d]);
+    const ratioSummaryText = `Anxious ${toMyDigits(pct.anxious)}% (${toMyDigits(scores.anxious)}/${toMyDigits(totalQ)}) · Avoidant ${toMyDigits(pct.avoidant)}% (${toMyDigits(scores.avoidant)}/${toMyDigits(totalQ)}) · Secure ${toMyDigits(pct.secure)}% (${toMyDigits(scores.secure)}/${toMyDigits(totalQ)})`;
 
     const resultsData = {
       anxious: {
@@ -5396,16 +5555,28 @@ const agree = document.getElementById('m3_agree');
     };
 
     const res = resultsData[resultType];
-    lastResultPayload = res;
+    lastResultPayload = { ...res, ratioSummaryText };
     document.getElementById('m3_result-title').innerText = res.title;
     document.getElementById('m3_result-summary').innerText = res.summary;
     document.getElementById('m3_result-healing').innerText = res.healing;
+
+    const sumEl = document.getElementById('m3_result-summary');
+    if (sumEl && sumEl.parentElement) {
+      let bd = document.getElementById('m3_score-breakdown');
+      if (!bd) {
+        bd = document.createElement('div');
+        bd.id = 'm3_score-breakdown';
+        bd.style.cssText = 'font-size:0.86rem; color:var(--gold); font-family:var(--mono); margin-bottom:12px; padding:8px 12px; border-radius:8px; background:rgba(201,174,114,0.08); border:1px solid rgba(201,174,114,0.28);';
+        sumEl.parentElement.insertBefore(bd, sumEl);
+      }
+      bd.textContent = 'ရွေးချယ်မှု အချိုးအစား: ' + ratioSummaryText;
+    }
 
     // Save to LocalStorage for Master Integration
     try {
       localStorage.setItem('dassy_p3_title', res.title);
       let masterData = JSON.parse(localStorage.getItem('DASSY_MASTER_TEST') || '{}');
-      masterData.part3 = { title: res.title, summary: res.summary, healing: res.healing, type: resultType, scores: { ...scores } };
+      masterData.part3 = { title: res.title, summary: res.summary, healing: res.healing, type: resultType, scores: { ...scores }, percentages: pct };
       localStorage.setItem('DASSY_MASTER_TEST', JSON.stringify(masterData));
 
       let courseState = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}');
@@ -5416,6 +5587,7 @@ const agree = document.getElementById('m3_agree');
         summary: res.summary,
         healing: res.healing,
         scores: { ...scores },
+        percentages: pct,
         completedAt: new Date().toISOString()
       };
       courseState.updatedAt = new Date().toISOString();
@@ -5431,11 +5603,12 @@ const agree = document.getElementById('m3_agree');
     const res = lastResultPayload || {
       title: document.getElementById('m3_result-title').innerText,
       summary: document.getElementById('m3_result-summary').innerText,
-      healing: document.getElementById('m3_result-healing').innerText
+      healing: document.getElementById('m3_result-healing').innerText,
+      ratioSummaryText: (document.getElementById('m3_score-breakdown') && document.getElementById('m3_score-breakdown').innerText) || ''
     };
     const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
     const sections = [
-      { heading: 'Your Attachment Profile · မေတ္တာနှောင်ကြိုး ပုံစံ', body: res.title },
+      { heading: 'Your Attachment Profile · မေတ္တာနှောင်ကြိုး ပုံစံ', body: res.title + (res.ratioSummaryText ? '\n' + res.ratioSummaryText : '') },
       { heading: 'ခြုံငုံသုံးသပ်ချက်', body: res.summary },
       { heading: 'လမ်းညွှန်ချက်', body: res.healing }
     ];
@@ -5532,7 +5705,7 @@ const agree = document.getElementById('m3_agree');
 startBtn.addEventListener('click', startQuiz);
 function resetModule(opts) {
   resetQuiz();
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(2);
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(2, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[2] = resetModule;
@@ -5583,6 +5756,17 @@ const PART2_DATA = [
   "မိမိ၏ ကိုယ်ပိုင်ခံစားချက်များကို အခြားသူများ နားလည်ရန် ခက်ခဲသည်ဟု ခံစားရပြီး တစ်ကိုယ်တည်း နေလိုသည့် ဆန္ဒ အမြဲရှိသည်။"
 ];
 
+const PART2_TRAITS = [
+  "Rationalization",
+  "Confirmation",
+  "Confirmation",
+  "Rationalization",
+  "Catastrophizing",
+  "Confirmation",
+  "Catastrophizing",
+  "Catastrophizing"
+];
+
 const PART2_OPTIONS = [
   "လုံးဝ မတူပါ",
   "မတူပါ",
@@ -5624,9 +5808,10 @@ const PART3_DATA = [
   }
 ];
 
-const blank = () => ({Rationalization:0, Catastrophizing:0, Confirmation:0});
+const blank = () => ({Rationalization:0, Catastrophizing:0, Confirmation:0, Balanced:0});
 let s1 = blank(), s2 = blank(), s3 = blank();
 let idx1 = 0, idx2 = 0, idx3 = 0, busy = false;
+let lastTag = null;
 let lastPart4Profile = null;
 
 const agreeChk = $('m4_agree'), startBtn = $('m4_startBtn');
@@ -5673,7 +5858,7 @@ function renderPart1(){
 function selectPart1(btn, tag){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m4_opts1').classList.add('locked');
-  if(s1[tag] !== undefined) s1[tag] += 1;
+  if(s1[tag] !== undefined) { s1[tag] += 1; lastTag = tag; }
 
   setTimeout(() => {
     idx1++;
@@ -5707,7 +5892,14 @@ function renderPart2(){
 function selectPart2(btn, scoreIdx){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m4_opts2').classList.add('locked');
-  if(scoreIdx >= 3) s2.Rationalization += 1;
+  const trait = PART2_TRAITS[idx2];
+  if(trait && scoreIdx >= 3 && s2[trait] !== undefined) {
+    s2[trait] += (scoreIdx === 4 ? 2 : 1);
+    lastTag = trait;
+  } else if(scoreIdx <= 1) {
+    s2.Balanced += (scoreIdx === 0 ? 1 : 0.5);
+    lastTag = "Balanced";
+  }
 
   setTimeout(() => {
     idx2++;
@@ -5742,7 +5934,7 @@ function renderPart3(){
 function selectPart3(btn, tag){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m4_opts3').classList.add('locked');
-  if(s3[tag] !== undefined) s3[tag] += 1;
+  if(s3[tag] !== undefined) { s3[tag] += 1; lastTag = tag; }
 
   setTimeout(() => {
     idx3++;
@@ -5756,11 +5948,22 @@ function selectPart3(btn, tag){
 function calculateAndShowResults(){
   const totals = {
     Rationalization: s1.Rationalization + s2.Rationalization + (s3.Rationalization * 2),
-    Catastrophizing: s1.Catastrophizing + (s3.Catastrophizing * 2),
-    Confirmation:    s1.Confirmation    + (s3.Confirmation * 2)
+    Catastrophizing: s1.Catastrophizing + s2.Catastrophizing + (s3.Catastrophizing * 2),
+    Confirmation:    s1.Confirmation    + s2.Confirmation    + (s3.Confirmation * 2),
+    Balanced:        s2.Balanced        + (s3.Balanced * 2)
   };
 
-  const sorted = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+  const sorted = Object.keys(totals).sort((a, b) => {
+    if (totals[b] !== totals[a]) return totals[b] - totals[a];
+    if (s3[b] !== s3[a]) return s3[b] - s3[a];
+    if (s1[b] !== s1[a]) return s1[b] - s1[a];
+    if (s2[b] !== s2[a]) return s2[b] - s2[a];
+    if (lastTag) {
+      if (a === lastTag && b !== lastTag) return -1;
+      if (b === lastTag && a !== lastTag) return 1;
+    }
+    return 0;
+  });
   const dom = sorted[0];
 
   try {
@@ -5796,6 +5999,13 @@ function calculateAndShowResults(){
       p1: "မသိစိတ်ပုံစံနှင့် အခြေခံတန်ဖိုးထားမှု - သင့်မသိစိတ်သည် မိမိ၏ ယခင်လုပ်ရပ်နှင့် ယုံကြည်ချက်များ မှန်ကန်ကြောင်း သက်သေပြမည့် အချက်အလက်များကိုသာ ရွေးချယ်အာရုံစိုက်တတ်ပါသည်။",
       p2: "အပြုအမူဆိုင်ရာ သုံးသပ်ချက် - မိမိယုံကြည်ထားသည့် အယူအဆကို ဆန့်ကျင်ဘက် အချက်အလက်များက ထောက်ပြလာသည့်အခါ ချက်ချင်း လက်မခံဘဲ ကိုယ်ပိုင်အမြင်အတိုင်းသာ ခိုင်မာစွာ ဆုံးဖြတ်လေ့ရှိကြောင်း တွေ့ရပါသည်။",
       p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက် - မိမိလက်ခံထားသော မှန်တရားနှင့် အချက်အလက် စံနှုန်းများအတိုင်း ပြတ်သားစွာ ရပ်တည်၍ ဆုံးဖြတ်ချက် ချမှတ်တတ်သည်။"
+    },
+    Balanced: {
+      tag: "အချက်အလက်အမှန်ကို မျှတစွာ သုံးသပ်နိုင်သူ",
+      summary: "အခက်အခဲ၊ ဝေဖန်မှုနှင့် အကျပ်အတည်းများ ကြုံလာသည့်အခါတွင်ပင် အကြောင်းပြကာကွယ်ခြင်း သို့မဟုတ် အစွန်းရောက် စိုးရိမ်ခြင်းထက် အချက်အလက်အမှန်ကို မျှတတည်ငြိမ်စွာ စစ်ဆေး၍ လက်တွေ့ကျကျ ဆုံးဖြတ်နိုင်စွမ်း ရှိသူ ဖြစ်ပါသည်။",
+      p1: "မသိစိတ်ပုံစံနှင့် အခြေခံတန်ဖိုးထားမှု - မသိစိတ်ထဲတွင် ကာကွယ်စိတ်နှင့် စိုးရိမ်စိတ် အနည်းငယ် ပေါ်လာနိုင်သော်လည်း လက်တွေ့အခြေအနေအမှန်ကို ပြန်လည်သတိပြု ချိန်ညှိနိုင်စွမ်း ရှိပါသည်။",
+      p2: "အပြုအမူဆိုင်ရာ သုံးသပ်ချက် - နေ့စဉ်ဘဝတွင် ဘက်လိုက်အစွဲအလမ်းများနှင့် စိတ်ခံစားချက်အလျောက် တုံ့ပြန်မှုများကို ထိန်းကျောင်းနိုင်ပြီး အကြံဉာဏ်နှင့် အချက်အလက်အသစ်များကို လက်ခံစဉ်းစားနိုင်ကြောင်း တွေ့ရပါသည်။",
+      p3: "အကျပ်အတည်း ဆုံးဖြတ်ချက် - ပြဿနာနှင့် ဆုံးရှုံးမှု ကြုံချိန်တွင် တစ်ဖက်သတ် အပြစ်တင်ခြင်း သို့မဟုတ် လက်လျှော့ခြင်း မပြုဘဲ အမှန်တရားကို ရိုးသားစွာ ရင်ဆိုင်ပြင်ဆင်သည့် လမ်းကြောင်းကို ရွေးချယ်တတ်သည်။"
     }
   };
 
@@ -5936,11 +6146,12 @@ $('m4_dlPngBtn').addEventListener('click', () => {
 });
 
 function resetModule(opts) {
-  s1 = blank(); s2 = blank(); s3 = blank(); idx1 = 0; idx2 = 0; idx3 = 0; busy = false; lastPart4Profile = null;
+  s1 = blank(); s2 = blank(); s3 = blank(); idx1 = 0; idx2 = 0; idx3 = 0; busy = false; lastTag = null; lastPart4Profile = null;
   agreeChk.checked = false; startBtn.disabled = true;
   $('m4_resultsContent').innerHTML = '';
-  go('m4_sResults', 'm4_sWelcome');
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(3);
+  const activeStep = $('modView4').querySelector('.step.active');
+  if (activeStep && activeStep.id !== 'm4_sWelcome') go(activeStep.id, 'm4_sWelcome');
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(3, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[3] = resetModule;
@@ -6000,6 +6211,17 @@ const PART2_DATA = [
   "မိမိ၏ လွတ်လပ်ခွင့်နှင့် ကိုယ်ပိုင်နယ်နိမိတ်များကို ပြတ်သားစွာ စည်းခြားသတ်မှတ်ရန် အခက်အခဲ ရှိနေသည်ဟု ခံစားရတတ်သည်။"
 ];
 
+const PART2_TRAITS = [
+  { agree: "Accommodator", disagree: "Fortress" },
+  { agree: "Accommodator", disagree: "Fortress" },
+  { agree: "Accommodator", disagree: "Fortress" },
+  { agree: "Withdrawer",   disagree: "Fortress" },
+  { agree: "Accommodator", disagree: "Fortress" },
+  { agree: "Withdrawer",   disagree: "Fortress" },
+  { agree: "Accommodator", disagree: "Fortress" },
+  { agree: "Accommodator", disagree: "Fortress" }
+];
+
 const PART2_OPTIONS = [
   "လုံးဝ မတူပါ",
   "မတူပါ",
@@ -6042,6 +6264,7 @@ const PART3_DATA = [
 const blank = () => ({Accommodator:0, Withdrawer:0, Fortress:0});
 let s1 = blank(), s2 = blank(), s3 = blank();
 let idx1 = 0, idx2 = 0, idx3 = 0, busy = false;
+let lastTag = null;
 let lastPart5Report = null;
 
 const agreeChk = $('m5_agree'), startBtn = $('m5_startBtn');
@@ -6088,7 +6311,7 @@ function renderPart1(){
 function selectPart1(btn, tag){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m5_opts1').classList.add('locked');
-  if(s1[tag] !== undefined) s1[tag] += 1;
+  if(s1[tag] !== undefined) { s1[tag] += 1; lastTag = tag; }
 
   setTimeout(() => {
     idx1++;
@@ -6122,7 +6345,16 @@ function renderPart2(){
 function selectPart2(btn, scoreIdx){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m5_opts2').classList.add('locked');
-  if(scoreIdx >= 3) s2.Accommodator += 1;
+  const map = PART2_TRAITS[idx2];
+  if(map) {
+    if(scoreIdx >= 3 && map.agree && s2[map.agree] !== undefined) {
+      s2[map.agree] += (scoreIdx === 4 ? 2 : 1);
+      lastTag = map.agree;
+    } else if(scoreIdx <= 1 && map.disagree && s2[map.disagree] !== undefined) {
+      s2[map.disagree] += (scoreIdx === 0 ? 1 : 0.5);
+      lastTag = map.disagree;
+    }
+  }
 
   setTimeout(() => {
     idx2++;
@@ -6157,7 +6389,7 @@ function renderPart3(){
 function selectPart3(btn, tag){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m5_opts3').classList.add('locked');
-  if(s3[tag] !== undefined) s3[tag] += 1;
+  if(s3[tag] !== undefined) { s3[tag] += 1; lastTag = tag; }
 
   setTimeout(() => {
     idx3++;
@@ -6171,11 +6403,21 @@ function selectPart3(btn, tag){
 function calculateAndShowResults(){
   const totals = {
     Accommodator: s1.Accommodator + s2.Accommodator + (s3.Accommodator * 2),
-    Withdrawer:   s1.Withdrawer   + (s3.Withdrawer * 2),
-    Fortress:     s1.Fortress     + (s3.Fortress * 2)
+    Withdrawer:   s1.Withdrawer   + s2.Withdrawer   + (s3.Withdrawer * 2),
+    Fortress:     s1.Fortress     + s2.Fortress     + (s3.Fortress * 2)
   };
 
-  const sorted = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+  const sorted = Object.keys(totals).sort((a, b) => {
+    if (totals[b] !== totals[a]) return totals[b] - totals[a];
+    if (s3[b] !== s3[a]) return s3[b] - s3[a];
+    if (s1[b] !== s1[a]) return s1[b] - s1[a];
+    if (s2[b] !== s2[a]) return s2[b] - s2[a];
+    if (lastTag) {
+      if (a === lastTag && b !== lastTag) return -1;
+      if (b === lastTag && a !== lastTag) return 1;
+    }
+    return 0;
+  });
   const dom = sorted[0];
   const sec = sorted[1] || 'Withdrawer';
 
@@ -6434,11 +6676,12 @@ $('m5_dlPngBtn').addEventListener('click', () => {
 });
 
 function resetModule(opts) {
-  s1 = blank(); s2 = blank(); s3 = blank(); idx1 = 0; idx2 = 0; idx3 = 0; busy = false; lastPart5Report = null;
+  s1 = blank(); s2 = blank(); s3 = blank(); idx1 = 0; idx2 = 0; idx3 = 0; busy = false; lastTag = null; lastPart5Report = null;
   agreeChk.checked = false; startBtn.disabled = true;
   $('m5_resultsContent').innerHTML = '';
-  go('m5_sResults', 'm5_sWelcome');
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(5);
+  const activeStep = $('modView5').querySelector('.step.active');
+  if (activeStep && activeStep.id !== 'm5_sWelcome') go(activeStep.id, 'm5_sWelcome');
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(5, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[5] = resetModule;
@@ -6490,6 +6733,17 @@ const PART2_DATA = [
   "ရေရှည်ပန်းတိုင်များအတွက် လိုအပ်သော စွမ်းအင်နှင့် စိတ်အားထက်သန်မှုမှာ အချိန်အခါအလိုက် အလွန်အမင်း အတက်အကျ မြန်ဆန်နေတတ်သည်။"
 ];
 
+const PART2_TRAITS = [
+  { agree: "Overdrive", disagree: "Regulated" },
+  { agree: "Shutdown",  disagree: "Regulated" },
+  { agree: "Overdrive", disagree: "Regulated" },
+  { agree: "Overdrive", disagree: "Regulated" },
+  { agree: "Shutdown",  disagree: "Regulated" },
+  { agree: "Shutdown",  disagree: "Regulated" },
+  { agree: "Overdrive", disagree: "Regulated" },
+  { agree: "Shutdown",  disagree: "Regulated" }
+];
+
 const PART2_OPTIONS = [
   "လုံးဝ မတူပါ",
   "မတူပါ",
@@ -6532,6 +6786,7 @@ const PART3_DATA = [
 const blank = () => ({Overdrive:0, Shutdown:0, Regulated:0});
 let s1 = blank(), s2 = blank(), s3 = blank();
 let idx1 = 0, idx2 = 0, idx3 = 0, busy = false;
+let lastTag = null;
 let lastReportData = null;
 
 const agreeChk = $('m6_agree'), startBtn = $('m6_startBtn');
@@ -6578,7 +6833,7 @@ function renderPart1(){
 function selectPart1(btn, tag){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m6_opts1').classList.add('locked');
-  if(s1[tag] !== undefined) s1[tag] += 1;
+  if(s1[tag] !== undefined) { s1[tag] += 1; lastTag = tag; }
 
   setTimeout(() => {
     idx1++;
@@ -6612,7 +6867,16 @@ function renderPart2(){
 function selectPart2(btn, scoreIdx){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m6_opts2').classList.add('locked');
-  if(scoreIdx >= 3) s2.Overdrive += 1;
+  const map = PART2_TRAITS[idx2];
+  if(map) {
+    if(scoreIdx >= 3 && map.agree && s2[map.agree] !== undefined) {
+      s2[map.agree] += (scoreIdx === 4 ? 2 : 1);
+      lastTag = map.agree;
+    } else if(scoreIdx <= 1 && map.disagree && s2[map.disagree] !== undefined) {
+      s2[map.disagree] += (scoreIdx === 0 ? 1 : 0.5);
+      lastTag = map.disagree;
+    }
+  }
 
   setTimeout(() => {
     idx2++;
@@ -6647,7 +6911,7 @@ function renderPart3(){
 function selectPart3(btn, tag){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('m6_opts3').classList.add('locked');
-  if(s3[tag] !== undefined) s3[tag] += 1;
+  if(s3[tag] !== undefined) { s3[tag] += 1; lastTag = tag; }
 
   setTimeout(() => {
     idx3++;
@@ -6661,11 +6925,21 @@ function selectPart3(btn, tag){
 function calculateAndShowResults(){
   const totals = {
     Overdrive: s1.Overdrive + s2.Overdrive + (s3.Overdrive * 2),
-    Shutdown:  s1.Shutdown  + (s3.Shutdown * 2),
-    Regulated: s1.Regulated + (s3.Regulated * 2)
+    Shutdown:  s1.Shutdown  + s2.Shutdown  + (s3.Shutdown * 2),
+    Regulated: s1.Regulated + s2.Regulated + (s3.Regulated * 2)
   };
 
-  const sorted = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+  const sorted = Object.keys(totals).sort((a, b) => {
+    if (totals[b] !== totals[a]) return totals[b] - totals[a];
+    if (s3[b] !== s3[a]) return s3[b] - s3[a];
+    if (s1[b] !== s1[a]) return s1[b] - s1[a];
+    if (s2[b] !== s2[a]) return s2[b] - s2[a];
+    if (lastTag) {
+      if (a === lastTag && b !== lastTag) return -1;
+      if (b === lastTag && a !== lastTag) return 1;
+    }
+    return 0;
+  });
   const dom = sorted[0];
   const sec = sorted[1] || 'Shutdown';
 
@@ -6897,11 +7171,12 @@ $('m6_downloadPngBtn').addEventListener('click', () => {
 });
 
 function resetModule(opts) {
-  s1 = blank(); s2 = blank(); s3 = blank(); idx1 = 0; idx2 = 0; idx3 = 0; busy = false; lastReportData = null;
+  s1 = blank(); s2 = blank(); s3 = blank(); idx1 = 0; idx2 = 0; idx3 = 0; busy = false; lastTag = null; lastReportData = null;
   agreeChk.checked = false; startBtn.disabled = true;
   $('m6_resultsContent').innerHTML = '';
-  go('m6_sResults', 'm6_sWelcome');
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(8);
+  const activeStep = $('modView6').querySelector('.step.active');
+  if (activeStep && activeStep.id !== 'm6_sWelcome') go(activeStep.id, 'm6_sWelcome');
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(8, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[8] = resetModule;
@@ -7161,7 +7436,7 @@ function resetModule(opts) {
   $('ledger_resultsContent').innerHTML = '';
   const activeStep = $('modViewLedger').querySelector('.step.active');
   if (activeStep && activeStep.id !== 'ledger_sWelcome') go(activeStep.id, 'ledger_sWelcome');
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(4);
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(4, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[4] = resetModule;
@@ -7524,7 +7799,7 @@ function resetModule(opts) {
   $('mirror_resultsContent').innerHTML = '';
   const activeStep = $('modViewMirror').querySelector('.step.active');
   if (activeStep && activeStep.id !== 'mirror_sWelcome') go(activeStep.id, 'mirror_sWelcome');
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(6);
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(6, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[6] = resetModule;
@@ -7784,7 +8059,7 @@ function resetModule(opts) {
   $('trigger_resultsContent').innerHTML = '';
   const activeStep = $('modViewTrigger').querySelector('.step.active');
   if (activeStep && activeStep.id !== 'trigger_sWelcome') go(activeStep.id, 'trigger_sWelcome');
-  if (!(opts && opts.skipNotify) && typeof window.__dassyNotifyMod === 'function') window.__dassyNotifyMod(7);
+  if (typeof window.__dassyResetModState === 'function') window.__dassyResetModState(7, opts);
 }
 window.__dassyModuleResetters = window.__dassyModuleResetters || [];
 window.__dassyModuleResetters[7] = resetModule;
