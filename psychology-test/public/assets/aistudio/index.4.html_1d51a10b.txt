@@ -350,7 +350,11 @@ function renderPart2(){
 function selectPart2(btn, scoreIdx){
   if(busy) return; busy = true;
   btn.classList.add('sel'); $('opts2').classList.add('locked');
-  if(scoreIdx >= 3) s2.Rationalization += 1;
+  if(scoreIdx >= 3){
+    if(idx2 === 4) s2.Catastrophizing += 1;
+    else if(idx2 === 5) s2.Confirmation += 1;
+    else s2.Rationalization += 1;
+  }
 
   setTimeout(() => {
     idx2++;
@@ -396,21 +400,32 @@ function selectPart3(btn, tag){
   }, 520);
 }
 
+function getDominantKey(scoreObj, fallbackKey){
+  const keys = Object.keys(scoreObj);
+  const sorted = keys.sort((a,b) => scoreObj[b] - scoreObj[a]);
+  return scoreObj[sorted[0]] > 0 ? sorted[0] : fallbackKey;
+}
+
 function calculateAndShowResults(){
   const totals = {
     Rationalization: s1.Rationalization + s2.Rationalization + (s3.Rationalization * 2),
-    Catastrophizing: s1.Catastrophizing + (s3.Catastrophizing * 2),
-    Confirmation:    s1.Confirmation    + (s3.Confirmation * 2)
+    Catastrophizing: s1.Catastrophizing + s2.Catastrophizing + (s3.Catastrophizing * 2),
+    Confirmation:    s1.Confirmation    + s2.Confirmation    + (s3.Confirmation * 2)
   };
 
   const sorted = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
   const dom = sorted[0];
+
+  const dom1 = getDominantKey(s1, dom);
+  const dom2 = getDominantKey(s2, dom);
+  const dom3 = getDominantKey(s3, dom);
 
   try {
     let courseState = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}');
     courseState.modules = courseState.modules || {};
     courseState.modules.part4 = {
       dominant: dom,
+      partDominants: { part1: dom1, part2: dom2, part3: dom3 },
       totals,
       completedAt: new Date().toISOString()
     };
@@ -442,7 +457,18 @@ function calculateAndShowResults(){
     }
   };
 
-  const p = profiles[dom] || profiles.Rationalization;
+  const baseProfile = profiles[dom] || profiles.Rationalization;
+  const p1Text = (profiles[dom1] || baseProfile).p1;
+  const p2Text = (profiles[dom2] || baseProfile).p2;
+  const p3Text = (profiles[dom3] || baseProfile).p3;
+
+  const p = {
+    tag: baseProfile.tag,
+    summary: baseProfile.summary,
+    p1: p1Text,
+    p2: p2Text,
+    p3: p3Text
+  };
   lastPart4Profile = p;
 
   $('resultsContent').innerHTML = `
