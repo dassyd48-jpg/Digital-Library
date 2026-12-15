@@ -815,6 +815,7 @@ p { color: var(--muted); margin-bottom: 12px; }
 </div>
 <!-- BACKGROUND SOUL MUSIC: put the real file path in BGM_SRC below. -->
 <audio id="bgm" loop preload="auto"></audio>
+<audio id="clipAudio" preload="auto" playsinline></audio>
 <div class="music-wrap" id="musicWrap">
   <div class="music-panel" id="musicPanel" role="group" aria-label="Background Music Volume">
     <button type="button" class="music-toggle-mini" id="bgmPlayPauseBtn">Pause</button>
@@ -849,12 +850,8 @@ p { color: var(--muted); margin-bottom: 12px; }
 
   <!-- CREATOR / ADMIN CODE MANAGEMENT DRAWER -->
   <div id="adminDrawer" class="admin-drawer hide">
-    <h3>Creator / Admin Access Manager (Unlimited Session)</h3>
-    <p style="font-size:0.84rem; margin-bottom:10px;">Buyer Access Code တစ်ခုလျှင် ဤ Browser ၌ (၂) ကြိမ်အထိ အသုံးပြုနိုင်ပါသည်။ ဤနေရာမှ ယာယီ Buyer Code ထည့်ခြင်း သို့မဟုတ် အသုံးပြုမှုအရေအတွက် ပြန်လည်သုညပြုလုပ်ခြင်း ပြုလုပ်နိုင်ပါသည်။</p>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-      <input id="newBuyerCodeInput" class="admin-input" style="flex:1 1 200px; margin-top:0;" type="text" placeholder="Buyer Code အသစ် (ဥပမာ DASSY-VIP-2026)" autocomplete="off">
-      <button id="addBuyerCodeBtn" class="mini-link-btn" type="button" style="padding:10px 14px;">+ Buyer Code ထည့်မည်</button>
-    </div>
+    <h3>Creator / Admin Access Manager (Google Sheet Connected)</h3>
+    <p style="font-size:0.84rem; margin-bottom:10px;">Access Code များနှင့် အသုံးပြုမှုအရေအတွက် (၂) ကြိမ် ကန့်သတ်ချက်ကို သင်၏ <b>DASSY Access Codes</b> Google Sheet မှနေ၍ Device အားလုံးအတွက် တိုက်ရိုက်ထိန်းချုပ်နေပါသည်။ Code အသစ်ထည့်ခြင်း၊ Reset လုပ်ခြင်း သို့မဟုတ် ပိတ်ခြင်းများကို Google Sheet ထဲတွင် တိုက်ရိုက် ပြင်ဆင်နိုင်ပါသည်။</p>
     <div id="adminMsg" style="font-size:0.82rem; color:var(--gold); min-height:1.2em;"></div>
     <div id="adminCodesList"></div>
   </div>
@@ -916,6 +913,7 @@ p { color: var(--muted); margin-bottom: 12px; }
   <!-- STAGE 2: INTRO AUDIO -->
   <section id="intro" class="stage"><div class="glass">
     <div class="wave" id="waveI"></div>
+    <button class="btn ghost" id="introPlayBtn" type="button" style="margin-bottom:12px;">[ 🔊 အသံဖိုင် နားထောင်မည် ]</button>
     <button class="btn" id="introNext" disabled>[ ဆက်လက်မည် ]</button>
   </div></section>
 
@@ -2029,145 +2027,62 @@ if (BGM_SRC) playBgm(false);
 ['waveI', 'waveK'].forEach(id => { let h = ''; for (let i = 0; i < 28; i++) h += `<i style="animation-delay:${(i % 7) * .12}s"></i>`; $(id).innerHTML = h; });
 function show(id) { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
 
+const clipAudioEl = $('clipAudio');
 let clip = null;
-function playClip(src, wave, btn, onEnd) {
+let clipGen = 0;
+function playClip(src, wave, btn, onEnd, onBlocked) {
   if (clip) { clip.stop(); }
-  wave.classList.add('play'); btn.textContent = '■ ရပ်မည်';
-  let t, a, settled = false;
-  const end = () => {
+  const gen = ++clipGen;
+  if (wave) wave.classList.add('play');
+  if (btn) btn.textContent = '■ ရပ်မည်';
+  let t, settled = false;
+  const idleLabel = (btn && btn.dataset && btn.dataset.idleLabel) || '[ 🔊 ပြန်နားထောင်မည် ]';
+  const end = (wasBlocked) => {
     if (settled) return;
     settled = true;
-    wave.classList.remove('play');
-    btn.textContent = '[ 🔊 ပြန်နားထောင်မည် ]';
-    clip = null;
-    if (a) a.pause();
     clearTimeout(t);
-    onEnd();
+    if (wave) wave.classList.remove('play');
+    if (btn) btn.textContent = wasBlocked ? '[ 🔊 အသံဖိုင် နားထောင်မည် ]' : idleLabel;
+    if (clipGen === gen) clip = null;
+    if (clipAudioEl) {
+      clipAudioEl.onended = null;
+      clipAudioEl.onerror = null;
+      try { clipAudioEl.pause(); } catch (e) {}
+    }
+    if (wasBlocked && typeof onBlocked === 'function') onBlocked();
+    else if (typeof onEnd === 'function') onEnd();
   };
-  if (src) {
-    a = new Audio(src);
-    a.onended = () => end();
-    a.onerror = () => { t = setTimeout(() => end(), 1500); };
-    const pr = a.play();
-    if (pr && pr.catch) pr.catch(() => { t = setTimeout(() => end(), 1500); });
+  clip = { stop: () => end(false) };
+  if (src && clipAudioEl) {
+    try {
+      clipAudioEl.pause();
+      clipAudioEl.currentTime = 0;
+    } catch (e) {}
+    if (clipAudioEl.getAttribute('src') !== src) {
+      clipAudioEl.src = src;
+      try { clipAudioEl.load(); } catch (e) {}
+    }
+    clipAudioEl.onended = () => { if (clipGen === gen) end(false); };
+    clipAudioEl.onerror = () => {
+      if (clipGen !== gen) return;
+      t = setTimeout(() => end(true), 800);
+    };
+    const pr = clipAudioEl.play();
+    if (pr && typeof pr.then === 'function') {
+      pr.catch(() => {
+        if (clipGen !== gen) return;
+        end(true);
+      });
+    }
   } else {
-    t = setTimeout(() => end(), 3500);
+    t = setTimeout(() => end(false), 3500);
   }
-  clip = { stop: () => end() };
 }
 
-// ===== ACCESS CODE CONFIGURATION (EDIT HERE FOR GITHUB PAGES) =====
-// Creator / Admin Access Codes (Unlimited runs & retries):
-const ADMIN_ACCESS_CODES = [
-  'DASSY-ADMIN-2026'
-];
+// ===== GOOGLE SHEET ACCESS VALIDATION & RESULT LOGGING =====
+const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwziB0G1kK0TPExFJLPaJY8z3ByTg0ZDKbQIYSkNwF1KhyNFYyKAviZb7uCXKNmaDoUfw/exec';
 
-// Buyer Access Codes (2 uses per code; add or edit codes freely in this list):
-const VALID_BUYER_ACCESS_CODES = [
-  'DSY-7K4M9P',
-  'DSY-3X8R2V',
-  'DSY-9N5W4T',
-  'DSY-6H2L8Y',
-  'DSY-4Q7Z3C',
-  'DSY-8B5K2N',
-  'DSY-2M9T6F',
-  'DSY-5R8P3W',
-  'DSY-7V4H9K',
-  'DSY-3Y6N8M',
-  'DSY-9C2R7P',
-  'DSY-6F5W4T',
-  'DSY-4L8K3Y',
-  'DSY-8Z2Q7N',
-  'DSY-2P9H5M',
-  'DSY-5T7V3R',
-  'DSY-7W4Y8K',
-  'DSY-3N6C2P',
-  'DSY-9M5F7T',
-  'DSY-6K2L8W',
-  'DSY-4R9Z3Y',
-  'DSY-8P7Q5N',
-  'DSY-2H4M9K',
-  'DSY-5Y8V2R',
-  'DSY-7C3W6T',
-  'DSY-3F9K4P',
-  'DSY-9L6N8Y',
-  'DSY-6Q2R5M',
-  'DSY-4W8Z7K',
-  'DSY-8T5P3V',
-  'DSY-2N7H9C',
-  'DSY-5K4Y6F',
-  'DSY-7R9M2W',
-  'DSY-3V6L8P',
-  'DSY-9Y4Q7T',
-  'DSY-6W8K3N',
-  'DSY-4C2P9R',
-  'DSY-8F5H7Y',
-  'DSY-2M7Z4K',
-  'DSY-5N9W3P',
-  'DSY-7K6R8V',
-  'DSY-3T2Y9M',
-  'DSY-9P8L5C',
-  'DSY-6V4Q7F',
-  'DSY-4H9K2W',
-  'DSY-8Y6N3T',
-  'DSY-2R5Z8P',
-  'DSY-5W7M4K',
-  'DSY-7N3C9Y',
-  'DSY-3K8V6R',
-  'DSY-9F2P7M',
-  'DSY-6L5W4T',
-  'DSY-4Y8K9N',
-  'DSY-8Q3R2P',
-  'DSY-2T7H6V',
-  'DSY-5M9Z4Y',
-  'DSY-7P4K8C',
-  'DSY-3W6N2F',
-  'DSY-9R5V7K',
-  'DSY-6Y2L8M',
-  'DSY-4K9T3P',
-  'DSY-8N7W5R',
-  'DSY-2C4Q9Y',
-  'DSY-5F8P6K',
-  'DSY-7V3M2T',
-  'DSY-3Y9H8N',
-  'DSY-9K6Z4P',
-  'DSY-6R2W7V',
-  'DSY-4L5Y9M',
-  'DSY-8P3C6K',
-  'DSY-2W7R5T',
-  'DSY-5N4Q8Y',
-  'DSY-7M9K2P',
-  'DSY-3F6V8R',
-  'DSY-9Y2L7W',
-  'DSY-6K8T4N',
-  'DSY-4R5P9C',
-  'DSY-8V7H3M',
-  'DSY-2Y6Z9K',
-  'DSY-5C4W7P',
-  'DSY-7N8R2Y',
-  'DSY-3M5K9V',
-  'DSY-9P4Q6T',
-  'DSY-6W2L8R',
-  'DSY-4K7Y3N',
-  'DSY-8F9M5P',
-  'DSY-2R6V7K',
-  'DSY-5Y3C8W',
-  'DSY-7T9N4M',
-  'DSY-3P2K6Y',
-  'DSY-9W8Z5R',
-  'DSY-6L4Q7P',
-  'DSY-4N9H2K',
-  'DSY-8K6V3M',
-  'DSY-2F7Y8T',
-  'DSY-5R4M9N',
-  'DSY-7W3P6K',
-  'DSY-3C8L2Y',
-  'DSY-9N5V7P',
-  'DSY-6K4R8W'
-];
-
-// ===== CLIENT-SIDE ACCESS & 48H SESSION STORAGE (NO BACKEND REQUIRED) =====
-const ACCESS_STORE_KEY = 'DASSY_CLIENT_ACCESS_V1';
+// ===== CLIENT 48H SESSION STORAGE (BACKED BY GOOGLE SHEET VALIDATION) =====
 const SESSION_STORE_KEY = 'DASSY_CLIENT_SESSION_V1';
 const BUYER_MAX_USES = 2;
 const MODULE_MAX_RETRIES = 3;
@@ -2183,7 +2098,8 @@ let currentSession = {
   expiresAt: 0,
   moduleRetries: { '0': 0, '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '7': 0, '8': 0 },
   maxModuleRetries: MODULE_MAX_RETRIES,
-  completed: false
+  completed: false,
+  resultSyncedToSheet: false
 };
 let activeStageId = 'pwgate';
 
@@ -2195,25 +2111,6 @@ show = function(id) {
 
 function defaultModuleRetries() {
   return { '0': 0, '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '7': 0, '8': 0 };
-}
-
-function loadClientAccessStore() {
-  try {
-    const raw = localStorage.getItem(ACCESS_STORE_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return {
-      buyerUsage: (parsed && parsed.buyerUsage && typeof parsed.buyerUsage === 'object') ? parsed.buyerUsage : {},
-      customBuyerCodes: Array.isArray(parsed && parsed.customBuyerCodes) ? parsed.customBuyerCodes : []
-    };
-  } catch (e) {
-    return { buyerUsage: {}, customBuyerCodes: [] };
-  }
-}
-
-function saveClientAccessStore(storeObj) {
-  try {
-    localStorage.setItem(ACCESS_STORE_KEY, JSON.stringify(storeObj));
-  } catch (e) {}
 }
 
 function saveClientSession(sess) {
@@ -2235,32 +2132,37 @@ function loadClientSession() {
       localStorage.removeItem(SESSION_STORE_KEY);
       return null;
     }
-    if (sess.role === 'buyer' && sess.code) {
-      const st = loadClientAccessStore();
-      const used = Number(st.buyerUsage[sess.code] || sess.usesUsed || 1);
+    if (sess.role === 'buyer') {
+      const maxU = Number(sess.maxUses || BUYER_MAX_USES);
+      const used = Number(sess.usesUsed || 1);
+      sess.maxUses = maxU;
       sess.usesUsed = used;
-      sess.maxUses = BUYER_MAX_USES;
-      sess.remainingUses = Math.max(0, BUYER_MAX_USES - used);
+      sess.remainingUses = typeof sess.remainingUses === 'number' ? sess.remainingUses : Math.max(0, maxU - used);
     }
     sess.maxModuleRetries = sess.role === 'admin' ? null : MODULE_MAX_RETRIES;
     sess.moduleRetries = Object.assign(defaultModuleRetries(), sess.moduleRetries || {});
+    sess.resultSyncedToSheet = Boolean(sess.resultSyncedToSheet);
     return sess;
   } catch (e) {
     return null;
   }
 }
 
-function getAllBuyerCodes(storeObj) {
-  const seen = new Set();
-  const list = [];
-  VALID_BUYER_ACCESS_CODES.concat((storeObj && storeObj.customBuyerCodes) || []).forEach(c => {
-    const trimmed = String(c || '').trim();
-    if (trimmed && !seen.has(trimmed)) {
-      seen.add(trimmed);
-      list.push(trimmed);
-    }
-  });
-  return list;
+async function verifyCodeWithSheet(code) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+  try {
+    const url = GOOGLE_SHEET_API_URL + '?action=verify&code=' + encodeURIComponent(code) + '&t=' + Date.now();
+    const resp = await fetch(url, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (!resp.ok) throw new Error('HTTP_' + resp.status);
+    return await resp.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 function maskAccessCode(code) {
@@ -2296,41 +2198,12 @@ function updateSessionUI() {
 function refreshAdminCodesList() {
   const listEl = $('adminCodesList');
   if (!listEl || !currentSession || currentSession.role !== 'admin') return;
-  const st = loadClientAccessStore();
-  const codes = getAllBuyerCodes(st);
   listEl.innerHTML = '';
-  if (codes.length === 0) {
-    const emptyP = document.createElement('p');
-    emptyP.style.fontSize = '0.82rem';
-    emptyP.style.marginTop = '8px';
-    emptyP.textContent = 'Buyer Access Code မရှိသေးပါ။ အထက်ပါအကွက်မှ ထည့်သွင်းနိုင်ပါသည်။';
-    listEl.appendChild(emptyP);
-    return;
-  }
-  codes.forEach(codeStr => {
-    const used = Number(st.buyerUsage[codeStr] || 0);
-    const isPreset = VALID_BUYER_ACCESS_CODES.includes(codeStr);
-    const row = document.createElement('div');
-    row.className = 'admin-code-row';
-
-    const info = document.createElement('span');
-    info.textContent = maskAccessCode(codeStr) + ' · အသုံးပြုပြီး: ' + my(used) + ' / ' + my(BUYER_MAX_USES) + (isPreset ? ' (Preset)' : ' (Added)');
-    row.appendChild(info);
-
-    const resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.className = 'mini-link-btn';
-    resetBtn.textContent = 'Reset Uses (0/2)';
-    resetBtn.onclick = () => {
-      const freshStore = loadClientAccessStore();
-      freshStore.buyerUsage[codeStr] = 0;
-      saveClientAccessStore(freshStore);
-      $('adminMsg').textContent = '✓ ' + maskAccessCode(codeStr) + ' ၏ အသုံးပြုမှုကို 0/2 သို့ ပြန်လည်သတ်မှတ်ပြီးပါပြီ။';
-      refreshAdminCodesList();
-    };
-    row.appendChild(resetBtn);
-    listEl.appendChild(row);
-  });
+  const infoP = document.createElement('p');
+  infoP.style.fontSize = '0.82rem';
+  infoP.style.marginTop = '8px';
+  infoP.textContent = '✓ Google Sheet ("DASSY Access Codes") နှင့် ချိတ်ဆက်ပြီးဖြစ်ပါသည်။ Code အသစ်ထည့်ခြင်း၊ အကြိမ်အရေအတွက် Reset လုပ်ခြင်းနှင့် ရလဒ်မှတ်တမ်း ("Results" tab) ကြည့်ရှုခြင်းများကို Google Sheet ထဲတွင် တိုက်ရိုက်စီမံနိုင်ပါသည်။';
+  listEl.appendChild(infoP);
 }
 
 if ($('toggleAdminPanelBtn')) {
@@ -2339,30 +2212,6 @@ if ($('toggleAdminPanelBtn')) {
     const willOpen = d.classList.contains('hide');
     d.classList.toggle('hide', !willOpen);
     if (willOpen) refreshAdminCodesList();
-  };
-}
-
-if ($('addBuyerCodeBtn')) {
-  $('addBuyerCodeBtn').onclick = () => {
-    if (!currentSession || currentSession.role !== 'admin') return;
-    const inp = $('newBuyerCodeInput');
-    const val = (inp.value || '').trim();
-    const msgEl = $('adminMsg');
-    if (val.length < 4) { msgEl.textContent = 'Buyer Access Code သည် အနည်းဆုံး စာလုံး (၄) လုံး ရှိရပါမည်။'; return; }
-    if (ADMIN_ACCESS_CODES.includes(val)) {
-      msgEl.textContent = 'Creator/Admin Code နှင့် တူညီသော Buyer Code ထည့်၍ မရပါ။';
-      return;
-    }
-    const st = loadClientAccessStore();
-    if (getAllBuyerCodes(st).includes(val)) {
-      msgEl.textContent = 'ဤ Buyer Code သည် စာရင်းထဲတွင် ရှိပြီးသား ဖြစ်ပါသည်။';
-      return;
-    }
-    st.customBuyerCodes.push(val);
-    saveClientAccessStore(st);
-    inp.value = '';
-    msgEl.textContent = '✓ Buyer Code (' + maskAccessCode(val) + ') ကို ထည့်သွင်းပြီးပါပြီ။';
-    refreshAdminCodesList();
   };
 }
 
@@ -2377,65 +2226,66 @@ if ($('logoutSessionBtn')) {
   };
 }
 
-function tryUnlock() {
+let isUnlocking = false;
+async function tryUnlock() {
+  if (isUnlocking) return;
   const v = $('pwInput').value.trim();
   const errEl = $('pwErr');
+  const btn = $('pwBtn');
   errEl.style.color = '#e27d79';
   if (!v) {
     errEl.textContent = 'Access Code ကို ထည့်သွင်းပါ။';
     return;
   }
 
-  // 1. Check Creator / Admin Code (Unlimited)
-  if (ADMIN_ACCESS_CODES.map(c => String(c || '').trim()).includes(v)) {
-    currentSession = {
-      authenticated: true,
-      role: 'admin',
-      code: v,
-      usesUsed: 0,
-      maxUses: null,
-      remainingUses: null,
-      expiresAt: Date.now() + SESSION_TTL_MS,
-      moduleRetries: defaultModuleRetries(),
-      maxModuleRetries: null,
-      completed: false
-    };
-    saveClientSession(currentSession);
-    errEl.textContent = '';
-    resetAssessmentForNewRun();
-    updateSessionUI();
-    show('gate');
-    return;
+  isUnlocking = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Access Code စစ်ဆေးနေပါသည်...';
   }
+  errEl.textContent = '';
 
-  // 2. Check Buyer Access Codes (2-Use Limit tracked in localStorage)
-  const st = loadClientAccessStore();
-  const validBuyers = getAllBuyerCodes(st);
-  if (validBuyers.includes(v)) {
-    const used = Number(st.buyerUsage[v] || 0);
-    if (used >= BUYER_MAX_USES) {
-      errEl.textContent = 'ဤ Access Code ကို အများဆုံး (၂) ကြိမ် အသုံးပြုပြီးဖြစ်ပါသဖြင့် ထပ်မံဝင်ရောက်ခွင့် ပိတ်သွားပါပြီ။';
-      const g = document.querySelector('#pwgate .glass');
-      g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
-      $('pwInput').select();
-      return;
+  let res = null;
+  try {
+    res = await verifyCodeWithSheet(v);
+  } catch (e) {
+    errEl.textContent = 'ချိတ်ဆက်မှု မအောင်မြင်ပါ။ အင်တာနက်လိုင်း စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။';
+    isUnlocking = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'စစ်ဆေးလွှာ ဖွင့်လှစ်မည်';
     }
+    return;
+  }
 
-    const nextUsed = used + 1;
-    st.buyerUsage[v] = nextUsed;
-    saveClientAccessStore(st);
+  isUnlocking = false;
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'စစ်ဆေးလွှာ ဖွင့်လှစ်မည်';
+  }
+
+  if (res && res.ok) {
+    const isAdmin = res.role === 'admin';
+    const maxUses = isAdmin
+      ? null
+      : (res.maxUses === null || res.maxUses === undefined || res.maxUses === 'unlimited' ? BUYER_MAX_USES : Number(res.maxUses));
+    const usesUsed = isAdmin ? 0 : Number(res.used || 1);
+    const remainingUses = isAdmin
+      ? null
+      : (res.remainingUses === null || res.remainingUses === undefined ? Math.max(0, maxUses - usesUsed) : Number(res.remainingUses));
 
     currentSession = {
       authenticated: true,
-      role: 'buyer',
+      role: isAdmin ? 'admin' : 'buyer',
       code: v,
-      usesUsed: nextUsed,
-      maxUses: BUYER_MAX_USES,
-      remainingUses: Math.max(0, BUYER_MAX_USES - nextUsed),
+      usesUsed: usesUsed,
+      maxUses: maxUses,
+      remainingUses: remainingUses,
       expiresAt: Date.now() + SESSION_TTL_MS,
       moduleRetries: defaultModuleRetries(),
-      maxModuleRetries: MODULE_MAX_RETRIES,
-      completed: false
+      maxModuleRetries: isAdmin ? null : MODULE_MAX_RETRIES,
+      completed: false,
+      resultSyncedToSheet: false
     };
     saveClientSession(currentSession);
     errEl.textContent = '';
@@ -2445,8 +2295,14 @@ function tryUnlock() {
     return;
   }
 
-  // 3. Invalid Code
-  errEl.textContent = 'Access Code မှားယွင်းနေပါသည်။ ပြန်လည်စစ်ဆေးပါ။';
+  if (res && res.error === 'LIMIT_REACHED') {
+    const maxN = Number(res.maxUses || BUYER_MAX_USES);
+    errEl.textContent = 'ဤ Access Code ကို အများဆုံး (' + my(maxN) + ') ကြိမ် အသုံးပြုပြီးဖြစ်ပါသဖြင့် ထပ်မံဝင်ရောက်ခွင့် ပိတ်သွားပါပြီ။';
+  } else if (res && res.error === 'DISABLED') {
+    errEl.textContent = 'ဤ Access Code ကို ပိတ်ထားပါသည်။ စီမံသူထံ ဆက်သွယ်ပါ။';
+  } else {
+    errEl.textContent = 'Access Code မှားယွင်းနေပါသည်။ ပြန်လည်စစ်ဆေးပါ။';
+  }
   const g = document.querySelector('#pwgate .glass');
   g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
   $('pwInput').select();
@@ -2455,10 +2311,33 @@ $('pwBtn').onclick = tryUnlock;
 $('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
 
 // ===== DISCLAIMER & INTRO =====
-$('agree').onchange = e => { if (e.target.checked) setTimeout(() => { show('intro'); introStart(); }, 900); };
-const dummy = document.createElement('span');
-function introStart() { $('introNext').disabled = true; playClip(INTRO_AUDIO_SRC, $('waveI'), dummy, () => { $('introNext').disabled = false; }); }
-$('introNext').onclick = () => { if (clip) return; show('kokRules'); };
+$('agree').onchange = e => {
+  if (e.target.checked) {
+    if (clipAudioEl && INTRO_AUDIO_SRC) {
+      try { clipAudioEl.src = INTRO_AUDIO_SRC; clipAudioEl.load(); } catch (err) {}
+    }
+    setTimeout(() => { show('intro'); introStart(); }, 900);
+  }
+};
+const introPlayBtnEl = $('introPlayBtn');
+function introStart(manualTap) {
+  const targetBtn = introPlayBtnEl || document.createElement('span');
+  if (!manualTap) $('introNext').disabled = true;
+  playClip(
+    INTRO_AUDIO_SRC,
+    $('waveI'),
+    targetBtn,
+    () => { $('introNext').disabled = false; },
+    () => { $('introNext').disabled = false; }
+  );
+}
+if (introPlayBtnEl) {
+  introPlayBtnEl.onclick = () => {
+    if (clip) { clip.stop(); return; }
+    introStart(true);
+  };
+}
+$('introNext').onclick = () => { if (clip) clip.stop(); show('kokRules'); };
 $('kokRulesNext').onclick = () => { show('kok'); kRender(); };
 
 // ===== STAGE 3: SUBCONSCIOUS IMAGERY TEST =====
@@ -3184,12 +3063,86 @@ function captureCurrentModule() {
   return false;
 }
 
+function syncAssessmentResultToSheet() {
+  if (!GOOGLE_SHEET_API_URL || !currentSession || !currentSession.authenticated) return;
+  if (currentSession.resultSyncedToSheet) return;
+  try {
+    let state = {};
+    let masterTest = {};
+    try { state = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}'); } catch (e) {}
+    try { masterTest = JSON.parse(localStorage.getItem('DASSY_MASTER_TEST') || '{}'); } catch (e) {}
+    const mods = (state && state.modules) || {};
+    const p1 = mods.part1 || {};
+    const p2 = mods.part2 || {};
+    const p3 = mods.part3 || masterTest.part3 || {};
+    const p4 = mods.part4 || {};
+    const p5 = mods.part5 || {};
+    const p6 = mods.part6 || {};
+    const pLedger = mods.partLedger || {};
+    const pMirror = mods.partMirror || {};
+    const pTrigger = mods.partTrigger || {};
+
+    const m1 = p1.dominant || (modResultsData[0] && modResultsData[0].dominant) || '';
+    const m2 = (Array.isArray(p2.selectedCards) && p2.selectedCards.length ? p2.selectedCards.join(', ') : '') + (p2.dominantWound ? ' | ' + p2.dominantWound : '');
+    const m3 = p3.title || (modResultsData[2] && modResultsData[2].dominant) || '';
+    const m4 = p4.dominant || (modResultsData[3] && modResultsData[3].dominant) || '';
+    const m5 = p5.dominant || (modResultsData[5] && modResultsData[5].dominant) || '';
+    const m6 = p6.dominant || (modResultsData[8] && modResultsData[8].dominant) || '';
+    const ledger = pLedger.anchorTitle || '';
+    const mirror = (typeof pMirror.alignmentPct === 'number' ? pMirror.alignmentPct + '% · ' : '') + (pMirror.profileTitle || '');
+    const trigger = pTrigger.profileTitle || '';
+
+    const summaryObj = {
+      code: currentSession.code || '',
+      role: currentSession.role || 'buyer',
+      completedAt: new Date().toISOString(),
+      m1: { dominant: m1, secondary: p1.secondary || '', totals: p1.totals || null },
+      m2: { selectedCards: p2.selectedCards || [], dominantWound: p2.dominantWound || '' },
+      m3: { title: m3, scores: p3.scores || null },
+      m4: { dominant: m4, totals: p4.totals || null },
+      ledger: { anchorTitle: ledger, sacrificedTitle: pLedger.sacrificedTitle || '', scores: pLedger.scores || null },
+      m5: { dominant: m5, totals: p5.totals || null },
+      mirror: { alignmentPct: pMirror.alignmentPct, profileTitle: pMirror.profileTitle || '', frictionZoneLabel: pMirror.frictionZoneLabel || '' },
+      trigger: { profileTitle: trigger, avgX: pTrigger.avgX, avgY: pTrigger.avgY },
+      m6: { dominant: m6, totals: p6.totals || null }
+    };
+
+    const payload = {
+      action: 'save_result',
+      code: currentSession.code || '',
+      role: currentSession.role || 'buyer',
+      m1: m1,
+      m2: m2,
+      m3: m3,
+      m4: m4,
+      m5: m5,
+      m6: m6,
+      ledger: ledger,
+      mirror: mirror,
+      trigger: trigger,
+      summary_json: JSON.stringify(summaryObj)
+    };
+
+    currentSession.resultSyncedToSheet = true;
+    saveClientSession(currentSession);
+
+    fetch(GOOGLE_SHEET_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 function markAssessmentCompletedLocally() {
   if (!currentSession || !currentSession.authenticated) return;
   if (!currentSession.completed) {
     currentSession.completed = true;
     saveClientSession(currentSession);
     updateSessionUI();
+    syncAssessmentResultToSheet();
     if ($('dash').classList.contains('on')) renderDashboard();
   }
 }
@@ -3481,6 +3434,21 @@ function buildFinalReportData() {
     ? '• Double Mirror ကိုက်ညီမှု (' + my(alignmentPct) + '%) မြင့်မားတာကြောင့် အပြင်ပန်းနဲ့ စိတ်ထဲက ခံစားချက် တော်တော်နီးစပ်သူ ဖြစ်ပါတယ်။ ဒါပေမဲ့ "' + frictionZone + '" အခြေအနေမှာတော့ နည်းနည်းဟန်ဆောင်ထိန်းချုပ်မိတတ်လို့ ယုံကြည်ရသူဆီ ပွင့်ပွင့်လင်းလင်း ပြောပြကြည့်ပါ။'
     : '• "' + frictionZone + '" အခြေအနေမှာ လူရှေ့ပြုမူပုံနဲ့ စိတ်ထဲက အမှန်တရား ကွာဟနေပါတယ် (ကိုက်ညီမှု ' + my(alignmentPct) + '% · ပျမ်းမျှ ' + avgLatencySec + 's)။ အားနာလို့ ဟန်ဆောင်ပြုံးပြမယ့်အစား ကိုယ်တကယ်ခံစားရတဲ့အတိုင်း တည်တည်ငြိမ်ငြိမ် ပြောပြတဲ့ အလေ့အကျင့်ကို တစ်နေ့ ၁ ကြိမ် လုပ်ကြည့်ပါ။';
 
+  const fmtRatio = (obj, pairs) => {
+    if (!obj || typeof obj !== 'object') return '';
+    const tot = pairs.reduce((s, p) => s + Number(obj[p[0]] || 0), 0);
+    if (tot <= 0) return '';
+    return '\nရွေးချယ်မှု အချိုးအစား: ' + pairs.map(p => {
+      const v = Number(obj[p[0]] || 0);
+      const vStr = Number.isInteger(v) ? my(v) : my(v.toFixed(1));
+      return p[1] + ' ' + my(Math.round((v / tot) * 100)) + '% (' + vStr + ')';
+    }).join(' · ');
+  };
+  const m1ScoreRatioLine = fmtRatio(p1.totals, [['Guard', 'Guard'], ['Pull', 'Pull'], ['Storm', 'Storm'], ['Void', 'Void']]);
+  const m4ScoreRatioLine = fmtRatio(p4.totals, [['Rationalization', 'Rationalization'], ['Catastrophizing', 'Catastrophizing'], ['Confirmation', 'Confirmation'], ['Balanced', 'Balanced']]);
+  const m5ScoreRatioLine = fmtRatio(p5.totals, [['Accommodator', 'Accommodator'], ['Withdrawer', 'Withdrawer'], ['Fortress', 'Fortress']]);
+  const m6ScoreRatioLine = fmtRatio(p6.totals, [['Overdrive', 'Overdrive'], ['Shutdown', 'Shutdown'], ['Regulated', 'Regulated']]);
+
   const page1Sections = [
     {
       heading: 'ပေါင်းချုပ် ခွဲခြမ်းစိတ်ဖြာချက်',
@@ -3488,7 +3456,7 @@ function buildFinalReportData() {
     },
     {
       heading: 'Module 1 · စိတ်ခြေရင်း အခြေခံဖွဲ့စည်းပုံ',
-      body: 'အဓိကပုံစံ: ' + m1Info.title + (m1Sec ? ' (ဒုတိယ: ' + m1Sec + ')' : '') + '\n' + m1Info.summary
+      body: 'အဓိကပုံစံ: ' + m1Info.title + (m1Sec ? ' (ဒုတိယ: ' + m1Sec + ')' : '') + m1ScoreRatioLine + '\n' + m1Info.summary
     },
     {
       heading: 'Module 2 · အရိပ်စွမ်းအားနှင့် ကန့်သတ်ယုံကြည်ချက်များ',
@@ -3500,7 +3468,7 @@ function buildFinalReportData() {
     },
     {
       heading: 'Module 4 · စိတ်ရင်း အခြေခံဖွဲ့စည်းပုံနှင့် ကိုယ်ပိုင်တန်ဖိုး',
-      body: 'အဓိက ပုံစံ: ' + m4Info.tag + '\n' + m4Info.summary
+      body: 'အဓိက ပုံစံ: ' + m4Info.tag + m4ScoreRatioLine + '\n' + m4Info.summary
     },
     {
       heading: 'Life Ledger · ဘဝတန်ဖိုး ၁၀၀ မှတ် ခွဲဝေမှုနှင့် ရွေးချယ်မှု',
@@ -3508,7 +3476,7 @@ function buildFinalReportData() {
     },
     {
       heading: 'Module 5 · သြဇာအာဏာနှင့် နယ်နိမိတ် ထိခိုက်လွယ်မှု',
-      body: 'အဓိက နယ်နိမိတ် ပုံစံ: ' + m5Info.tag + '\n' + m5Info.summary
+      body: 'အဓိက နယ်နိမိတ် ပုံစံ: ' + m5Info.tag + m5ScoreRatioLine + '\n' + m5Info.summary
     },
     {
       heading: 'Double Mirror & 2D Trigger Map · စစ်မှန်မှုနှင့် စိတ်တုံ့ပြန်ပုံ မြေပုံ',
@@ -3516,7 +3484,7 @@ function buildFinalReportData() {
     },
     {
       heading: 'Module 6 · အာရုံကြောစနစ် ဖိစီးမှုခံနိုင်ရည်နှင့် Burnout',
-      body: 'Stress & Burnout Profile: ' + m6Info.tag + '\n' + m6Info.summary
+      body: 'Stress & Burnout Profile: ' + m6Info.tag + m6ScoreRatioLine + '\n' + m6Info.summary
     }
   ];
 
@@ -3785,8 +3753,10 @@ function resetAssessmentForNewRun() {
   syncAllRetryButtonsUI();
 }
 
+let isStartingFreshRun = false;
 if ($('startFreshRunBtn')) {
-  $('startFreshRunBtn').onclick = () => {
+  $('startFreshRunBtn').onclick = async () => {
+    if (isStartingFreshRun) return;
     if (!currentSession || !currentSession.authenticated || currentSession.expiresAt <= Date.now()) {
       currentSession = { authenticated: false };
       saveClientSession(null);
@@ -3795,6 +3765,7 @@ if ($('startFreshRunBtn')) {
     }
     if (currentSession.role === 'admin') {
       currentSession.completed = false;
+      currentSession.resultSyncedToSheet = false;
       currentSession.moduleRetries = defaultModuleRetries();
       currentSession.expiresAt = Date.now() + SESSION_TTL_MS;
       saveClientSession(currentSession);
@@ -3804,11 +3775,9 @@ if ($('startFreshRunBtn')) {
       return;
     }
 
-    const st = loadClientAccessStore();
     const codeKey = currentSession.code;
-    const used = codeKey ? Number(st.buyerUsage[codeKey] || currentSession.usesUsed || 0) : BUYER_MAX_USES;
-    if (!codeKey || used >= BUYER_MAX_USES) {
-      currentSession.usesUsed = used;
+    const maxLocal = Number(currentSession.maxUses || BUYER_MAX_USES);
+    if (!codeKey || Number(currentSession.usesUsed || 0) >= maxLocal) {
       currentSession.remainingUses = 0;
       saveClientSession(currentSession);
       updateSessionUI();
@@ -3816,13 +3785,46 @@ if ($('startFreshRunBtn')) {
       return;
     }
 
-    const nextUsed = used + 1;
-    st.buyerUsage[codeKey] = nextUsed;
-    saveClientAccessStore(st);
+    const freshBtn = $('startFreshRunBtn');
+    const qBox = $('dashQuotaNotice');
+    isStartingFreshRun = true;
+    if (freshBtn) {
+      freshBtn.disabled = true;
+      freshBtn.textContent = 'ခွင့်ပြုချက် စစ်ဆေးနေပါသည်...';
+    }
 
-    currentSession.usesUsed = nextUsed;
-    currentSession.remainingUses = Math.max(0, BUYER_MAX_USES - nextUsed);
+    let res = null;
+    try {
+      res = await verifyCodeWithSheet(codeKey);
+    } catch (e) {
+      isStartingFreshRun = false;
+      updateFinalReportQuotaUI();
+      if (qBox) {
+        qBox.className = 'quota-notice';
+        qBox.textContent = '⚠️ အင်တာနက်လိုင်း မချိတ်ဆက်နိုင်သဖြင့် စစ်ဆေးမှုအသစ် စတင်၍ မရသေးပါ။ လိုင်းပြန်စစ်ပြီး ထပ်မံကြိုးစားပါ။';
+      }
+      return;
+    }
+    isStartingFreshRun = false;
+
+    if (!res || !res.ok) {
+      currentSession.usesUsed = Number((res && res.maxUses) || maxLocal);
+      currentSession.remainingUses = 0;
+      saveClientSession(currentSession);
+      updateSessionUI();
+      updateFinalReportQuotaUI();
+      return;
+    }
+
+    const maxU = res.maxUses === null || res.maxUses === undefined || res.maxUses === 'unlimited' ? BUYER_MAX_USES : Number(res.maxUses);
+    const usedU = Number(res.used || (Number(currentSession.usesUsed || 1) + 1));
+    const remU = res.remainingUses === null || res.remainingUses === undefined ? Math.max(0, maxU - usedU) : Number(res.remainingUses);
+
+    currentSession.usesUsed = usedU;
+    currentSession.maxUses = maxU;
+    currentSession.remainingUses = remU;
     currentSession.completed = false;
+    currentSession.resultSyncedToSheet = false;
     currentSession.moduleRetries = defaultModuleRetries();
     currentSession.expiresAt = Date.now() + SESSION_TTL_MS;
     saveClientSession(currentSession);
@@ -4459,7 +4461,11 @@ function calculateAndDisplayResults(){
   const p1Arch = ARCHETYPE_DETAILED[p1DomKey] || dom;
   const p2Arch = ARCHETYPE_DETAILED[p2DomKey] || dom;
   const p3Arch = ARCHETYPE_DETAILED[p3DomKey] || dom;
-  lastResultData = { dom, sec, p1Arch, p2Arch, p3Arch, p1DomKey, p2DomKey, p3DomKey, totals };
+  const totalSum = Math.max(1, totals.Guard + totals.Pull + totals.Storm + totals.Void);
+  const ratioSummaryText = ['Guard', 'Pull', 'Storm', 'Void']
+    .map(k => `${k} ${toMy(Math.round((totals[k] / totalSum) * 100))}% (${toMy(totals[k])})`)
+    .join(' · ');
+  lastResultData = { dom, sec, p1Arch, p2Arch, p3Arch, p1DomKey, p2DomKey, p3DomKey, totals, ratioSummaryText };
 
   const display = $('m1_resultsDisplay');
   display.innerHTML = `
@@ -4467,6 +4473,7 @@ function calculateAndDisplayResults(){
     <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(143,36,40,.14);">
       <span class="arch-tag">အဓိက ပုံစံ (Dominant Subconscious Architecture)</span>
       <h2 style="font-size:1.4rem; color:var(--gold); margin:8px 0;">${dom.title}</h2>
+      <div style="font-size:0.84rem; color:var(--gold); font-family:var(--mono); margin-bottom:12px; padding:8px 12px; border-radius:8px; background:rgba(201,174,114,0.08); border:1px solid rgba(201,174,114,0.28);">ရမှတ် အချိုးအစား: ${ratioSummaryText}</div>
       <p style="font-size:0.98rem; line-height:1.85; margin-bottom:14px;"><b>ခြုံငုံသုံးသပ်ချက်:</b> ${dom.overallSummary}</p>
     </div>
 
@@ -4512,10 +4519,10 @@ function calculateAndDisplayResults(){
    ===================================================== */
 $('m1_dlPngBtn').addEventListener('click', () => {
   if (!lastResultData) return;
-  const { dom, sec, p1Arch, p2Arch, p3Arch } = lastResultData;
+  const { dom, sec, p1Arch, p2Arch, p3Arch, ratioSummaryText } = lastResultData;
   const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
   const sections = [
-    { heading: `အဓိက ပုံစံ · ${dom.title}`, body: `ခြုံငုံသုံးသပ်ချက်: ${dom.overallSummary}` },
+    { heading: `အဓိက ပုံစံ · ${dom.title}`, body: (ratioSummaryText ? `ရမှတ် အချိုးအစား: ${ratioSummaryText}\n` : '') + `ခြုံငုံသုံးသပ်ချက်: ${dom.overallSummary}` },
     { heading: '၁။ အပိုင်း (၁) · သင်္ကေတ ခရီးစဉ် သုံးသပ်ချက်', body: (p1Arch || dom).part1Text },
     { heading: '၂။ အပိုင်း (၂) · အပြုအမူဆိုင်ရာသုံးသပ်ချက်', body: (p2Arch || dom).part2Text },
     { heading: '၃။ အပိုင်း (၃) · အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်', body: (p3Arch || dom).part3Text },
@@ -6009,13 +6016,22 @@ function calculateAndShowResults(){
     }
   };
 
+  const toMyM4 = n => String(n).replace(/\d/g, d => '၀၁၂၃၄၅၆၇၈၉'[d]);
+  const totalM4 = Math.max(0.5, totals.Rationalization + totals.Catastrophizing + totals.Confirmation + totals.Balanced);
+  const ratioSummaryText = ['Rationalization', 'Catastrophizing', 'Confirmation', 'Balanced'].map(k => {
+    const v = totals[k];
+    const vStr = Number.isInteger(v) ? toMyM4(v) : toMyM4(v.toFixed(1));
+    return `${k} ${toMyM4(Math.round((v / totalM4) * 100))}% (${vStr})`;
+  }).join(' · ');
+
   const p = profiles[dom] || profiles.Rationalization;
-  lastPart4Profile = p;
+  lastPart4Profile = { ...p, ratioSummaryText };
 
   $('m4_resultsContent').innerHTML = `
     <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(143,36,40,.14);">
       <span class="arch-tag">အဓိက ပုံစံ</span>
       <h2 style="color:var(--gold); margin:6px 0;">${p.tag}</h2>
+      <div style="font-size:0.84rem; color:var(--gold); font-family:var(--mono); margin-bottom:10px; padding:8px 12px; border-radius:8px; background:rgba(201,174,114,0.08); border:1px solid rgba(201,174,114,0.28);">ရမှတ် အချိုးအစား: ${ratioSummaryText}</div>
       <p style="font-size:0.95rem; line-height:1.8; color:var(--text);">${p.summary}</p>
     </div>
 
@@ -6049,7 +6065,7 @@ $('m4_dlPngBtn').addEventListener('click', () => {
 
   const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
   const sections = [
-    { heading: `အဓိက ပုံစံ · ${p.tag}`, body: p.summary },
+    { heading: `အဓိက ပုံစံ · ${p.tag}`, body: (p.ratioSummaryText ? `ရမှတ် အချိုးအစား: ${p.ratioSummaryText}\n` : '') + p.summary },
     { heading: 'I. အပိုင်း (၁) - မသိစိတ်ပုံစံနှင့် တန်ဖိုး စံနှုန်း', body: p.p1 },
     { heading: 'II. အပိုင်း (၂) - အပြုအမူဆိုင်ရာ အချက်အလက်', body: p.p2 },
     { heading: 'III. အပိုင်း (၃) - အကျပ်အတည်း ဆုံးဖြတ်ချက်', body: p.p3 }
@@ -6497,9 +6513,17 @@ function calculateAndShowResults(){
     Withdrawer: `အဓိက "${p.tag}" ပုံစံအပြင် ဖိအားလွန်ကဲလာသည့်အခါ တိုက်ရိုက် မရင်ဆိုင်ဘဲ တိတ်ဆိတ်စွာ ရှောင်ထွက်သွားလိုသည့် (${secProfile.tag}) မသိစိတ် အလေ့အထတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေသည်ကို တွေ့ရပါသည်။`,
     Fortress: `အဓိက "${p.tag}" ပုံစံအပြင် ကိုယ်ပိုင်နယ်နိမိတ်နှင့် ရပိုင်ခွင့်ကို ကျူးကျော်လာပါက တင်းကျပ်ပြတ်သားစွာ တားမြစ်ကာကွယ်လိုသည့် (${secProfile.tag}) မသိစိတ် တုံ့ပြန်မှုတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေသည်ကို တွေ့ရပါသည်။`
   };
+  const toMyM5 = n => String(n).replace(/\d/g, d => '၀၁၂၃၄၅၆၇၈၉'[d]);
+  const totalM5 = Math.max(0.5, totals.Accommodator + totals.Withdrawer + totals.Fortress);
+  const ratioSummaryText = ['Accommodator', 'Withdrawer', 'Fortress'].map(k => {
+    const v = totals[k];
+    const vStr = Number.isInteger(v) ? toMyM5(v) : toMyM5(v.toFixed(1));
+    return `${k} ${toMyM5(Math.round((v / totalM5) * 100))}% (${vStr})`;
+  }).join(' · ');
+
   const dynamicSecondaryText = secondaryDetails[sec] || p.secondaryText;
   const guidanceList = p.guidance || profiles.Accommodator.guidance;
-  lastPart5Report = { p, secProfile, secondaryText: dynamicSecondaryText, guidance: guidanceList };
+  lastPart5Report = { p, secProfile, secondaryText: dynamicSecondaryText, guidance: guidanceList, ratioSummaryText };
 
   try {
     let courseState = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}');
@@ -6524,6 +6548,7 @@ function calculateAndShowResults(){
     <div class="result-card" style="border:1.5px solid var(--gold); background:rgba(143,36,40,.14);">
       <span class="arch-tag">အဓိက နယ်နိမိတ် ပုံစံ</span>
       <h2 style="color:var(--gold); margin:6px 0;">${p.tag}</h2>
+      <div style="font-size:0.84rem; color:var(--gold); font-family:var(--mono); margin-bottom:10px; padding:8px 12px; border-radius:8px; background:rgba(201,174,114,0.08); border:1px solid rgba(201,174,114,0.28);">ရမှတ် အချိုးအစား: ${ratioSummaryText}</div>
       <p style="font-size:0.95rem; line-height:1.8; color:var(--text);">${p.summary}</p>
     </div>
 
@@ -6568,13 +6593,14 @@ $('m5_dlPngBtn').addEventListener('click', () => {
   };
   const secProfile = (lastPart5Report && lastPart5Report.secProfile) || { tag: "ဖိအားကြုံပါက ရှောင်လွှဲပျောက်ကွယ်သူ" };
   const secBody = (lastPart5Report && lastPart5Report.secondaryText) || p.secondaryText;
+  const ratioLineM5 = (lastPart5Report && lastPart5Report.ratioSummaryText) ? `ရမှတ် အချိုးအစား: ${lastPart5Report.ratioSummaryText}\n` : '';
   const guidanceText = (lastPart5Report && Array.isArray(lastPart5Report.guidance))
     ? lastPart5Report.guidance.map(g => `${g.title} ${g.body}`).join('\n')
     : '၁။ ချက်ချင်းမလိုက်ရောဘဲ အချိန်ဆိုင်းသည့် အလေ့အထ ကျင့်သုံးပါ။\n၂။ ရှင်းလင်းပြီး တည်ငြိမ်သော ငြင်းဆန်စကားလုံးများ သုံးစွဲပါ။\n၃။ မိမိကိုယ်ပိုင် တန်ဖိုးနှင့် ဆန္ဒကို ရှေ့တန်းတင်ပါ။';
 
   const font = "'Pyidaungsu', 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', sans-serif";
   const sections = [
-    { heading: `အဓိက နယ်နိမိတ် ပုံစံ · ${p.tag}`, body: p.summary },
+    { heading: `အဓိက နယ်နိမိတ် ပုံစံ · ${p.tag}`, body: ratioLineM5 + p.summary },
     { heading: 'I. အပိုင်း (၁) - မသိစိတ်ခရီးစဉ် သုံးသပ်ချက်', body: p.p1 },
     { heading: 'II. အပိုင်း (၂) - အပြုအမူဆိုင်ရာ စိစစ်ချက်', body: p.p2 },
     { heading: 'III. အပိုင်း (၃) - အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်', body: p.p3 },
@@ -7019,9 +7045,17 @@ function calculateAndShowResults(){
     Shutdown: `အဓိက "${p.tag}" ပုံစံအပြင် အလွန်အမင်း ဖိအားပိလာသည့်အခါ ဆက်လက် မရင်ဆိုင်နိုင်တော့ဘဲ ရပ်တန့်ရှောင်ထွက်သွားလိုသည့် (${secProfile.tag}) မသိစိတ် တုံ့ပြန်မှုတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေသည်ကို တွေ့ရပါသည်။`,
     Regulated: `အဓိက "${p.tag}" ပုံစံအပြင် အချို့အခြေအနေများတွင် မိမိစွမ်းအင်ကို ပြန်လည်စိစစ်၍ မျှတစွာ ထိန်းကျောင်းလိုသည့် (${secProfile.tag}) မသိစိတ် အလေ့အထတစ်ခုလည်း ဒုတိယအနီးစပ်ဆုံး ပါဝင်နေသည်ကို တွေ့ရပါသည်။`
   };
+  const toMyM6 = n => String(n).replace(/\d/g, d => '၀၁၂၃၄၅၆၇၈၉'[d]);
+  const totalM6 = Math.max(0.5, totals.Overdrive + totals.Shutdown + totals.Regulated);
+  const ratioSummaryText = ['Overdrive', 'Shutdown', 'Regulated'].map(k => {
+    const v = totals[k];
+    const vStr = Number.isInteger(v) ? toMyM6(v) : toMyM6(v.toFixed(1));
+    return `${k} ${toMyM6(Math.round((v / totalM6) * 100))}% (${vStr})`;
+  }).join(' · ');
+
   const dynamicSecondaryText = secondaryDetails[sec] || p.secondaryText;
   const roadmapList = p.roadmap || profiles.Overdrive.roadmap;
-  lastReportData = { p, secProfile, secondaryText: dynamicSecondaryText, roadmap: roadmapList, totals };
+  lastReportData = { p, secProfile, secondaryText: dynamicSecondaryText, roadmap: roadmapList, totals, ratioSummaryText };
 
   try {
     let courseState = JSON.parse(localStorage.getItem('DASSY_MASTER_COURSE_STATE') || '{}');
@@ -7046,6 +7080,7 @@ function calculateAndShowResults(){
     <div class="m6_result-card" style="border:1.5px solid var(--gold); background:rgba(143,36,40,.14);">
       <span class="arch-tag">အဓိက စွမ်းအင်နှင့် ဖိစီးမှု ပုံစံ (Dominant Stress & Burnout Profile)</span>
       <h2 style="color:var(--gold); margin:6px 0;">${p.tag}</h2>
+      <div style="font-size:0.84rem; color:var(--gold); font-family:var(--mono); margin-bottom:10px; padding:8px 12px; border-radius:8px; background:rgba(201,174,114,0.08); border:1px solid rgba(201,174,114,0.28);">ရမှတ် အချိုးအစား: ${ratioSummaryText}</div>
       <p style="font-size:0.95rem; line-height:1.8; color:var(--text);">${p.summary}</p>
     </div>
 
@@ -7078,14 +7113,14 @@ function calculateAndShowResults(){
 
 $('m6_downloadPngBtn').addEventListener('click', () => {
   if(!lastReportData) calculateAndShowResults();
-  const { p, secProfile, secondaryText, roadmap } = lastReportData;
+  const { p, secProfile, secondaryText, roadmap, ratioSummaryText } = lastReportData;
   const secBody = secondaryText || p.secondaryText;
   const roadmapBody = Array.isArray(roadmap)
     ? roadmap.map(r => `${r.title} ${r.body}`).join('\n\n')
     : "အဆင့် ၁: အာရုံကြောစနစ် ပြန်လည်တည်ငြိမ်စေခြင်း - စိတ်ဖိစီးမှု မြင့်တက်လာပါက ခန္ဓာကိုယ်ကို အနားပေးရန်အတွက် တိုတောင်းသော အသက်ရှူလေ့ကျင့်ခန်းများ ပြုလုပ်ပါ။ အနားယူခြင်းသည် အချိန်ဖြုန်းခြင်း မဟုတ်ဘဲ ရေရှည်အတွက် စွမ်းအင်ဖြည့်တင်းခြင်းဖြစ်ကြောင်း လက်ခံပါ။\n\nအဆင့် ၂: စွမ်းအင် ခွဲဝေသုံးစွဲခြင်း - တစ်နေ့တာ လုပ်ဆောင်ရမည့် တာဝန်များကို အရေးကြီးအလိုက် ဦးစားပေး ခွဲခြားပါ။ မိမိ၏ စွမ်းအင် ကန့်သတ်ချက်ထက် ပိုမို၍ အတင်းအကျပ် တွန်းအားပေး လုပ်ဆောင်ခြင်းမှ ရှောင်ကြဉ်ပါ။\n\nအဆင့် ၃: ရေရှည် ခိုင်မာသော စည်းနိမိတ် ချမှတ်ခြင်း - အလုပ်လုပ်ချိန်နှင့် အနားယူချိန်ကြားတွင် ပြတ်သားသော နယ်နိမိတ်ကို ချမှတ်ပါ။ ပိတ်ရက်များနှင့် အနားယူချိန်များတွင် အလုပ်နှင့် ပတ်သက်သော စိုးရိမ်မှုများကို ဘေးဖယ်ထားသည့် အလေ့အထကို ကျင့်သုံးပါ။";
   const font = "'Pyidaungsu','Noto Sans Myanmar','Padauk','Myanmar Text',sans-serif";
   const blocks = [
-    { h: `အဓိက ပုံစံ · ${p.tag}`, b: p.summary },
+    { h: `အဓိက ပုံစံ · ${p.tag}`, b: (ratioSummaryText ? `ရမှတ် အချိုးအစား: ${ratioSummaryText}\n` : '') + p.summary },
     { h: "I. အပိုင်း (၁) - မသိစိတ်ခရီးစဉ် သုံးသပ်ချက်", b: p.p1 },
     { h: "II. အပိုင်း (၂) - အပြုအမူဆိုင်ရာ စိစစ်ချက်", b: p.p2 },
     { h: "III. အပိုင်း (၃) - အကျပ်အတည်း ဆုံးဖြတ်ချက် သုံးသပ်ချက်", b: p.p3 },
