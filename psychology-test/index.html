@@ -2030,13 +2030,80 @@ function show(id) { document.querySelectorAll('.stage').forEach(s => s.classList
 const clipAudioEl = $('clipAudio');
 let clip = null;
 let clipGen = 0;
+let preferWavBlobFallback = false;
+const wavBlobUrlCache = new Map();
+const wavBlobInflight = new Map();
+const wavBufferCache = new Map();
+let clipWebAudioCtx = null;
+
+function buildNormalizedWavResult(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  if (bytes.length >= 44) {
+    const isRiff = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+    const isWave = bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45;
+    if (isRiff && isWave) {
+      const cloned = new Uint8Array(bytes);
+      const view = new DataView(cloned.buffer);
+      const audioFmt = view.getUint16(20, true);
+      const channels = view.getUint16(22, true);
+      const sampleRate = view.getUint32(24, true);
+      const byteRate = view.getUint32(28, true);
+      const bitsPerSample = view.getUint16(34, true);
+      if (audioFmt === 1 && channels > 0 && sampleRate > 0 && bitsPerSample > 0) {
+        const expectedByteRate = sampleRate * channels * (bitsPerSample / 8);
+        if (expectedByteRate > 0 && byteRate !== expectedByteRate) {
+          view.setUint32(28, expectedByteRate, true);
+        }
+      }
+      const fixedBuf = cloned.buffer;
+      return {
+        rawBuf: fixedBuf.slice(0),
+        blobUrl: URL.createObjectURL(new Blob([cloned], { type: 'audio/wav' }))
+      };
+    }
+  }
+  return null;
+}
+
+function ensureWavBlobUrl(src) {
+  if (!src) return Promise.resolve(null);
+  if (wavBlobUrlCache.has(src)) return Promise.resolve(wavBlobUrlCache.get(src));
+  if (wavBlobInflight.has(src)) return wavBlobInflight.get(src);
+
+  const p = fetch(src)
+    .then(resp => {
+      if (!resp.ok) throw new Error('HTTP_' + resp.status);
+      return resp.arrayBuffer();
+    })
+    .then(buf => {
+      const res = buildNormalizedWavResult(buf);
+      if (res) {
+        wavBufferCache.set(src, res.rawBuf);
+        wavBlobUrlCache.set(src, res.blobUrl);
+        return res.blobUrl;
+      }
+      wavBlobUrlCache.set(src, null);
+      return null;
+    })
+    .catch(() => null)
+    .finally(() => {
+      wavBlobInflight.delete(src);
+    });
+
+  wavBlobInflight.set(src, p);
+  return p;
+}
+
 function playClip(src, wave, btn, onEnd, onBlocked) {
   if (clip) { clip.stop(); }
   const gen = ++clipGen;
   if (wave) wave.classList.add('play');
   if (btn) btn.textContent = '■ ရပ်မည်';
   let t, settled = false;
+  let activeWebAudioSrc = null;
+  let triedWavFallback = false;
   const idleLabel = (btn && btn.dataset && btn.dataset.idleLabel) || '[ 🔊 ပြန်နားထောင်မည် ]';
+
   const end = (wasBlocked) => {
     if (settled) return;
     settled = true;
@@ -2044,6 +2111,10 @@ function playClip(src, wave, btn, onEnd, onBlocked) {
     if (wave) wave.classList.remove('play');
     if (btn) btn.textContent = wasBlocked ? '[ 🔊 အသံဖိုင် နားထောင်မည် ]' : idleLabel;
     if (clipGen === gen) clip = null;
+    if (activeWebAudioSrc) {
+      try { activeWebAudioSrc.onended = null; activeWebAudioSrc.stop(); } catch (e) {}
+      activeWebAudioSrc = null;
+    }
     if (clipAudioEl) {
       clipAudioEl.onended = null;
       clipAudioEl.onerror = null;
@@ -2053,25 +2124,106 @@ function playClip(src, wave, btn, onEnd, onBlocked) {
     else if (typeof onEnd === 'function') onEnd();
   };
   clip = { stop: () => end(false) };
+
+  const tryWebAudioFallback = () => {
+    const buf = wavBufferCache.get(src);
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!buf || !AC) { end(true); return; }
+    try {
+      if (!clipWebAudioCtx) clipWebAudioCtx = new AC();
+      if (clipWebAudioCtx.state === 'suspended') clipWebAudioCtx.resume().catch(() => {});
+      clipWebAudioCtx.decodeAudioData(buf.slice(0))
+        .then(audioBuf => {
+          if (settled || clipGen !== gen) return;
+          const node = clipWebAudioCtx.createBufferSource();
+          node.buffer = audioBuf;
+          node.connect(clipWebAudioCtx.destination);
+          activeWebAudioSrc = node;
+          node.onended = () => {
+            if (clipGen === gen && !settled) end(false);
+          };
+          node.start(0);
+        })
+        .catch(() => {
+          if (clipGen === gen && !settled) end(true);
+        });
+    } catch (e) {
+      end(true);
+    }
+  };
+
+  const recoverWithWavBlob = () => {
+    if (triedWavFallback || settled || clipGen !== gen) {
+      if (!settled && clipGen === gen) end(true);
+      return;
+    }
+    triedWavFallback = true;
+    preferWavBlobFallback = true;
+    ensureWavBlobUrl(src).then(blobUrl => {
+      if (settled || clipGen !== gen) return;
+      if (!blobUrl || !clipAudioEl) {
+        tryWebAudioFallback();
+        return;
+      }
+      try {
+        clipAudioEl.pause();
+        clipAudioEl.currentTime = 0;
+      } catch (e) {}
+      clipAudioEl.volume = 1;
+      clipAudioEl.muted = false;
+      clipAudioEl.src = blobUrl;
+      try { clipAudioEl.load(); } catch (e) {}
+      clipAudioEl.onended = () => { if (clipGen === gen) end(false); };
+      clipAudioEl.onerror = () => {
+        if (clipGen !== gen || settled) return;
+        tryWebAudioFallback();
+      };
+      const pr2 = clipAudioEl.play();
+      if (pr2 && typeof pr2.then === 'function') {
+        pr2.catch(err => {
+          if (clipGen !== gen || settled) return;
+          if (err && err.name === 'NotAllowedError') end(true);
+          else tryWebAudioFallback();
+        });
+      }
+    });
+  };
+
   if (src && clipAudioEl) {
+    const cachedBlob = preferWavBlobFallback ? wavBlobUrlCache.get(src) : null;
+    if (cachedBlob) triedWavFallback = true;
+    const playSrc = cachedBlob || src;
+
     try {
       clipAudioEl.pause();
       clipAudioEl.currentTime = 0;
     } catch (e) {}
-    if (clipAudioEl.getAttribute('src') !== src) {
-      clipAudioEl.src = src;
+    clipAudioEl.volume = 1;
+    clipAudioEl.muted = false;
+
+    if (clipAudioEl.error || clipAudioEl.getAttribute('src') !== playSrc) {
+      clipAudioEl.src = playSrc;
       try { clipAudioEl.load(); } catch (e) {}
     }
+
     clipAudioEl.onended = () => { if (clipGen === gen) end(false); };
     clipAudioEl.onerror = () => {
-      if (clipGen !== gen) return;
-      t = setTimeout(() => end(true), 800);
+      if (clipGen !== gen || settled) return;
+      if (!triedWavFallback) recoverWithWavBlob();
+      else tryWebAudioFallback();
     };
+
     const pr = clipAudioEl.play();
     if (pr && typeof pr.then === 'function') {
-      pr.catch(() => {
-        if (clipGen !== gen) return;
-        end(true);
+      pr.catch(err => {
+        if (clipGen !== gen || settled) return;
+        if (!triedWavFallback && err && err.name !== 'NotAllowedError') {
+          recoverWithWavBlob();
+        } else if (err && err.name === 'NotAllowedError') {
+          end(true);
+        } else {
+          tryWebAudioFallback();
+        }
       });
     }
   } else {
@@ -2313,6 +2465,9 @@ $('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock
 // ===== DISCLAIMER & INTRO =====
 $('agree').onchange = e => {
   if (e.target.checked) {
+    if (INTRO_AUDIO_SRC) {
+      ensureWavBlobUrl(INTRO_AUDIO_SRC).catch(() => {});
+    }
     if (clipAudioEl && INTRO_AUDIO_SRC) {
       try { clipAudioEl.src = INTRO_AUDIO_SRC; clipAudioEl.load(); } catch (err) {}
     }
@@ -2380,6 +2535,9 @@ const KOK=[
 let ki=0,picks=[],kokRows=[];
 function kRender(){
   const q=KOK[ki];
+  if (preferWavBlobFallback && q && q.audio) {
+    ensureWavBlobUrl(q.audio).catch(() => {});
+  }
   $('kt').textContent=`အဆင့် ${my(ki+1)} / ${my(KOK.length)}`+(q.t?' · '+q.t.split(' — ')[0]:'');
   $('kp').style.width=(ki/KOK.length*100)+'%';
   $('kPlay').textContent='[ 🔊 မေးခွန်း နားထောင်မည် ]';
