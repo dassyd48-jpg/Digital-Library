@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="The Quiet Closure — တိတ်ဆိတ်တဲ့ ပိတ်သိမ်းခြင်း။ လမ်းခွဲပြီးနောက် ကိုယ့်စိတ်ထဲ ဘာတွေဖြစ်နေလဲ၊ ဘယ်လို တုံ့ပြန်တတ်လဲဆိုတာ ကိုယ်တိုင် အေးဆေးစွာ စမ်းသပ်နိုင်မယ့် သီးသန့် စစ်ဆေးလွှာ">
+<title>The Quiet Closure — တိတ်ဆိတ်တဲ့ ပိတ်သိမ်းခြင်း</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Theme C · Misty Forest & Oat (Immersive Dark Glass · Unisex) */
+  --bg: #101B1A;
+  --bg2: #0B1413;
+  --surface: #142321;
+  --surface2: #1B2F2C;
+  --oat: #D4B895;
+  --oat-bright: #EAD6B9;
+  --silver: #C8D6D1;
+  --seafoam: #86B5A8;
+  --pine: #2B4E47;
+  --clay: #C98B83;
+  --clay-bright: #E5ADA5;
+  --sky: #8FAEC2;
+  --text: #EAF0ED;
+  --muted: rgba(200, 214, 209, 0.72);
+  --hairline: rgba(200, 214, 209, 0.22);
+  --font: 'Noto Sans Myanmar', 'Pyidaungsu', 'Padauk', 'Myanmar Text', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { min-height: 100%; }
+html { font-size: 15px; }
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.85;
+  overflow-x: hidden;
+  background-color: var(--bg);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+/* Smooth fixed atmospheric backdrop */
+.backdrop {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(960px 620px at 14% -8%, rgba(52, 98, 89, 0.44), transparent 62%),
+    radial-gradient(880px 680px at 96% 108%, rgba(212, 184, 149, 0.16), transparent 58%),
+    repeating-linear-gradient(0deg, rgba(200,214,209,0.015) 0px, rgba(200,214,209,0.015) 1px, transparent 1px, transparent 3px),
+    linear-gradient(165deg, #132220 0%, #101B1A 52%, #0B1413 100%);
+}
+
+/* Ambient floating forest orbs */
+.orb {
+  position: fixed; border-radius: 50%; filter: blur(92px);
+  pointer-events: none; z-index: 0;
+  animation: mistDrift 24s ease-in-out infinite alternate;
+}
+.orb.a { width: 380px; height: 380px; background: #2D5E54; opacity: 0.32; top: 2%; left: -120px; }
+.orb.b { width: 340px; height: 340px; background: #8A7150; opacity: 0.17; bottom: 0; right: -100px; animation-delay: -8s; }
+.orb.c { width: 240px; height: 240px; background: #3B6E68; opacity: 0.22; top: 44%; right: -70px; animation-delay: -14s; }
+@keyframes mistDrift { to { transform: translate(36px, -28px) scale(1.09); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Flanking geometric accents (desktop immersion) */
+.side-accents {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  display: none; justify-content: space-between; align-items: center;
+}
+@media (min-width: 1120px) { .side-accents { display: flex; } }
+.side-flank {
+  width: clamp(110px, calc((100vw - 850px) / 2), 260px);
+  height: 100vh; display: flex; align-items: center; justify-content: center;
+  opacity: 0.22; pointer-events: none; user-select: none;
+}
+.side-flank svg { width: 100%; height: 76vh; max-height: 680px; }
+
+.app {
+  position: relative; z-index: 2;
+  max-width: 820px; margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 16px 68px;
+}
+
+/* Top Bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 6px 2px 16px; margin-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+.brand-logo {
+  display: inline-flex; align-items: center; gap: 11px;
+  background: none; border: none; cursor: pointer; text-align: left;
+  color: inherit; font: inherit;
+}
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 6px;
+  display: grid; place-items: center;
+  font-family: var(--mono); font-weight: 700; font-size: 0.96rem;
+  color: var(--oat-bright);
+  background: linear-gradient(155deg, #213A36, #0E1817);
+  border: 1px solid rgba(212, 184, 149, 0.54);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(134, 181, 168, 0.24);
+}
+.brand-name { font-size: 0.94rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text); text-transform: uppercase; }
+.brand-name span { color: var(--oat); font-weight: 600; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sys-pill {
+  padding: 4px 10px; border-radius: 4px;
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--silver); background: rgba(134, 181, 168, 0.12);
+  border: 1px solid rgba(200, 214, 209, 0.28);
+}
+.mini-pill-btn {
+  padding: 5px 12px; border-radius: 4px;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+  color: var(--oat-bright); background: rgba(212, 184, 149, 0.12);
+  border: 1px solid rgba(212, 184, 149, 0.44); cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+}
+.mini-pill-btn:hover { background: rgba(212, 184, 149, 0.24); border-color: var(--oat-bright); }
+
+/* Session Strip (matches original index.html!) */
+.session-strip {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  padding: 9px 14px; margin-bottom: 14px; border-radius: 8px;
+  background: rgba(14, 24, 23, 0.85);
+  border: 1px solid rgba(200, 214, 209, 0.2);
+  font-size: 0.8rem; color: var(--silver);
+}
+.session-strip-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.session-badge {
+  padding: 2px 8px; border-radius: 4px;
+  font-family: var(--mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+  background: rgba(134, 181, 168, 0.2); color: var(--seafoam);
+  border: 1px solid rgba(134, 181, 168, 0.4);
+}
+.session-badge.admin { background: rgba(212, 184, 149, 0.22); color: var(--oat-bright); border-color: var(--oat); }
+.mini-link-btn {
+  padding: 4px 10px; border-radius: 5px; font: 600 0.75rem var(--font);
+  color: var(--oat-bright); background: rgba(212, 184, 149, 0.08);
+  border: 1px solid rgba(212, 184, 149, 0.32); cursor: pointer;
+}
+.mini-link-btn:hover { background: rgba(212, 184, 149, 0.18); }
+button:focus, select:focus, textarea:focus, input:focus { outline: none; }
+button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible {
+  outline: 2px solid rgba(212, 184, 149, 0.72);
+  outline-offset: 2px;
+}
+.session-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-drawer {
+  margin: 0 0 14px; padding: 16px 18px; border-radius: 10px;
+  background: rgba(14, 24, 23, 0.94);
+  border: 1px solid rgba(212, 184, 149, 0.42);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+  font-size: 0.84rem; color: var(--silver); line-height: 1.7;
+}
+.admin-drawer h3 {
+  font-size: 0.95rem; color: var(--oat-bright); margin-bottom: 6px; letter-spacing: 0.02em;
+}
+.retry-row {
+  display: flex; justify-content: center; margin-top: 12px;
+}
+.retry-mod-btn {
+  padding: 7px 14px; border-radius: 6px; font: 600 0.78rem var(--font);
+  color: var(--silver); background: rgba(200, 214, 209, 0.06);
+  border: 1px solid rgba(200, 214, 209, 0.22); cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.retry-mod-btn:hover:not(:disabled) {
+  border-color: var(--oat); color: var(--oat-bright); background: rgba(212, 184, 149, 0.1);
+}
+.retry-mod-btn:disabled {
+  opacity: 0.52; cursor: not-allowed;
+}
+
+/* Stage Progress Chip Bar */
+.chip-bar {
+  display: flex; gap: 6px; align-items: center; justify-content: center;
+  flex-wrap: wrap; margin-bottom: 16px;
+}
+.chip {
+  padding: 6px 11px; border-radius: 6px; font: inherit;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  color: var(--muted); background: rgba(17, 30, 28, 0.86);
+  border: 1px solid rgba(200, 214, 209, 0.18);
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+.chip:hover:not(:disabled) { border-color: var(--oat); color: var(--text); }
+.chip.cur {
+  color: #0E1716;
+  background: linear-gradient(180deg, #E2CAA8, #BFA17B);
+  border-color: var(--oat-bright);
+  box-shadow: 0 0 18px rgba(212, 184, 149, 0.26);
+}
+.chip.done::after { content: " ✓"; color: var(--seafoam); font-weight: 700; }
+.chip.cur.done::after { color: #0E1716; }
+.chip.locked { opacity: 0.36; cursor: not-allowed; }
+
+/* Dramatic Frosted Glass Stage Card */
+.glass {
+  position: relative; border-radius: 16px; padding: 30px 24px;
+  background: linear-gradient(165deg, rgba(28, 48, 45, 0.89) 0%, rgba(16, 27, 26, 0.94) 55%, rgba(13, 24, 23, 0.96) 100%);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border: 1px solid rgba(200, 214, 209, 0.20);
+  border-top: 1px solid rgba(212, 184, 149, 0.48);
+  box-shadow:
+    0 28px 60px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(234, 240, 237, 0.08),
+    inset 0 -20px 38px rgba(45, 94, 84, 0.14);
+  overflow: hidden;
+  animation: stageEnter 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (min-width: 640px) { .glass { padding: 36px 38px; } }
+@media (max-width: 640px) { .glass { padding: 22px 16px; } }
+@keyframes stageEnter { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: none; } }
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+.glass.shake { animation: shakeX 0.36s ease; }
+
+/* Private Access Gate Elements */
+.gate-lock {
+  width: 62px; height: 62px; margin: 0 auto 14px;
+  border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 30% 30%, rgba(134, 181, 168, 0.26), rgba(16, 27, 26, 0.92));
+  border: 1px solid rgba(212, 184, 149, 0.55);
+  box-shadow: 0 0 32px rgba(134, 181, 168, 0.22);
+}
+.gate-lock svg { width: 28px; height: 28px; }
+.gate-sub {
+  font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--seafoam); margin-bottom: 12px;
+}
+.gate-label {
+  display: block; text-align: left; font-size: 0.82rem; font-weight: 600;
+  color: var(--oat-bright); margin: 16px 0 6px;
+}
+.gate-input {
+  width: 100%; padding: 14px 16px; border-radius: 9px;
+  font: 600 1rem var(--mono); letter-spacing: 0.12em; text-align: center;
+  color: var(--oat-bright); background: rgba(10, 18, 17, 0.92);
+  border: 1px solid rgba(212, 184, 149, 0.42); outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.gate-input:focus { border-color: var(--oat-bright); box-shadow: 0 0 18px rgba(212, 184, 149, 0.2); }
+.pw-err { min-height: 1.4em; margin-top: 8px; font-size: 0.85rem; color: var(--clay-bright); font-weight: 500; }
+.access-policy {
+  margin-top: 18px; padding: 15px 17px; border-radius: 10px; text-align: left;
+  background: rgba(200, 214, 209, 0.04); border: 1px solid rgba(200, 214, 209, 0.15);
+  font-size: 0.83rem; color: var(--muted); line-height: 1.75;
+}
+.access-policy b { color: var(--oat-bright); display: block; margin-bottom: 6px; }
+.access-policy ul { list-style: none; display: grid; gap: 5px; }
+.privacy-box {
+  margin-top: 12px; padding: 13px 16px; border-radius: 10px;
+  background: rgba(134, 181, 168, 0.08); border: 1px solid rgba(134, 181, 168, 0.28);
+  font-size: 0.81rem; color: var(--silver); line-height: 1.72; text-align: left;
+}
+.privacy-box b { color: var(--seafoam); }
+
+h1, h2 { color: var(--oat-bright); line-height: 1.55; margin-bottom: 10px; font-weight: 700; }
+h1 { font-size: clamp(1.3rem, 4vw, 1.66rem); }
+h2 { font-size: clamp(1.1rem, 3.2vw, 1.3rem); }
+.hero-center { text-align: center; }
+.hero-center .sub { max-width: 600px; margin: 0 auto 14px; }
+.sub { color: var(--muted); font-size: 0.93rem; line-height: 1.78; margin-bottom: 14px; }
+.q { font-size: clamp(1.04rem, 3.3vw, 1.2rem); line-height: 1.9; font-weight: 600; margin: 14px 0 18px; color: var(--text); }
+
+.arch-tag {
+  display: inline-block; padding: 4px 10px; border-radius: 4px;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--oat-bright); background: rgba(79, 120, 110, 0.28);
+  border: 1px solid rgba(212, 184, 149, 0.42); margin-bottom: 10px;
+}
+
+.warn {
+  display: flex; gap: 12px; margin: 16px 0 18px; padding: 15px 17px;
+  border-radius: 10px; background: rgba(212, 184, 149, 0.08);
+  border: 1px solid rgba(212, 184, 149, 0.34);
+  font-size: 0.9rem; line-height: 1.82; color: var(--text); text-align: left;
+}
+.warn b { color: var(--oat-bright); }
+
+.rules { list-style: none; margin: 14px 0 18px; display: grid; gap: 10px; text-align: left; }
+.rules li {
+  padding: 13px 16px; border-radius: 10px;
+  background: rgba(200, 214, 209, 0.04);
+  border: 1px solid rgba(200, 214, 209, 0.14);
+  font-size: 0.91rem; line-height: 1.78; color: var(--muted);
+}
+.rules b { color: var(--oat); display: block; font-weight: 700; margin-bottom: 2px; }
+
+.check {
+  display: flex; gap: 13px; align-items: flex-start; cursor: pointer;
+  padding: 15px 16px; border-radius: 10px; text-align: left;
+  background: rgba(134, 181, 168, 0.07);
+  border: 1px solid rgba(212, 184, 149, 0.3);
+  margin-top: 16px; color: var(--text); min-height: 52px;
+}
+.check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--oat); flex: none; margin-top: 4px; cursor: pointer; }
+.check span { font-size: 0.93rem; line-height: 1.78; }
+
+/* Dramatic Action Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 14px; padding: 14px 20px; min-height: 48px;
+  border-radius: 10px; border: 1px solid rgba(200, 214, 209, 0.3);
+  font: 700 0.94rem var(--font); color: var(--text); cursor: pointer;
+  background: linear-gradient(180deg, #2D5A52 0%, #1E403B 60%, #142C28 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(234, 240, 237, 0.16);
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-align: center; text-decoration: none;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px); border-color: var(--oat);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.56), 0 0 20px rgba(134, 181, 168, 0.28);
+}
+.btn.oat {
+  color: #0E1716; border-color: rgba(234, 214, 185, 0.72);
+  background: linear-gradient(180deg, #E5CFAF 0%, #CAA980 58%, #9D7F5A 100%);
+}
+.btn.oat:hover:not(:disabled) { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.58), 0 0 26px rgba(212, 184, 149, 0.34); }
+.btn.ghost {
+  background: rgba(200, 214, 209, 0.04); color: var(--silver);
+  border: 1px solid rgba(200, 214, 209, 0.26); box-shadow: none;
+}
+.btn.ghost:hover:not(:disabled) { background: rgba(200, 214, 209, 0.1); border-color: var(--oat); color: var(--oat-bright); }
+.btn.clay {
+  color: #1A0E0C; border-color: rgba(229, 173, 165, 0.65);
+  background: linear-gradient(180deg, #E3B0A9, #C18179);
+}
+.btn:disabled { opacity: 0.38; cursor: not-allowed; filter: grayscale(0.4); box-shadow: none; transform: none; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.btn-row .btn { flex: 1 1 150px; margin-top: 0; }
+
+/* Progress Bar + Live Reaction Timer Badge */
+.prog { margin-bottom: 16px; }
+.prog-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.prog-top b { color: var(--oat-bright); }
+.timer-badge {
+  font-family: var(--mono); font-size: 0.72rem; color: var(--seafoam);
+  padding: 2px 9px; border-radius: 4px;
+  background: rgba(134, 181, 168, 0.1); border: 1px solid rgba(134, 181, 168, 0.3);
+}
+.bar-track { height: 7px; border-radius: 99px; background: rgba(0, 0, 0, 0.42); overflow: hidden; border: 1px solid rgba(200, 214, 209, 0.12); }
+.bar-fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--seafoam), var(--oat-bright)); transition: width 0.36s ease; }
+
+/* Interactive Options */
+.opts { display: grid; gap: 11px; }
+.opt {
+  display: flex; gap: 14px; align-items: flex-start; text-align: left; width: 100%; cursor: pointer;
+  padding: 15px 17px; border-radius: 10px; min-height: 54px;
+  font: 500 0.94rem/1.82 var(--font); color: var(--text);
+  background: rgba(200, 214, 209, 0.04);
+  border: 1px solid rgba(200, 214, 209, 0.18);
+  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.opt .n {
+  flex: none; width: 30px; height: 30px; border-radius: 6px;
+  display: grid; place-items: center; font-family: var(--mono); font-size: 0.82rem; font-weight: 700;
+  margin-top: 2px; color: var(--oat);
+  border: 1px solid rgba(212, 184, 149, 0.4); background: rgba(11, 20, 19, 0.65);
+}
+.opt:hover { border-color: var(--oat); background: rgba(45, 90, 82, 0.34); transform: translateX(3px); }
+.opt.sel {
+  background: linear-gradient(135deg, rgba(45, 90, 82, 0.56), rgba(212, 184, 149, 0.14));
+  border-color: var(--oat-bright);
+  box-shadow: 0 0 24px rgba(134, 181, 168, 0.24);
+}
+.opt.sel .n { background: var(--oat-bright); color: #0E1716; border-color: var(--oat-bright); }
+
+/* Live Heart-Pull Pulse Meter inside Module 1 */
+.pulse-meter {
+  margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+  background: rgba(10, 18, 17, 0.72); border: 1px solid rgba(200, 214, 209, 0.16);
+}
+.pulse-meter-row { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }
+.pulse-meter-row b { color: var(--oat-bright); font-family: var(--mono); }
+
+/* Reveal Insight Box */
+.insight-box {
+  margin-top: 16px; padding: 16px 18px; border-radius: 12px;
+  background: rgba(11, 20, 19, 0.88);
+  border: 1px solid rgba(212, 184, 149, 0.36);
+  box-shadow: inset 0 0 24px rgba(45, 90, 82, 0.18);
+  animation: revealPop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes revealPop { from { opacity: 0; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: none; } }
+.insight-box h4 { color: var(--oat-bright); font-size: 0.96rem; margin-bottom: 8px; }
+.insight-box p { font-size: 0.91rem; line-height: 1.88; color: var(--text); margin: 0 0 8px; white-space: pre-line; }
+.insight-box p:last-child { margin-bottom: 0; }
+.insight-sub-lbl {
+  display: block; font-size: 0.77rem; font-weight: 700; color: var(--seafoam);
+  margin: 10px 0 3px; letter-spacing: 0.02em;
+}
+.arc-pills {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
+}
+@media (max-width: 520px) { .arc-pills { grid-template-columns: repeat(2, 1fr); } }
+.arc-pill {
+  padding: 7px 6px; border-radius: 7px; font-size: 0.74rem; font-weight: 600;
+  text-align: center; color: var(--muted); background: rgba(15, 25, 24, 0.72);
+  border: 1px solid rgba(200, 214, 209, 0.15);
+}
+.arc-pill.cur { border-color: var(--oat-bright); color: var(--oat-bright); background: rgba(212, 184, 149, 0.12); }
+.arc-pill.done { border-color: rgba(134, 181, 168, 0.55); color: var(--seafoam); }
+.arc-summary-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 14px;
+}
+@media (max-width: 560px) { .arc-summary-grid { grid-template-columns: 1fr; } }
+.arc-stage-card {
+  padding: 12px 13px; border-radius: 9px;
+  background: rgba(14, 24, 23, 0.85); border: 1px solid rgba(200, 214, 209, 0.18);
+}
+.arc-stage-card h5 { font-size: 0.79rem; color: var(--oat-bright); margin: 0 0 4px; }
+.arc-stage-card b { font-size: 0.86rem; color: var(--seafoam); display: block; margin-bottom: 4px; }
+.arc-stage-card p { font-size: 0.82rem; line-height: 1.7; color: var(--silver); margin: 0; }
+.mirror-box {
+  padding: 14px 16px; border-radius: 10px; margin-bottom: 12px;
+  background: rgba(16, 28, 27, 0.88); border: 1px solid rgba(212, 184, 149, 0.28);
+}
+.mirror-box h4 { color: var(--oat-bright); font-size: 0.94rem; margin-bottom: 6px; }
+.mirror-box p { font-size: 0.89rem; line-height: 1.88; color: var(--text); white-space: pre-line; margin: 0 0 8px; }
+.mirror-box p:last-child { margin-bottom: 0; }
+.mirror-tag {
+  display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 9px;
+  border-radius: 4px; margin-bottom: 7px; letter-spacing: 0.03em;
+  background: rgba(134, 181, 168, 0.18); color: var(--seafoam); border: 1px solid rgba(134, 181, 168, 0.35);
+}
+.mirror-tag.oat { background: rgba(212, 184, 149, 0.18); color: var(--oat-bright); border-color: rgba(212, 184, 149, 0.42); }
+.mirror-tag.clay { background: rgba(201, 139, 131, 0.18); color: #E4ABA3; border-color: rgba(201, 139, 131, 0.4); }
+.quick-key {
+  margin-top: 12px; padding: 12px 14px; border-radius: 8px;
+  background: rgba(134, 181, 168, 0.1);
+  border: 1px solid rgba(134, 181, 168, 0.32);
+  font-size: 0.86rem; line-height: 1.72; color: var(--text);
+}
+.quick-key b { color: var(--seafoam); }
+
+/* 1-10 Scale */
+.scale-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0 8px; }
+@media (min-width: 560px) { .scale-grid { grid-template-columns: repeat(10, 1fr); } }
+.scale-btn {
+  min-height: 48px; border-radius: 8px; font: 700 0.96rem var(--mono);
+  cursor: pointer; color: var(--text); font-variant-numeric: tabular-nums;
+  background: rgba(200, 214, 209, 0.045);
+  border: 1px solid rgba(200, 214, 209, 0.24);
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.scale-btn:hover { border-color: var(--oat); background: rgba(212, 184, 149, 0.14); transform: translateY(-1px); }
+.scale-btn.sel {
+  color: #0E1716; border-color: var(--oat-bright);
+  background: linear-gradient(180deg, #E5CFAF, #BFA17B);
+  box-shadow: 0 0 18px rgba(212, 184, 149, 0.34);
+}
+
+/* Module 2: 3D Flip Verdict Card */
+.flip-stage { perspective: 1100px; margin-bottom: 16px; }
+.flip-card {
+  position: relative; width: 100%; min-height: 126px;
+  transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 0.88, 0.3, 1);
+}
+.flip-card.flipped { transform: rotateY(180deg); }
+.flip-face {
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  padding: 20px 20px; border-radius: 12px;
+  background: rgba(11, 20, 19, 0.9); border: 1px solid rgba(212, 184, 149, 0.38);
+  display: flex; flex-direction: column; justify-content: center; min-height: 126px;
+}
+.flip-back {
+  position: absolute; inset: 0; transform: rotateY(180deg);
+  background: linear-gradient(145deg, rgba(45, 90, 82, 0.45), rgba(11, 20, 19, 0.95));
+  border-color: rgba(134, 181, 168, 0.55);
+}
+.rf-grid { display: grid; gap: 10px; }
+@media (min-width: 600px) { .rf-grid { grid-template-columns: repeat(3, 1fr); } }
+.rf-btn {
+  padding: 15px 14px; border-radius: 10px; cursor: pointer; text-align: left;
+  background: rgba(200, 214, 209, 0.04); border: 1px solid rgba(200, 214, 209, 0.2);
+  color: var(--text); font: inherit; transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+  display: flex; flex-direction: column; gap: 4px; min-height: 92px;
+}
+.rf-btn:hover { border-color: var(--oat); transform: translateY(-2px); }
+.rf-btn.sel-clay { background: rgba(201, 139, 131, 0.24); border-color: var(--clay-bright); }
+.rf-btn.sel-oat { background: rgba(212, 184, 149, 0.22); border-color: var(--oat-bright); }
+.rf-btn.sel-sage { background: rgba(134, 181, 168, 0.22); border-color: var(--seafoam); }
+.rf-sub { font-size: 0.95rem; font-weight: 700; color: var(--oat-bright); }
+.rf-desc { font-size: 0.79rem; color: var(--muted); line-height: 1.5; }
+
+/* Module 3: Live Glowing SVG Donut Ring + Controls */
+.donut-row {
+  display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center;
+  margin-bottom: 16px; padding: 18px; border-radius: 12px;
+  background: rgba(11, 20, 19, 0.8); border: 1px solid rgba(200, 214, 209, 0.18);
+}
+@media (min-width: 600px) { .donut-row { grid-template-columns: 190px 1fr; } }
+.donut-box { display: grid; place-items: center; position: relative; }
+.donut-center {
+  position: absolute; text-align: center; pointer-events: none;
+}
+.donut-center b { display: block; font: 700 1.38rem var(--mono); color: var(--oat-bright); font-variant-numeric: tabular-nums; }
+.donut-center span { font-size: 0.72rem; color: var(--muted); }
+.ledger-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 12px 15px; border-radius: 10px; margin-bottom: 12px;
+  background: rgba(212, 184, 149, 0.1); border: 1px solid rgba(212, 184, 149, 0.36);
+}
+.ledger-banner.ready { background: rgba(134, 181, 168, 0.14); border-color: rgba(134, 181, 168, 0.56); }
+.ledger-rem { font-weight: 700; font-size: 0.94rem; color: var(--oat-bright); font-variant-numeric: tabular-nums; }
+.ledger-banner.ready .ledger-rem { color: #CBE7DF; }
+.ledger-list { display: grid; gap: 10px; margin-bottom: 12px; }
+.ledger-card { padding: 13px 15px; border-radius: 10px; background: rgba(200, 214, 209, 0.04); border: 1px solid rgba(200, 214, 209, 0.18); }
+.ledger-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.ledger-title { font-weight: 700; font-size: 0.93rem; }
+.ledger-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+.ledger-controls { display: flex; align-items: center; gap: 6px; }
+.step-btn {
+  min-width: 38px; height: 36px; padding: 0 8px; border-radius: 7px;
+  border: 1px solid rgba(212, 184, 149, 0.36); background: rgba(11, 20, 19, 0.88);
+  color: var(--oat-bright); font: 700 0.82rem var(--mono); cursor: pointer;
+}
+.step-btn:hover:not(:disabled) { background: rgba(212, 184, 149, 0.18); border-color: var(--oat-bright); }
+.step-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+.ledger-val { min-width: 44px; text-align: center; font: 700 1rem var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.goal-box {
+  margin-top: 14px; padding: 15px 17px; border-radius: 10px;
+  background: rgba(134, 181, 168, 0.08); border: 1px solid rgba(134, 181, 168, 0.32);
+}
+.goal-slider { width: 100%; margin: 10px 0 6px; accent-color: var(--oat); cursor: pointer; }
+
+/* Module 4: Clear Thermal Heart-Reaction Map (100% Simple Everyday Burmese!) */
+.trigger-stage { display: flex; flex-direction: column; align-items: center; margin: 14px 0 6px; }
+.trigger-axis-lbl { font-size: 0.82rem; font-weight: 700; color: var(--oat-bright); text-align: center; margin: 5px 0; }
+.trigger-mid { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+.trigger-side { font-size: 0.78rem; font-weight: 600; color: var(--silver); max-width: 112px; text-align: center; line-height: 1.5; }
+@media (max-width: 560px) { .trigger-mid { flex-direction: column; gap: 6px; } .trigger-side { max-width: none; } }
+.trigger-grid {
+  position: relative; width: min(326px, 82vw); aspect-ratio: 1 / 1;
+  border-radius: 16px; cursor: crosshair; touch-action: none; user-select: none;
+  background:
+    linear-gradient(90deg, rgba(134, 181, 168, 0.20) 0%, rgba(16, 27, 26, 0.55) 48%, rgba(201, 139, 131, 0.26) 100%),
+    linear-gradient(180deg, rgba(212, 184, 149, 0.14) 0%, rgba(11, 20, 19, 0.96) 100%);
+  border: 1.5px solid rgba(212, 184, 149, 0.52);
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.55), 0 0 30px rgba(45, 90, 82, 0.28);
+  overflow: hidden;
+}
+.trigger-grid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(234, 240, 237, 0.25); pointer-events: none; }
+.trigger-grid::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(234, 240, 237, 0.25); pointer-events: none; }
+.quad-hint { position: absolute; font-size: 0.72rem; font-weight: 600; color: rgba(234, 240, 237, 0.72); pointer-events: none; max-width: 45%; line-height: 1.38; }
+.quad-hint.tl { top: 12px; left: 12px; } .quad-hint.tr { top: 12px; right: 12px; text-align: right; }
+.quad-hint.bl { bottom: 12px; left: 12px; } .quad-hint.br { bottom: 12px; right: 12px; text-align: right; }
+.prev-dot {
+  position: absolute; width: 9px; height: 9px; border-radius: 50%;
+  transform: translate(-50%, -50%); pointer-events: none;
+  background: rgba(234, 240, 237, 0.55); border: 1px solid #0E1716;
+}
+.trigger-marker {
+  position: absolute; width: 24px; height: 24px; border-radius: 50%;
+  transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(circle, #FFF5E4 22%, #D4B895 72%);
+  border: 2.5px solid #0E1716;
+  box-shadow: 0 0 24px rgba(212, 184, 149, 0.9), 0 0 10px rgba(229, 173, 165, 0.65);
+}
+
+/* Module 5 Beliefs */
+.belief-card { padding: 16px; border-radius: 10px; background: rgba(200, 214, 209, 0.04); border: 1px solid rgba(200, 214, 209, 0.16); margin-bottom: 12px; }
+.belief-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.b-btn {
+  padding: 9px 14px; border-radius: 7px; font: 600 0.81rem var(--font); cursor: pointer;
+  border: 1px solid rgba(200, 214, 209, 0.28); background: rgba(11, 20, 19, 0.86); color: var(--silver);
+  min-height: 40px; transition: 0.18s;
+}
+.b-btn:hover { border-color: var(--oat); color: var(--text); }
+.b-btn.keep-on { background: var(--seafoam); color: #0E1716; border-color: var(--seafoam); }
+.b-btn.rel-on { background: var(--clay); color: #1A0E0C; border-color: var(--clay-bright); }
+.b-btn.rew-on { background: var(--oat-bright); color: #0E1716; border-color: var(--oat-bright); }
+.rewrite-input {
+  width: 100%; margin-top: 10px; padding: 11px 13px; border-radius: 8px;
+  font: inherit; font-size: 0.9rem; color: var(--text);
+  background: rgba(10, 18, 17, 0.92); border: 1px solid rgba(212, 184, 149, 0.4); outline: none;
+}
+.rewrite-input:focus { border-color: var(--oat-bright); }
+
+/* Unsent Letter Particle Dissolve Stage */
+.letter-wrap { position: relative; border-radius: 10px; overflow: hidden; }
+.letter-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.letter-paper { transition: opacity 0.7s ease, transform 0.7s ease, filter 0.7s ease; }
+.letter-paper.releasing { opacity: 0; transform: translateY(-22px) scale(0.95); filter: blur(6px); }
+
+/* Comfort Shuffle Deck on Report Page 2 */
+.comfort-deck {
+  padding: 18px 18px; border-radius: 12px; text-align: center;
+  background: linear-gradient(155deg, rgba(45, 90, 82, 0.34), rgba(11, 20, 19, 0.92));
+  border: 1px solid rgba(134, 181, 168, 0.42);
+}
+.comfort-quote { font-size: 1.02rem; color: var(--oat-bright); line-height: 1.82; font-weight: 600; min-height: 3.4em; display: grid; place-items: center; }
+
+/* Final 2-Page Report */
+.report-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.report-tab {
+  flex: 1 1 140px; padding: 10px 12px; border-radius: 8px; font: 700 0.84rem var(--font);
+  cursor: pointer; color: var(--silver); background: rgba(200, 214, 209, 0.05);
+  border: 1px solid rgba(200, 214, 209, 0.22); min-height: 44px; transition: 0.2s;
+}
+.report-tab.active {
+  color: #0E1716; border-color: rgba(234, 214, 185, 0.8);
+  background: linear-gradient(180deg, #E5CFAF, #BFA17B);
+}
+.report-page {
+  margin-top: 14px; padding: 22px 20px; border-radius: 12px;
+  background: rgba(11, 20, 19, 0.88); border: 1px solid rgba(212, 184, 149, 0.34);
+}
+.report-hdr {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(200, 214, 209, 0.2);
+}
+.page-num {
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em;
+  padding: 3px 9px; border-radius: 4px; color: var(--oat-bright);
+  background: rgba(45, 90, 82, 0.38); border: 1px solid rgba(212, 184, 149, 0.42);
+}
+.report-visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.visual-card {
+  padding: 15px 14px; border-radius: 10px;
+  background: rgba(19, 34, 32, 0.86); border: 1px solid rgba(200, 214, 209, 0.2);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.visual-card h5 { color: var(--oat-bright); font-size: 0.84rem; margin-bottom: 10px; font-weight: 700; }
+.report-block {
+  margin-bottom: 12px; padding: 14px 16px; border-radius: 10px;
+  background: rgba(200, 214, 209, 0.04); border: 1px solid rgba(200, 214, 209, 0.16);
+}
+.report-block h4 { color: var(--oat-bright); font-size: 0.94rem; margin-bottom: 6px; }
+.report-block p { font-size: 0.9rem; line-height: 1.82; color: var(--text); white-space: pre-line; margin: 0; }
+.plan-list { list-style: none; display: grid; gap: 8px; }
+.plan-list li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; align-items: baseline; font-size: 0.88rem; color: var(--text); }
+.plan-day { font-family: var(--mono); font-size: 0.76rem; color: var(--seafoam); font-weight: 700; }
+
+/* Floating quick 90s Pause Orb */
+.fab-pause {
+  position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 50;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #2B544D, #12211F);
+  border: 1.5px solid rgba(212, 184, 149, 0.62);
+  color: var(--oat-bright); font: 700 0.74rem var(--mono);
+  cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.56), 0 0 22px rgba(134, 181, 168, 0.25);
+  transition: transform 0.2s ease;
+}
+.fab-pause:hover { transform: scale(1.06); }
+
+/* Modals */
+.modal-bg {
+  position: fixed; inset: 0; z-index: 90; display: none;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(8, 15, 14, 0.84); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.modal-bg.open { display: flex; }
+.modal-card {
+  max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto;
+  padding: 26px 22px; border-radius: 16px;
+  background: linear-gradient(165deg, #1B302D, #0E1817);
+  border: 1px solid rgba(212, 184, 149, 0.48);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78);
+  text-align: center;
+}
+.modal-card.wide { max-width: 560px; }
+.breath-ring {
+  width: 148px; height: 148px; margin: 18px auto; border-radius: 50%;
+  border: 2.5px solid rgba(134, 181, 168, 0.58);
+  background: radial-gradient(circle, rgba(134, 181, 168, 0.22), rgba(11, 20, 19, 0.88));
+  display: grid; place-items: center; transform: scale(0.92);
+  transition: transform 3.8s cubic-bezier(0.37, 0, 0.63, 1), border-color 0.8s ease;
+}
+.breath-ring.inhale { transform: scale(1.1); border-color: var(--oat-bright); transition-duration: 3.9s; }
+.breath-ring.hold { transform: scale(1.1); border-color: var(--seafoam); transition-duration: 0.4s; }
+.breath-ring.exhale { transform: scale(0.86); border-color: rgba(134, 181, 168, 0.4); transition-duration: 5.8s; }
+.timer-num { font: 700 2rem var(--mono); color: var(--oat-bright); font-variant-numeric: tabular-nums; }
+.timer-phase { font-size: 0.82rem; color: var(--seafoam); font-weight: 600; margin-top: 2px; }
+.preview-img-frame { margin: 12px 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--hairline); background: var(--bg2); }
+.preview-img-frame img { display: block; width: 100%; height: auto; }
+
+.hide { display: none !important; }
+.copy { text-align: center; margin-top: 28px; padding: 16px 8px 6px; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--hairline); }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  padding: 9px 18px; border-radius: 999px; font-size: 0.81rem; font-weight: 700;
+  color: #0E1716; background: var(--oat-bright); z-index: 99;
+  opacity: 0; pointer-events: none; transition: opacity 0.22s ease; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="orb a" aria-hidden="true"></div>
+<div class="orb b" aria-hidden="true"></div>
+<div class="orb c" aria-hidden="true"></div>
+
+<div class="side-accents" aria-hidden="true">
+  <div class="side-flank"><svg viewBox="0 0 200 620" fill="none"><line x1="120" y1="30" x2="120" y2="590" stroke="rgba(200,214,209,0.45)" stroke-width="0.8" stroke-dasharray="3 6"/><circle cx="120" cy="310" r="76" stroke="rgba(212,184,149,0.42)" stroke-width="0.8"/><circle cx="120" cy="310" r="46" stroke="rgba(134,181,168,0.52)" stroke-width="0.8" stroke-dasharray="2 4"/><path d="M55 215c36 28 36 162 0 190" stroke="rgba(212,184,149,0.42)" stroke-width="0.9"/><circle cx="120" cy="310" r="3.2" fill="rgba(212,184,149,0.65)"/></svg></div>
+  <div class="side-flank"><svg viewBox="0 0 200 620" fill="none"><line x1="80" y1="30" x2="80" y2="590" stroke="rgba(200,214,209,0.45)" stroke-width="0.8" stroke-dasharray="3 6"/><circle cx="80" cy="310" r="76" stroke="rgba(212,184,149,0.42)" stroke-width="0.8"/><circle cx="80" cy="310" r="46" stroke="rgba(134,181,168,0.52)" stroke-width="0.8" stroke-dasharray="2 4"/><path d="M145 215c-36 28-36 162 0 190" stroke="rgba(212,184,149,0.42)" stroke-width="0.9"/><circle cx="80" cy="310" r="3.2" fill="rgba(212,184,149,0.65)"/></svg></div>
+</div>
+
+<main class="app">
+  <header class="topbar">
+    <button type="button" class="brand-logo" id="btnHome">
+      <div class="brand-mark">D</div>
+      <div class="brand-name">DASSY <span>Digital Library</span></div>
+    </button>
+    <div class="top-actions">
+      <span class="sys-pill">The Quiet Closure</span>
+      <button type="button" class="mini-pill-btn" id="btnOpenTimer">90s Pause</button>
+    </div>
+  </header>
+
+  <div id="sessionStrip" class="session-strip hide">
+    <div class="session-strip-left">
+      <span id="sessionRoleBadge" class="session-badge">BUYER</span>
+      <span id="sessionQuotaText"></span>
+    </div>
+    <div class="session-actions">
+      <button type="button" id="toggleAdminPanelBtn" class="mini-link-btn hide">Admin Codes</button>
+      <button type="button" id="logoutBtn" class="mini-link-btn">Code ပြောင်းမည်</button>
+    </div>
+  </div>
+
+  <!-- CREATOR / ADMIN CODE MANAGEMENT DRAWER -->
+  <div id="adminDrawer" class="admin-drawer hide">
+    <h3>Creator / Admin Access Manager (Google Sheet Connected)</h3>
+    <p style="font-size:0.84rem; margin-bottom:8px;">Access Code များနှင့် အသုံးပြုမှုအရေအတွက် (၂) ကြိမ် ကန့်သတ်ချက်ကို သင်၏ <b>QC Access Codes</b> Google Sheet မှနေ၍ Device အားလုံးအတွက် တိုက်ရိုက်ထိန်းချုပ်နေပါသည်။ Website HTML ထဲတွင် လျှို့ဝှက် Code တစ်ခုမျှ မသိမ်းဆည်းထားပါ။</p>
+    <div id="adminMsg" style="font-size:0.82rem; color:var(--oat-bright); min-height:1.1em;"></div>
+    <div id="adminCodesList"></div>
+  </div>
+
+  <nav class="chip-bar hide" id="chipBar" aria-label="အဆင့်များ"></nav>
+
+  <div id="viewRoot"></div>
+
+  <footer class="copy">© 2026 DASSY Digital Library · The Quiet Closure · တိတ်ဆိတ်တဲ့ ပိတ်သိမ်းခြင်း</footer>
+</main>
+
+<button type="button" class="fab-pause" id="fabPause" aria-label="၉၀ စက္ကန့် အနားယူရန်">90s</button>
+
+<!-- 90s Synced Breathing Pause Modal -->
+<div class="modal-bg" id="timerModal" role="dialog" aria-modal="true" aria-label="၉၀ စက္ကန့် ခဏရပ်မည်">
+  <div class="modal-card">
+    <span class="arch-tag">90s Pause · 4-4-6 Breathing</span>
+    <h2 style="margin-bottom:4px;">စက္ကန့် ၉၀ ခဏရပ်ကြည့်မယ်</h2>
+    <p class="sub" style="font-size:0.84rem; margin-bottom:4px;">စာပို့ချင်စိတ် (သို့) သူ့ပုံဝင်ကြည့်ချင်စိတ် ပေါ်လာတိုင်း ချက်ချင်း မလုပ်ဘဲ စိတ်လှိုင်းကို ခဏစောင့်ကြည့်ပါ။</p>
+    <div class="breath-ring" id="breathRing">
+      <div>
+        <div class="timer-num" id="timerDisplay">01:30</div>
+        <div class="timer-phase" id="breathPhase">အဆင်သင့်</div>
+      </div>
+    </div>
+    <p id="timerGuide" style="font-size:0.86rem; color:var(--oat-bright); min-height:2.8em; line-height:1.65;">ပခုံးတွေကို လျှော့ချပြီး စတင်နှိပ်လိုက်ပါ။</p>
+    <div class="btn-row">
+      <button type="button" class="btn oat" id="btnTimerStart">စတင်မည်</button>
+      <button type="button" class="btn ghost" id="btnTimerReset">Reset</button>
+    </div>
+    <button type="button" class="btn ghost" id="btnTimerClose" style="margin-top:10px; padding:10px;">ပိတ်မည်</button>
+  </div>
+</div>
+
+<!-- PNG Save Preview Modal -->
+<div class="modal-bg" id="pngModal" role="dialog" aria-modal="true" aria-label="PNG ပုံသိမ်းဆည်းရန်">
+  <div class="modal-card wide">
+    <span class="arch-tag">Visual Report Card</span>
+    <h2 id="pngModalTitle" style="margin-bottom:6px;">ကိုယ်ပိုင် အနှစ်ချုပ် ကတ်</h2>
+    <p class="sub" style="font-size:0.83rem; margin-bottom:8px;">Telegram / Messenger / TikTok browser မှ သုံးနေပါက အောက်ကပုံကို <b style="color:var(--oat-bright);">ဖိနှိပ်ပြီး Save Image</b> လုပ်နိုင်ပါတယ်။</p>
+    <div class="preview-img-frame"><img id="pngPreviewImg" alt="The Quiet Closure report card"></div>
+    <div class="btn-row">
+      <button type="button" class="btn oat" id="btnConfirmDownload">PNG Download ဆွဲမည်</button>
+      <button type="button" class="btn ghost" id="btnClosePngModal">ပိတ်မည်</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   GOOGLE SHEET ACCESS CODE CONFIG ("The Quiet Closure")
+   To isolate buyer codes from your other tests, deploy
+   /public/quiet-closure-code.txt in a dedicated Google Sheet
+   (or separate QC Access Codes / QC Results tabs) and paste the new
+   Web App URL below. Zero secret codes are stored in this HTML file.
+   ===================================================================== */
+const APP_ID = 'quiet_closure';
+const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzcOHMULOMVjsiqz8ygCAQXd6ct6tA5ZTaZuc2IZADy6vIyPaXQWH8GNgFZCMleae4iAg/exec';
+const BUYER_MAX_USES = 2;
+const MODULE_MAX_RETRIES = 3;
+const SESSION_TTL_MS = 48 * 60 * 60 * 1000;
+const SESSION_KEY = 'dassy_qc_session_v1';
+const STORAGE_KEY = 'dassy_qc_state_v3';
+const PNG_FONT = "'Noto Sans Myanmar', 'Pyidaungsu', 'Padauk', 'Myanmar Text', sans-serif";
+
+const $ = id => document.getElementById(id);
+const toMy = n => String(n).replace(/\d/g, d => '၀၁၂၃၄၅၆၇၈၉'[d]);
+
+function defaultModuleRetries() {
+  return { arc: 0, m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, letter: 0 };
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function showToast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+/* ===== GOOGLE SHEET VERIFICATION (Exact same API as main DASSY app) ===== */
+async function verifyCodeWithSheet(code) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+  try {
+    const url = `${GOOGLE_SHEET_API_URL}?action=verify&app=${encodeURIComponent(APP_ID)}&code=${encodeURIComponent(code)}&t=${Date.now()}`;
+    const resp = await fetch(url, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (!resp.ok) throw new Error('HTTP_' + resp.status);
+    return await resp.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/* ===== SESSION STORAGE (48h backed by Google Sheet validation) ===== */
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || !s.authenticated) return null;
+    if (GOOGLE_SHEET_API_URL && s.role === 'preview') { localStorage.removeItem(SESSION_KEY); return null; }
+    if (typeof s.expiresAt !== 'number' || Date.now() > s.expiresAt) { localStorage.removeItem(SESSION_KEY); return null; }
+    if (s.role === 'buyer') {
+      const maxU = Number(s.maxUses || BUYER_MAX_USES);
+      const used = Number(s.usesUsed || 1);
+      s.maxUses = maxU;
+      s.usesUsed = used;
+      s.remainingUses = typeof s.remainingUses === 'number' ? s.remainingUses : Math.max(0, maxU - used);
+    }
+    s.maxModuleRetries = s.role === 'admin' ? null : MODULE_MAX_RETRIES;
+    s.moduleRetries = Object.assign(defaultModuleRetries(), s.moduleRetries || {});
+    s.completed = Boolean(s.completed);
+    s.resultSyncedToSheet = Boolean(s.resultSyncedToSheet);
+    return s;
+  } catch (_) { return null; }
+}
+function saveSession(s) {
+  try { if (!s || !s.authenticated) localStorage.removeItem(SESSION_KEY); else localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (_) {}
+}
+
+/* ===== STAGES / CHIPS ===== */
+const STEPS = [
+  { id: 'welcome',   chip: 'စည်းကမ်း' },
+  { id: 'precheck',  chip: 'Check-In' },
+  { id: 'arc',       chip: 'ခရီးစဉ် ၄ ပိုင်း' },
+  { id: 'm1',        chip: 'ဆွဲအားပုံစံ' },
+  { id: 'm2',        chip: 'Flip ကတ်' },
+  { id: 'm3',        chip: 'စွမ်းအင်စက်ဝိုင်း' },
+  { id: 'm4',        chip: 'ခံစားချက်မြေပုံ' },
+  { id: 'm5',        chip: 'အယူအဆ' },
+  { id: 'letter',    chip: 'လွှင့်ပစ်စာ' },
+  { id: 'postcheck', chip: 'After' },
+  { id: 'report',    chip: 'Final Report' }
+];
+
+/* ===== RELATIONSHIP ARC PROFILES & QUESTIONS (BEGINNING → MIDDLE → ENDING → NOW) ===== */
+const ARC_STAGES = [
+  { key: 'begin',  title: 'အစပိုင်း',     sub: 'စတင်ချစ်ကျွမ်းဝင်ခဲ့ချိန်' },
+  { key: 'middle', title: 'အလယ်ပိုင်း',   sub: 'ပြဿနာနှင့် ညှိနှိုင်းချိန်' },
+  { key: 'end',    title: 'နောက်ဆုံး',     sub: 'ပြိုလဲ / လမ်းခွဲချိန်' },
+  { key: 'now',    title: 'အခုချိန်အထိ',  sub: 'ယခု ရင်ထဲက အခြေအနေ' }
+];
+
+const ARC_ROLES = {
+  overgiver: {
+    name: 'အလျှော့ပေးရင်း ကိုယ့်စည်းပျောက်တတ်သူ',
+    short: 'အလျှော့ပေး/ကိုယ့်အပြစ်ထင်',
+    color: '#C98B83',
+    deep: 'မင်းက ဆက်ဆံရေးကို အလေးအနက်ထားလွန်းလို့ "ပြဿနာမဖြစ်အောင်၊ သူစိတ်မကွက်အောင်" ကိုယ့်ဘက်ကပဲ အမြဲ အရင်ညှိပေး၊ လျှော့ပေးမိတတ်သူပါ။\n\nမင်းမမြင်မိတတ်တဲ့ မျက်ကွယ်ချက်က — တကယ်တမ်း ကိုယ့်လိုအပ်ချက်ကို ဖုံးထားပြီး သည်းခံပေးတာဟာ ငြိမ်းချမ်းမှု အစစ် မဟုတ်ဘဲ ရင်ထဲ မကျေနပ်မှုတွေ စုပုံလာစေသလို၊ တစ်ဖက်လူကလည်း မင်းရဲ့ တကယ့် ခံစားချက်ကို သိခွင့်မရတော့ဘဲ "မင်းကပဲ အမြဲ လျှော့မယ်" လို့ ကျင့်သားရသွားတတ်တာ ဖြစ်ပါတယ်။'
+  },
+  suppressor: {
+    name: 'တိတ်တိတ်လေး မျိုသိပ်ပြီး ဝေးကွာတတ်သူ',
+    short: 'မျိုသိပ်/တိတ်တိတ်ခံ',
+    color: '#8FAEC2',
+    deep: 'မင်းက နာကျင်လာချိန်မှာ ဖွင့်ပြလိုက်ရင် ပိုရှုပ်ထွေးမယ်၊ အားနည်းချက် မြင်သွားမယ် (သို့) တစ်ဖက်လူ ဝန်ပိသွားမယ်လို့ ထင်တတ်လို့ ရင်ထဲမှာပဲ တိတ်တိတ် သိမ်းထားတတ်သူပါ။\n\nမင်းမမြင်မိတတ်တဲ့ မျက်ကွယ်ချက်က — တိတ်ဆိတ်နေခြင်းဟာ မင်းကို ချက်ချင်း ဒဏ်ရာမရအောင် ခဏ ကာကွယ်ပေးပေမဲ့၊ ရင်ထဲက မဖြေရှင်းရသေးတဲ့ ဝမ်းနည်းမှုတွေကို အပျောက်မသွားစေဘဲ ရက်ပတ်/လပိုင်းကြာမှ ပိုလေးလံတဲ့ "နောက်ကျဒဏ်ရာ" အဖြစ် ပြန်ပေါ်လာစေတတ်တာပါ။'
+  },
+  fixer: {
+    name: 'ပြဿနာတိုင်းကို တစ်ယောက်တည်း ကယ်တင်ချင်သူ',
+    short: 'ပြန်ပြင်/တာဝန်ယူလွန်',
+    color: '#D4B895',
+    deep: 'မင်းက မရေရာတာ၊ ပြိုလဲလုနီးပါး ဖြစ်နေတာ မြင်ရင် မရပ်နေနိုင်ဘဲ "ငါဘာထပ်လုပ်ပေးရင် ပြန်ကောင်းမလဲ၊ ဘယ်လို ရှင်းပြရင် သူနားလည်မလဲ" ဆိုပြီး အဖြေရှာဖို့ တာဝန်အကုန် ထမ်းမိတတ်သူပါ။\n\nမင်းမမြင်မိတတ်တဲ့ မျက်ကွယ်ချက်က — ချစ်ခြင်းမေတ္တာကို "ကိုယ်ဘယ်လောက် ပြင်ပေးနိုင်လဲ" ဆိုတဲ့ စွမ်းဆောင်ရည်နဲ့ မှားယွင်း တိုင်းတာမိတာပါ။ အဲ့ဒါကြောင့် လမ်းခွဲချိန်မှာ ဝမ်းနည်းမှုထက် "ငါ မကယ်နိုင်ခဲ့ဘူး / မလုံလောက်ခဲ့ဘူး" ဆိုတဲ့ ရှုံးနိမ့်မှု ဖိအားကြီးက ပိုနာကျင်စေတတ်ပါတယ်။'
+  },
+  balanced: {
+    name: 'အမှန်တရားကို ရိုးသားစွာ ရင်ဆိုင်တတ်သူ',
+    short: 'မျှတ/ကိုယ့်စည်းထိန်း',
+    color: '#86B5A8',
+    deep: 'မင်းက ခံစားချက်ကို မငြင်းပယ်သလို၊ အပြုအမူနဲ့ လက်တွေ့အမှန်တရားကိုပါ တွဲကြည့်နိုင်တဲ့ ရင့်ကျက်မှု ရှိနေပါပြီ။ ပြဿနာရှိရင် ဖွင့်ပြညှိနှိုင်းဖို့ ကြိုးစားတတ်သလို၊ မဖြစ်နိုင်တော့ရင်လည်း နှစ်ယောက်လုံး ထပ်မနာအောင် ရပ်တန့်တတ်သူပါ။\n\nသတိထားစရာ မျက်ကွယ်ချက်က — ဒီလို တည်ငြိမ်စွာ ဆုံးဖြတ်နိုင်သူတွေတောင် တစ်ခါတလေ "ငါက အရမ်း မြန်မြန် စိတ်ဖြတ်နိုင်တာလား၊ ငါပဲ အေးစက်သွားတာလား" ဆိုပြီး ကိုယ့်စိတ်ကိုယ် ပြန်သံသယဝင်၊ တိတ်တိတ်လေး အပြစ်တင်မိတတ်ကြပါတယ်။'
+  }
+};
+
+/* Shuffled dilemma order — no predictable A/B/C/D slot, every choice carries a real human strength + cost */
+const ARC_QUESTIONS = [
+  // အစပိုင်း (Beginning)
+  {
+    stage: 'begin', title: 'အစပိုင်း (၁/၂) · ချစ်ခြင်းရဲ့ အစ',
+    q: 'ဒီဆက်ဆံရေး စတင်ချိန်တုန်းက တစ်ဖက်လူဆီကနေ မင်း အလိုချင်ဆုံး ခံစားချက်က ဘာလဲ?',
+    o: [
+      { k: 'A', role: 'fixer', t: 'သူ့ဘဝ အခက်အခဲတွေထဲမှာ "ငါရှိရင် သူလုံခြုံမယ်" ဆိုတဲ့ အရေးပါတဲ့ နေရာကို လိုချင်ခဲ့တယ်',
+        why: 'အခြားသူကို ကူညီ၊ ကာကွယ်ပေးနိုင်ချိန်မှာမှ ကိုယ့်ကိုယ်ကို တန်ဖိုးရှိတယ်လို့ ခံစားရတတ်တဲ့ စိတ်သဘာဝ ဖြစ်ပါတယ်။',
+        protect: 'ဒီစိတ်ထားက ကြင်နာစရာ ကောင်းပေမဲ့၊ နောင်မှာ "ငါပေးနေသမျှပဲ အချစ်ခံရတယ်" ဆိုတဲ့ မသိစိတ်က ဖိအားကြီး ဖြစ်လာတတ်ပြီး ပင်ပန်းချိန်မှာ ဖွင့်ပြဖို့ ခက်သွားတတ်ပါတယ်။' },
+      { k: 'B', role: 'balanced', t: 'အလောတကြီး မတွယ်တာသေးဘဲ "သူ့စကားနဲ့ လုပ်ရပ် တကယ် ညီရဲ့လား" ကို အေးဆေး စောင့်ကြည့်ခဲ့တယ်',
+        why: 'အချစ်စိတ်ကြောင့် မျက်စိမှိတ် မလိုက်ဘဲ ကိုယ့်စိတ်လုံခြုံမှုကိုပါ တွဲစောင့်ကြည့်နိုင်တဲ့ ရင့်ကျက်တဲ့ အစပြုမှုပါ။',
+        protect: 'ဒါပေမဲ့ တစ်ခါတလေ အရမ်း သတိထား စောင့်ကြည့်မိရင်း အဆုံးသတ်သွားတဲ့အခါ "ငါ အပြည့်အဝ မချစ်ခဲ့မိလို့လား" လို့ ကိုယ့်ကိုယ်ကို မလိုအပ်ဘဲ ပြန်မေးမိတတ်ပါတယ်။' },
+      { k: 'C', role: 'overgiver', t: 'သူ့စိတ်ချမ်းသာမှုကို ဦးစားပေးပြီး "ငါက နားလည်ပေးနိုင်တဲ့ သူ" ဖြစ်အောင် ကိုယ့်လိုအပ်ချက်တွေ ခဏချန်ခဲ့တယ်',
+        why: 'စိတ်ထဲမှာ "ငါသာ အလိုက်သိပေးရင်၊ ပြဿနာမရှာရင် သူလည်း ငါ့ကို မြဲမြဲ ချစ်လိမ့်မယ်" ဆိုတဲ့ နွေးထွေးတဲ့ မျှော်လင့်ချက် ရှိခဲ့လို့ပါ။',
+        protect: 'အစကတည်းက ကိုယ့်အကြိုက်နဲ့ စည်းကို ဖုံးထားမိရင် နောက်ပိုင်းမှာ ကိုယ့်ခံစားချက်အစစ်ကို ပြဖို့ ပိုခက်လာပြီး တစ်ဖက်လူ စိတ်ပျက်တိုင်း ကိုယ့်ကိုယ်ကို အပြစ်တင်မိတတ်ပါတယ်။' },
+      { k: 'D', role: 'suppressor', t: 'ရင်ထဲမှာ အရမ်း သဘောကျပေမဲ့ အပြည့်အဝ မပြဘဲ အေးဆေးသလို ဟန်ဆောင်ပြီး ကိုယ့်စိတ်ကိုယ် ကြိုကာကွယ်ခဲ့တယ်',
+        why: 'တစ်စုံတစ်ယောက်ကို အကုန် ဖွင့်ပြလိုက်ပြီးမှ နာကျင်ရမှာကို မသိစိတ်က ကြောက်လို့ အကွာအဝေးလေး တစ်ခု ကြိုထားခဲ့တာပါ။',
+        protect: 'အဲ့ဒီအကွာအဝေးက အစပိုင်းမှာ လုံခြုံသလို ထင်ရပေမဲ့၊ ရင်ထဲက လိုအပ်ချက်အစစ်ကို မပြောဖြစ်လို့ နှစ်ယောက်ကြားမှာ အမှန်တကယ် နီးစပ်ဖို့ အဟန့်အတား ဖြစ်တတ်ပါတယ်။' }
+    ]
+  },
+  {
+    stage: 'begin', title: 'အစပိုင်း (၂/၂) · မမြင်ချင်ယောင်ဆောင်ခဲ့တဲ့ အချက်များ',
+    q: 'တစ်ဖက်လူဆီမှာ စိတ်မသက်မသာ ဖြစ်စေတဲ့ အချက်လေးတွေ စမြင်ချိန် ဘယ်အတွေးက မင်းကို အရင်ဆုံး နှစ်သိမ့်ခဲ့လဲ?',
+    o: [
+      { k: 'A', role: 'suppressor', t: '"ဒါလေးနဲ့ စကားများနေရင် ပင်ပန်းပါတယ်" ဆိုပြီး စိတ်ထဲ မကျေနပ်တာကို ဖုံးသိမ်းထားလိုက်တယ်',
+        why: 'ငြင်းခုံမှုကို ရှောင်ချင်တာ၊ ကိုယ့်ဘာသာ ဖြေရှင်းချင်တာကြောင့် သေးငယ်တယ်ထင်တဲ့ ကိစ္စတွေကို မျိုသိပ်လိုက်တာပါ။',
+        protect: 'သေးတယ်ထင်တဲ့ မကျေနပ်မှုလေးတွေက ပျောက်မသွားဘဲ စုပုံလာတဲ့အခါ တစ်နေ့မှာ ရုတ်တရက် စိတ်ကုန်၊ အေးစက်သွားတာမျိုး ဖြစ်တတ်ပါတယ်။' },
+      { k: 'B', role: 'overgiver', t: '"ငါက စိတ်ထိလွယ်နေလို့ နေမှာပါ၊ သူက ရည်ရွယ်တာ မဟုတ်ဘူး" လို့ ကိုယ့်ခံစားချက်ကိုပဲ ပြန်သံသယဝင်လိုက်တယ်',
+        why: 'ချစ်တဲ့သူကို အကောင်းမြင်ချင်စိတ်ကြောင့် မသက်မသာဖြစ်မှုကို သူ့ဘက်ထက် ကိုယ့်ဘက်က လွန်တာလို့ တွေးလိုက်တာပါ။',
+        protect: 'ကိုယ့်အလိုလိုသိစိတ်ကို ခဏခဏ ငြင်းပယ်မိရင် နောက်ပိုင်းမှာ ဘယ်ဟာက အမှားလဲ၊ ဘယ်ဟာက လက်ခံနိုင်စရာလဲ ဆိုတာတောင် မခွဲတတ်တော့ဘဲ ဖြစ်တတ်ပါတယ်။' },
+      { k: 'C', role: 'balanced', t: 'စိတ်မသက်မသာ ဖြစ်တာကို ရိုးရိုးသားသား ပြောပြပြီး နောက်တစ်ကြိမ် ထပ်ဖြစ်မဖြစ် စောင့်ကြည့်ခဲ့တယ်',
+        why: 'ချက်ချင်း အဆုံးသတ်မပစ်ဘဲ ဆက်ဆံရေးကို အခွင့်အရေး ပေးရင်း ကိုယ့်စည်းကိုလည်း ရှင်းရှင်းလင်းလင်း ပြခဲ့တာပါ။',
+        protect: 'အခုချိန် "ငါ ပွင့်ပွင့်လင်းလင်း မပြောခဲ့လို့လား" လို့ နောက်ပြန် မေးစရာ မလိုပါဘူး။ ဒါပေမဲ့ ပြောပြီးတာတောင် အပြောင်းအလဲ မရှိတာကို မြင်ရတဲ့ နာကျင်မှုကိုတော့ လက်ခံပေးဖို့ လိုပါတယ်။' },
+      { k: 'D', role: 'fixer', t: '"သူ့အတိတ်ကြောင့် ဒီလိုဖြစ်နေတာ၊ ငါ့ဘက်က ပိုနွေးထွေးအောင် ပြပေးရင် ပြောင်းသွားမှာပါ" လို့ ယုံကြည်ခဲ့တယ်',
+        why: 'သူ့ရဲ့ လက်တွေ့ အပြုအမူထက် "သူ ဖြစ်လာနိုင်တဲ့ အကောင်းဆုံး ပုံစံ" (potential) ကို ချစ်မိသွားတာ ဖြစ်ပါတယ်။',
+        protect: 'လူတစ်ယောက် ပြောင်းဖို့ဆိုတာ မင်းရဲ့ စိတ်ရှည်မှုပေါ် မမူတည်ပါဘူး။ "သူ ပြောင်းလာမယ့်နေ့" ကို စောင့်ရင်း မင်းရဲ့ အချိန်တွေ ကုန်သွားတတ်ပါတယ်။' }
+    ]
+  },
+  // အလယ်ပိုင်း (Middle)
+  {
+    stage: 'middle', title: 'အလယ်ပိုင်း (၁/၂) · မပြောရဲခဲ့တဲ့ စကားတစ်ခွန်း',
+    q: 'ဆက်ဆံရေး အလယ်ပိုင်းမှာ သဘောထား ကွဲလွဲချိန်/အေးစက်လာချိန် မင်း ဘယ်အရာကို အများဆုံး လုပ်မိလဲ?',
+    o: [
+      { k: 'A', role: 'balanced', t: 'နှစ်ယောက်လုံး စိတ်အေးချိန် ပြန်ဆွေးနွေးဖို့ ကြိုးစားပေမဲ့ မဖြစ်နိုင်ရင် တိတ်တိတ် နောက်ဆုတ်ဖို့လည်း စဉ်းစားခဲ့တယ်',
+        why: 'ဒေါသနဲ့ တိုက်ခိုက်တာထက် စကားနဲ့ အဖြေရှာချင်စိတ်ရော၊ ကိုယ့်စိတ်ကျန်းမာရေးကို ကာကွယ်ချင်စိတ်ရော မျှတနေပါတယ်။',
+        protect: 'တစ်ခါတလေ နောက်ဆုတ်ဖို့ စဉ်းစားမိတာကိုယ်တိုင်က "ငါက အချစ်မလုံလောက်လို့ လွယ်လွယ် လက်လျှော့ချင်တာလား" ဆိုတဲ့ အပြစ်တင်စိတ် ဖြစ်စေတတ်ပါတယ်။' },
+      { k: 'B', role: 'fixer', t: 'မရေရာတာကို မခံနိုင်လို့ အဖြေတစ်ခုခု မရမချင်း ရှည်ရှည်ဝေးဝေး ရှင်းပြ၊ မေးခွန်းတွေ ဆက်မေးမိတယ်',
+        why: 'တစ်ဖက်လူရဲ့ နားမလည်မှုကြောင့် ပြဿနာ မပြီးတာလို့ ထင်ပြီး "ငါသာ ပိုရှင်းအောင် ပြောနိုင်ရင် ပြေလည်မယ်" လို့ ယုံကြည်နေလို့ပါ။',
+        protect: 'တစ်ဖက်လူက နားထောင်ဖို့ အဆင်သင့် မဖြစ်ချိန်မှာ အလောတကြီး ရှင်းပြလေ ပိုတင်းမာလေ ဖြစ်တတ်ပြီး၊ နောက်ဆုံး ကိုယ်ပဲ ပင်ပန်းသွားတတ်ပါတယ်။' },
+      { k: 'C', role: 'suppressor', t: 'စကားမှားပြီး ပိုဆိုးမှာစိုးလို့ တိတ်ဆိတ်သွားပြီး အလုပ်၊ ဂိမ်း (သို့) တစ်ယောက်တည်း နေခြင်းထဲ အာရုံလွှဲမိတယ်',
+        why: 'စိတ်ဖိအားများလာတဲ့အခါ "ကိုယ့်ဘာသာ ငြိမ်လိုက်တာ အန္တရာယ်အကင်းဆုံး" လို့ မသိစိတ်က ဆုံးဖြတ်လိုက်တာပါ။',
+        protect: 'ကြိုမပြောဘဲ တိတ်ဆိတ်သွားရင် တစ်ဖက်လူက လျစ်လျူရှုခံရသလို ခံစားရတတ်ပြီး၊ မင်းရင်ထဲက တကယ့် နာကျင်မှုကလည်း မဖွင့်ပြဖြစ်ဘဲ အထဲမှာ ခဲနေတတ်ပါတယ်။' },
+      { k: 'D', role: 'overgiver', t: 'ငါ့အမှား အပြည့်အဝ မဟုတ်ရင်တောင် တင်းမာမှု မြန်မြန် ပြီးချင်လို့ ငါကပဲ အရင် တောင်းပန်၊ ပြန်လျှော့မိတယ်',
+        why: 'ဆုံးရှုံးရမှာ ကြောက်တာထက်၊ နှစ်ယောက်ကြား အေးစက်နေတဲ့ လေထုကြီးကို ဆက်မခံနိုင်လို့ မြန်မြန် ပြန်အဆင်ပြေချင်ခဲ့တာပါ။',
+        protect: 'အမှားမရှိဘဲ တောင်းပန်နေရတာ ကြာလာရင် မင်းကိုယ်မင်း လေးစားမှု တဖြည်းဖြည်း လျော့လာပြီး "ငါဘာလုပ်လုပ် အမြဲ မှားနေသလို" ခံစားရတတ်ပါတယ်။' }
+    ]
+  },
+  {
+    stage: 'middle', title: 'အလယ်ပိုင်း (၂/၂) · ကိုယ်မသိလိုက်ဘဲ လက်ခံခဲ့မိတဲ့ ဝန်ထုပ်',
+    q: 'ဆက်ဆံရေးထဲမှာ တစ်ဖက်လူ ဂရုစိုက်မှု နည်းလာ / မမှန်မကန် ဖြစ်လာချိန် မင်းရင်ထဲက တကယ့် အတွေးက ဘာလဲ?',
+    o: [
+      { k: 'A', role: 'overgiver', t: '"ငါက အရမ်း တောင်းဆိုမိနေလို့လား... နည်းနည်းလောက် ပိုသည်းခံလိုက်ရင် ပြန်ကောင်းမှာပါ"',
+        why: 'ကိုယ့်လိုအပ်ချက်ကို တောင်းဆိုမိရင် "ဝန်ထုပ်ဝန်ပိုး" ဖြစ်သွားမလား စိုးရိမ်လို့ အခြေခံ လိုအပ်ချက်တွေကိုတောင် လျှော့ချနေမိတာပါ။',
+        protect: 'အခြေခံ ဂရုစိုက်မှုနဲ့ လေးစားမှုကို လိုချင်တာဟာ "တောင်းဆိုလွန်တာ" မဟုတ်ပါဘူး။ ကိုယ့်လိုအပ်ချက်ကို ချုပ်ထားလေ အထဲမှာ အထီးကျန်လေ ဖြစ်တတ်ပါတယ်။' },
+      { k: 'B', role: 'suppressor', t: '"ဒီလောက်လေးနဲ့ စိတ်မကောင်း ဖြစ်မနေသင့်ဘူး၊ ကိုယ့်ဘာသာ ကိုယ့်အလုပ်နဲ့ကိုယ် နေတတ်အောင် ကျင့်မယ်"',
+        why: 'သူ့အပေါ် မှီခိုနေမိမှာ ကြောက်လို့ စိတ်ခံစားချက်ကို ဖြည်းဖြည်းချင်း ပိတ်ချပြီး ကိုယ့်ဘာသာ အားကိုးဖို့ ကြိုးစားတာပါ။',
+        protect: 'လွတ်လပ်ချင်တာ ကောင်းပေမဲ့၊ နာကျင်မှုကို မပြောဘဲ ဖြည်းဖြည်းချင်း ဝေးကွာလိုက်တဲ့အခါ တကယ် နှစ်ယောက်လုံး အတူ ညှိနိုင်တဲ့ အခွင့်အရေးပါ ပျောက်သွားတတ်ပါတယ်။' },
+      { k: 'C', role: 'balanced', t: 'မကျေနပ်မှုကို တည့်တည့် ပြောပြခဲ့ပြီး "ဒီအတိုင်း ဆက်သွားရင် ရေရှည် အဆင်ပြေမလား" ကို လက်တွေ့ စဉ်းစားခဲ့တယ်',
+        why: 'ဆက်ဆံရေးကို အချစ်တစ်ခုတည်းနဲ့ မဟုတ်ဘဲ "နှစ်ယောက်လုံး တိုးတက်စေလား၊ ပင်ပန်းစေလား" ဆိုတဲ့ အမြင်နဲ့ ကြည့်နိုင်ခဲ့တာပါ။',
+        protect: 'ဒီလို ပြတ်သားစွာ ကြည့်နိုင်ပေမဲ့ တစ်ခါတလေ ဆုံးဖြတ်ပြီးနောက်ပိုင်း "ငါပိုစိတ်ရှည်ခဲ့သင့်လား" ဆိုတဲ့ သံသယလေး ဝင်လာတတ်တာက လူသားဆန်မှုပါ။' },
+      { k: 'D', role: 'fixer', t: '"ငါ့ဘက်က အစီအစဉ်တွေ၊ အားထုတ်မှုတွေ ပိုတိုးလုပ်ပေးရင် သူ့စိတ် ပြန်နွေးလာလိမ့်မယ်"',
+        why: 'တစ်ဖက်လူ အေးစက်လာတာကို ကိုယ့်ဘက်က အားထုတ်မှု မလုံလောက်သေးလို့ ဖြစ်တဲ့ ပြဿနာအဖြစ် ယူဆမိတာပါ။',
+        protect: 'တစ်ယောက်တည်း လှေလှော်ရင် လှေက စက်ဝိုင်းလည်နေမှာပါပဲ။ သူ့ဘက်က စိတ်ပါမလာချိန် ကိုယ်ပိုပေးလေ မင်းကိုယ်မင်း ပိုတန်ဖိုးကျသလို ခံစားရလေ ဖြစ်တတ်ပါတယ်။' }
+    ]
+  },
+  // နောက်ဆုံးအခြေအနေ (Ending)
+  {
+    stage: 'end', title: 'နောက်ဆုံးအခြေအနေ (၁/၂) · အဆုံးသတ်တဲ့ အခိုက်အတန့်',
+    q: 'တကယ် လမ်းခွဲကြတဲ့ အချိန် (ကိုယ်ဖြတ်တာပဲဖြစ်ဖြစ် / သူဖြတ်တာပဲဖြစ်ဖြစ်) မင်း အတွင်းစိတ်က ဘယ်လို တုံ့ပြန်ခဲ့လဲ?',
+    o: [
+      { k: 'A', role: 'suppressor', t: '"အေးပါ၊ အဆင်ပြေပါတယ်" လို့ အေးအေးဆေးဆေး ပြောပြီး တစ်ယောက်တည်း ကျမှ တိတ်တိတ် ခံစားခဲ့တယ်',
+        why: 'ထွက်သွားချင်သူကို မဆွဲချင်တဲ့ မာန (သို့) ကိုယ့်မျက်ရည်ကြောင့် သူ့ကို ဝန်မပိစေချင်တဲ့ စိတ်ကြောင့် တည်ငြိမ်ချင်ယောင် ဆောင်လိုက်တာပါ။',
+        protect: 'အဲ့ဒီအချိန်က မပြောလိုက်ရတဲ့ စကားလုံးတွေဟာ မသိစိတ်ထဲမှာ "မပြီးပြတ်သေးတဲ့ ဇာတ်လမ်း" လို ကျန်နေတတ်ပြီး လပိုင်းကြာမှ ပြန်နာကျင်စေတတ်ပါတယ်။' },
+      { k: 'B', role: 'overgiver', t: '"ငါဘာပြင်ပေးရမလဲ၊ နောက်တစ်ခါလောက် ကြိုးစားကြည့်ရအောင်" လို့ အကြိမ်ကြိမ် ညှိ/တောင်းပန်မိတယ်',
+        why: 'ဆုံးရှုံးရမယ့် ဗလာခံစားချက်ကို ကြောက်လွန်းလို့ အတိတ်က ပင်ပန်းခဲ့တာတွေကို ခဏမေ့ပြီး အမြန်ဆုံး ပြန်ဆက်ချင်စိတ် ပေါ်လာတာပါ။',
+        protect: 'အဲ့ဒီအခိုက်အတန့်အတွက် ရှက်စရာ မလိုပါဘူး။ ဒါပေမဲ့ "သူပြန်မလာဘူး" ဆိုတဲ့ အမှန်တရားထက် "ငါဘာမှားလို့လဲ" ဆိုတဲ့ အတွေးက မင်းကို အခုထိ ဆွဲချနေတတ်ပါတယ်။' },
+      { k: 'C', role: 'fixer', t: 'ဘယ်နေရာက စမှားခဲ့လဲ အကြောင်းအကျိုးတွေ ရှင်းပြပြီး "ပြန်ပြင်လို့ ရနိုင်သေးတယ်" လို့ သက်သေပြချင်ခဲ့တယ်',
+        why: 'အရာရာမှာ အကြောင်းရင်း ရှိသလို ရှင်းလင်းသွားရင် အဖြေပြန်ထွက်မယ်လို့ ထင်တတ်တဲ့ စိတ်ကြောင့် နောက်ဆုံးအထိ ကြိုးစားခဲ့တာပါ။',
+        protect: 'စိတ်ခံစားချက် ပြတ်သွားတဲ့ (သို့) လမ်းခွဲဖို့ ဆုံးဖြတ်ပြီးသား လူတစ်ယောက်ကို အကြောင်းပြချက်တွေနဲ့ ဆွဲထားလို့ မရပါဘူး။' },
+      { k: 'D', role: 'balanced', t: 'နာကျင်ပေမဲ့ လေးစားစွာ လမ်းခွဲခဲ့တယ် — ဒါမှမဟုတ် အနာကျင်ဆုံးဖြစ်ပေမဲ့ ကိုယ့်စိတ်အေးချမ်းမှုအတွက် ကိုယ်တိုင် အဆုံးသတ်ခဲ့ရတယ်',
+        why: 'မပျော်ရွှင်တော့တဲ့ ဆက်ဆံရေးထဲ ဆက်နေတာထက် အဆုံးသတ်ပေးတာက နှစ်ယောက်လုံးကို ပိုလေးစားရာ ရောက်တယ်ဆိုတာ သိနေလို့ပါ။',
+        protect: 'ကိုယ်တိုင် ဆုံးဖြတ်လမ်းခွဲခဲ့ရတဲ့ သူတွေမှာတောင် "ငါသူ့ကို နာကျင်စေမိလား" ဆိုတဲ့ အပြစ်တင်စိတ် ကျန်နေတတ်ပါတယ်။ လမ်းခွဲမှုဟာ ရက်စက်တာ မဟုတ်ပါဘူး။' }
+    ]
+  },
+  {
+    stage: 'end', title: 'နောက်ဆုံးအခြေအနေ (၂/၂) · အစောပိုင်း ဖြတ်ကျော်ပုံ',
+    q: 'လမ်းခွဲပြီး ပထမဆုံး ရက်သတ္တပတ်တွေမှာ မင်းရဲ့ နာကျင်မှုကို ဘယ်လို ကိုင်တွယ်ခဲ့မိလဲ?',
+    o: [
+      { k: 'A', role: 'fixer', t: 'သူနဲ့ ပြန်ဆက်သွယ်သင့်လား၊ မဆက်သွယ်သင့်လား — အခြေအနေ အမျိုးမျိုးကို ဦးနှောက်ထဲ ထိုင်တွက်ချက်နေခဲ့တယ်',
+        why: 'ဆုံးရှုံးမှုကို လက်ခံလိုက်ရင် ရှုံးသွားသလို ခံစားရလို့ "တစ်ခုခု လုပ်လိုက်ရင် ပြောင်းနိုင်ဦးမလား" ဆိုပြီး အဖြေရှာနေမိတာပါ။',
+        protect: 'မင်း စဉ်းစားနေတဲ့ နည်းလမ်းတိုင်းက တကယ်တမ်း ဝမ်းနည်းမှုကို ခဏ ရွှေ့ဆိုင်းထားတာပဲ ဖြစ်ပြီး နောက်ဆုံး စိတ်ပင်ပန်းမှု ပိုကြီးစေတတ်ပါတယ်။' },
+      { k: 'B', role: 'balanced', t: 'ဝမ်းနည်းရင် ဝမ်းနည်းခွင့် ပေးပြီး အလုပ်/ဘဝကိုလည်း မပြိုလဲအောင် တစ်ရက်ချင်း ဖြည်းဖြည်း ဖြတ်ကျော်ခဲ့တယ်',
+        why: 'နာကျင်မှုကို မဖုံးကွယ်သလို အဲဒီထဲမှာလည်း ကိုယ့်ဘဝတစ်ခုလုံးကို မနစ်မြုပ်စေဘဲ မျှတစွာ ကိုင်တွယ်ခဲ့တာပါ။',
+        protect: 'ဒီလို ထိန်းနိုင်ရင်တောင် တစ်ခါတလေ မမျှော်လင့်ဘဲ လွမ်းလာတဲ့ နေ့တွေမှာ ကိုယ့်ကိုယ်ကို "ငါ ပြန်ကျသွားပြီလား" လို့ တင်းကျပ်မနေပါနဲ့။' },
+      { k: 'C', role: 'suppressor', t: 'ဘာမှ မဖြစ်သလို အလုပ်တွေ ပိုလုပ်၊ လူတွေနဲ့ ရယ်မောနေခဲ့ပြီး — အမှန်တကယ် ဝမ်းနည်းဖို့ အချိန် မပေးဖြစ်ခဲ့ဘူး',
+        why: 'နေ့ခင်းဘက် ပြိုလဲလို့ မဖြစ်ဘူးဆိုတဲ့ ဖိအားကြောင့် ခံစားချက်ကို ခဏ ဘေးဖယ်ပြီး လှုပ်ရှားမှုတွေနဲ့ ဖုံးထားခဲ့တာပါ။',
+        protect: 'မငိုဖြစ်ခဲ့တဲ့ ဝမ်းနည်းမှုက အလကား မပျောက်သွားဘဲ လပိုင်းကြာမှ အပြင်းအထန် (သို့) နောက်လူတွေအပေါ် မယုံကြည်နိုင်မှုအဖြစ် ပြန်ထွက်လာတတ်ပါတယ်။' },
+      { k: 'D', role: 'overgiver', t: 'အိပ်မရတဲ့ ညတွေမှာ အချိန်တိုင်း ပြန်တွေးပြီး "ငါ့ဘက်က ဘာချို့ယွင်းလို့ သူ ထားသွားတာလဲ" လို့ပဲ အဖြေရှာခဲ့တယ်',
+        why: 'မရေရာတဲ့ နာကျင်မှုကို ထိန်းချုပ်လို့ ရချင်လို့ ဦးနှောက်က အလွယ်ဆုံး အဖြေ ("ငါ့ကြောင့်လား") ကို ကောက်ယူပြီး ထပ်ခါထပ်ခါ စစ်နေတာပါ။',
+        protect: 'လူတစ်ယောက် ထွက်သွားခြင်း (သို့) နှစ်ယောက်လုံး ဝေးသွားခြင်းဟာ မင်းရဲ့ တန်ဖိုး စာမေးပွဲ ရလဒ် မဟုတ်ပါဘူး။' }
+    ]
+  },
+  // အခုချိန်အထိ (Now / Aftermath)
+  {
+    stage: 'now', title: 'အခုချိန်အထိ (၁/၂) · အနက်ဆုံး ကြောက်စိတ်',
+    q: 'ဒီဆက်ဆံရေးကို အခုချက်ချင်း ၁၀၀% လွှတ်ချလိုက်ရင် မင်းမသိစိတ်က အကြောက်ဆုံး ဘာဖြစ်လာမှာလဲ?',
+    o: [
+      { k: 'A', role: 'overgiver', t: '"ငါက တကယ် မပြည့်စုံလို့၊ ချစ်ထိုက်သူ မဟုတ်လို့" ဆိုတဲ့ အတွေးက အမှန် ဖြစ်သွားမှာကို ကြောက်တယ်',
+        why: 'သူ့ရဲ့ လက်ခံမှုနဲ့ မင်းရဲ့ ကိုယ့်ကိုယ်ကို တန်ဖိုးထားမှု တစ်ခုတည်းလို ဆက်စပ်နေခဲ့လို့ပါ။',
+        protect: 'လူတစ်ယောက်ရဲ့ ရွေးချယ်မှုဟာ မင်းဘဝတစ်ခုလုံးရဲ့ အမှန်တရား မဟုတ်ပါဘူး။ သူထွက်သွားလည်း မင်းရဲ့ ချစ်ထိုက်မှုက မလျော့သွားပါဘူး။' },
+      { k: 'B', role: 'balanced', t: 'နာကျင်စရာလေးတွေ ပြီးသွားပေမဲ့ သူနဲ့ အတူ ရှိခဲ့တဲ့ ငါ့ဘဝရဲ့ အစိတ်အပိုင်းလေးကို နှုတ်ဆက်လိုက်ရတာကိုပဲ ဝမ်းနည်းတယ်',
+        why: 'မျှော်လင့်ချက်အမှားကို မဆွဲထားတော့ဘဲ တကယ် ဖြစ်ပျက်ခဲ့တဲ့ အမှတ်တရကို ရိုးရိုးသားသား လွမ်းတတ်နေပြီ ဖြစ်ပါတယ်။',
+        protect: 'ဒါက ကျန်းမာတဲ့ ဝမ်းနည်းမှုပါ။ လွမ်းနေရင်းနဲ့ ရှေ့ဆက်ခွင့် ရှိပါတယ်။' },
+      { k: 'C', role: 'suppressor', t: 'သူ့ကို လွှတ်ချပြီးရင် နောက်တစ်ယောက်ကိုလည်း ထပ်မယုံရဲတော့ဘဲ တစ်သက်လုံး အထီးကျန်သွားမှာကို ကြောက်တယ်',
+        why: 'အသည်းကွဲမှုက မင်းကို သူ့အကြောင်းထက် "လူတွေကို ယုံကြည်ရတာ အန္တရာယ်များတယ်" ဆိုတဲ့ အမြင်ဘက်ကို တွန်းပို့နေလို့ပါ။',
+        protect: 'အခုချိန် မယုံရဲသေးတာ သဘာဝပါ — ဒါပေမဲ့ "ခဏ နားချင်တာ" နဲ့ "တံခါး အပြီးပိတ်လိုက်တာ" ကို ခွဲမြင်ဖို့ လိုပါတယ်။' },
+      { k: 'D', role: 'fixer', t: 'ငါပေးခဲ့သမျှ အချိန်နဲ့ အားထုတ်မှုတွေ အကုန် အလကား ဖြစ်သွားပြီး ငါ့ဘက်က "ရှုံးနိမ့်သွားပြီ" လို့ လက်ခံရမှာကို ကြောက်တယ်',
+        why: 'ပြီးဆုံးသွားတဲ့ ဆက်ဆံရေးကို "အောင်မြင်မှု/ရှုံးနိမ့်မှု" လို အမှတ်ပေးနေမိလို့ လွှတ်ချရတာ အရမ်း ခက်နေတာပါ။',
+        protect: 'မင်း သင်ယူလိုက်ရတဲ့ ကိုယ့်စည်း၊ ကိုယ့်တန်ဖိုးနဲ့ ရင့်ကျက်မှုတွေ ရှိနေသမျှ ဘယ်အချိန်မှ အလကား မဖြစ်သွားပါဘူး။' }
+    ]
+  },
+  {
+    stage: 'now', title: 'အခုချိန်အထိ (၂/၂) · နောင်အချစ်အပေါ် စိတ်အခြေအနေ',
+    q: 'အခုချိန်မှာ နောက်တစ်ချိန် ဆက်ဆံရေးအသစ်တစ်ခု အကြောင်း တွေးလိုက်ရင် ရင်ထဲ အရင်ဆုံး ပေါ်လာတဲ့ စကားက?',
+    o: [
+      { k: 'A', role: 'fixer', t: '"နောင်မှာ ဒီလို မဖြစ်အောင် အကုန် ကြိုတင် သတိထားပြီး ပြည့်စုံအောင် ငါကိုယ်တိုင် ထိန်းချုပ်ရမယ်"',
+        why: 'ထပ်မဆုံးရှုံးရအောင် ကိုယ်တိုင် ၁၀၀% တာဝန်ယူပြီး ကာကွယ်ချင်တဲ့ စိုးရိမ်စိတ် ကြီးနေတာပါ။',
+        protect: 'ကျန်းမာတဲ့ ဆက်ဆံရေးမှာ အရာအားလုံး မင်းတစ်ယောက်တည်း ထိန်းချုပ်နေစရာ မလိုပါဘူး။ အမှားလုပ်မိရင်တောင် အတူပြန်ပြင်နိုင်တဲ့ လူမျိုးနဲ့ တွေ့ရမှာပါ။' },
+      { k: 'B', role: 'overgiver', t: '"နောက်တစ်ခါလည်း ငါပဲ အလျှော့ပေးရင်း၊ ပိုချစ်ရင်း ထပ်အထားခဲ့ရဦးမှာလား" လို့ ကြောက်နေမိတယ်',
+        why: 'အတိတ်က ပင်ပန်းခဲ့ရတဲ့ အတွေ့အကြုံကြောင့် နှလုံးသားက "ငါထပ်အနိုင်ကျင့်ခံရမလား" ဆိုပြီး ကြိုလန့်နေတာပါ။',
+        protect: 'မင်းပေးခဲ့တဲ့ မေတ္တာ မမှားပါဘူး — ဒီတစ်ခါ မင်းဆီမှာ အသစ်ပါလာတာက "မပျော်ရွှင်ရင် မလျှော့ဘဲ စောစော ရပ်တန့်နိုင်စွမ်း" ပါ။' },
+      { k: 'C', role: 'balanced', t: '"အလောတကြီး မရှာသေးဘူး — ကိုယ့်ဘဝကို အရင် ပြန်တည်ဆောက်ပြီး ငါ့ကို လေးစားသူမှသာ ရွေးချယ်မယ်"',
+        why: 'အချစ်ကို မငြင်းပယ်သလို အထီးကျန်လို့လည်း မကိုက်ညီသူကို မရွေးတော့တဲ့ တည်ငြိမ်တဲ့ အဆင့်ပါ။',
+        protect: 'ဒီလို ရပ်တည်နိုင်နေပေမဲ့ တစ်ခါတလေ အထီးကျန်တဲ့ ညတွေမှာ စိတ်ရှည်မှု နည်းလာရင် 90s Pause သုံးပြီး ကိုယ့်ရပ်တည်ချက်ကို ပြန်သတိရပေးပါ။' },
+      { k: 'D', role: 'suppressor', t: '"ဘယ်သူ့ကိုမှ မယုံချင်တော့ဘူး — စိတ်မလှုပ်ရှားဘဲ တစ်ယောက်တည်း နေတာ အအေးချမ်းဆုံးပဲ"',
+        why: 'နာကျင်မှု ထပ်မကြုံရအောင် စိတ်ခံစားချက်ကို အကုန် ပိတ်ချလိုက်ချင်တဲ့ ကာကွယ်ရေး တုံ့ပြန်မှုပါ။',
+        protect: 'အခုချိန် အနားယူတာ အရမ်း မှန်ပါတယ်။ ဒါပေမဲ့ အေးချမ်းမှုဆိုတာ ဘာမှ မခံစားရတော့တာ မဟုတ်ဘဲ၊ ယုံကြည်စိတ်ချရသူနဲ့ အတူ စိတ်လုံခြုံနိုင်တာလည်း ဖြစ်ပါတယ်။' }
+    ]
+  }
+];
+
+/* ===== UNIVERSAL HEARTBREAK PATTERN MIRROR (DRIVEN BY ACTUAL ANSWERS, NOT GENDER) ===== */
+const HEARTBREAK_PATTERN_MIRRORS = {
+  overgiver: {
+    badge: 'မင်းရဲ့ အဓိက နာကျင်ပုံ မှန်ချပ်',
+    title: 'ဘာလို့ "ငါ့ကြောင့်လား၊ ငါမပြည့်စုံလို့လား" လို့ပဲ ထပ်ခါထပ်ခါ တွေးမိနေတာလဲ?',
+    body: 'ဆက်ဆံရေးကို အလေးအနက်ထားပြီး အမြဲ အလျှော့ပေးတတ်သူတွေ အသည်းကွဲချိန်မှာ "ငါက အလိုက်မသိခဲ့တာလား"၊ "ငါသာ ပိုသည်းခံခဲ့ရင်" ဆိုပြီး ကိုယ့်ကိုယ်ကို ပြန်အပြစ်တင်လည်ပတ်နေတတ်ပါတယ်။\n\nတကယ်တမ်း မျက်ကွယ်ချက်က — မင်းရဲ့ ဦးနှောက်က "သူ့ကို ပြောင်းလို့မရဘူး" ဆိုတဲ့ အမှန်တရားကို လက်ခံဖို့ ကြောက်လွန်းလို့ "ငါပဲ မှားခဲ့တာ" ဆိုတဲ့ အဖြေကို ကောက်ယူထားတာပါ။ အဲ့ဒီလို တွေးမှသာ "ငါပြောင်းရင် ပြန်ကောင်းမလား" ဆိုတဲ့ ထိန်းချုပ်နိုင်စွမ်းလေး ကျန်သလို ခံစားရနေလို့ ဖြစ်ပါတယ်။',
+    remember: '"ငါ ဘာလိုအပ်နေလို့လဲ" လို့ မေးမိတိုင်း "လူနှစ်ယောက်ကြားက ပြဿနာကို ငါတစ်ယောက်တည်းရဲ့ အပြစ်အဖြစ် ယူထားတာက တကယ့် ဝန်ထုပ်ပဲ" လို့ ပြန်ပြောင်းသတိရပါ။'
+  },
+  suppressor: {
+    badge: 'မင်းရဲ့ အဓိက နာကျင်ပုံ မှန်ချပ်',
+    title: 'ဘာလို့ အပြင်ပန်းမှာ တည်ငြိမ်သလို နေရင်း နောက်ကျမှ ပိုလေးလံလာတတ်တာလဲ?',
+    body: '"ပြိုလဲလို့ မဖြစ်ဘူး၊ ဘယ်သူ့ကိုမှ ဝန်မပိစေချင်ဘူး" ဆိုတဲ့ ဖိအားရှိသူတွေဟာ အသည်းကွဲချိန်မှာ အလုပ်၊ ဝါသနာ (သို့) တိတ်ဆိတ်မှုထဲ ပုန်းပြီး ဘာမှ မဖြစ်သလို ကြိတ်မှိတ်နေမိတတ်ပါတယ်။\n\nတကယ်တမ်း မျက်ကွယ်ချက်က — ဝမ်းနည်းမှုကို ရွှေ့ဆိုင်းထားလို့ ရပေမဲ့ ဖျက်ပစ်လို့ မရပါဘူး။ ကိုယ့်ခံစားချက်ကို မပြောဘဲ ပိတ်သိမ်းထားလေ ရင်ထဲမှာ "ဘယ်သူမှ ငါ့ကို နားမလည်ဘူး" ဆိုတဲ့ အထီးကျန်မှု ပိုကြီးလာပြီး လပိုင်းကြာမှ နောက်ကျဒဏ်ရာအဖြစ် ပြန်ထွက်လာတတ်ပါတယ်။',
+    remember: 'မငိုပြတာက သန်မာတာ မဟုတ်သလို ငိုချတာကလည်း ပျော့ညံ့တာ မဟုတ်ပါဘူး။ ယုံကြည်ရသူ တစ်ယောက်ကို တစ်ကြောင်းလောက် ဖွင့်ပြောလိုက်ရုံနဲ့ ရင်ထဲက ဖိအား တစ်ဝက်လောက် ပေါ့သွားတတ်ပါတယ်။'
+  },
+  fixer: {
+    badge: 'မင်းရဲ့ အဓိက နာကျင်ပုံ မှန်ချပ်',
+    title: 'ဘာလို့ "ငါသာ ဒီထက် ပိုကြိုးစားနိုင်ခဲ့ရင်" ဆိုတဲ့ ရှုံးနိမ့်မှု ဖိအားကြီး ကျန်နေတာလဲ?',
+    body: 'တာဝန်ယူစိတ်ကြီးပြီး ပြဿနာတိုင်းကို ကိုယ်တိုင် ပြင်ဆင်ပေးတတ်သူတွေဟာ လမ်းခွဲမှုကို "ငါ့ဘက်က လုံလောက်အောင် မကယ်နိုင်ခဲ့ဘူး" ဆိုတဲ့ ရှုံးနိမ့်မှုတစ်ခုလို ခံစားရတတ်ပါတယ်။\n\nတကယ်တမ်း မျက်ကွယ်ချက်က — တစ်ဖက်လူရဲ့ ပြောင်းလဲမှုနဲ့ ဆုံးဖြတ်ချက်တွေကို မင်းရဲ့ စွမ်းဆောင်ရည် စာမေးပွဲလို ယူဆမိနေတာပါ။ အဲ့ဒီလို ယူဆနေသမျှ ဘယ်လောက် ကြိုးစားခဲ့ခဲ့ ကိုယ့်ကိုယ်ကို မလုံလောက်ဘူးလို့ပဲ ဆက်ခံစားနေရမှာ ဖြစ်ပါတယ်။',
+    remember: 'မင်းလိုအပ်တာ ပိုကြိုးစားဖို့ မဟုတ်ဘဲ — ကိုယ့်တာဝန် မဟုတ်တဲ့ အရာတွေကို လက်လွှတ်ခွင့် ပေးလိုက်ဖို့ပါ။'
+  },
+  balanced: {
+    badge: 'မင်းရဲ့ အဓိက နာကျင်ပုံ မှန်ချပ်',
+    title: 'နာကျင်မှုကြားမှာပဲ အမှန်တရားကို ရင်ဆိုင်နိုင်နေတဲ့ အဆင့်',
+    body: 'အသည်းကွဲချိန်မှာ ကိုယ့်ကိုယ်ကို အပြစ်တင်လွန်တာမျိုးရော၊ တိတ်တိတ် ပိတ်သိမ်းထားတာမျိုးရောကို ကျော်လွှားပြီး ခံစားချက်ကို ရိုးသားစွာ လက်ခံနိုင်နေတဲ့ အနေအထားမှာ ရှိနေပါပြီ။\n\nသတိထားရမယ့် မျက်ကွယ်ချက်လေးက — တစ်ခါတလေ အရမ်း တည်ငြိမ်နေတာကို မြင်ပြီး "ငါက အချစ်မလေးနက်လို့လား / အေးစက်သွားတာလား" လို့ ကိုယ့်ကိုယ်ကို ပြန်သံသယဝင်မိတတ်တာပါ။ တကယ်တော့ အဲဒါ မင်းရဲ့ အနာကျက်စွမ်းရည် ကြီးမားနေတာ ဖြစ်ပါတယ်။',
+    remember: 'တစ်ခါတလေ ပြန်လွမ်းမိရင်လည်း အစက ပြန်စနေတာ မဟုတ်ဘူး — နာကျင်မှုကြားက ကိုယ့်ဘဝကို ဆက်လျှောက်နေနိုင်တာ မင်းရဲ့ တကယ့် ရင့်ကျက်မှုပါ။'
+  }
+};
+
+/* ===== DEEP M1 PATTERNS & QUESTIONS (CORE WOUNDS, NOT SURFACE QUIZ) ===== */
+const M1_PROFILES = {
+  dopamine: {
+    name: 'မရေရာတဲ့ မျှော်လင့်ချက် ဆွဲအား',
+    short: 'စောင့်ကြည့်/မျှော်လင့်',
+    color: '#C98B83',
+    pullWeight: 82,
+    hook: 'တစ်ခါတလေမှ ပေါ်လာတဲ့ စာလေး၊ Online status၊ နေ့စဉ် အကျင့်ဟောင်း ပျောက်သွားတဲ့ ဟာတာတာ ခံစားချက်',
+    blindspot: 'မင်း တကယ် လွမ်းနေတာ သူ့လူပုဂ္ဂိုလ် အစစ်ထက် "မရေရာမှု ပြေပျောက်စေတဲ့ အာရုံခံစားမှု" နဲ့ "နေ့စဉ် အကျင့်ဟောင်း" ဖြစ်နေတတ်ပါတယ်။ သူ့ပုံ/Status ဝင်စစ်လိုက်တိုင်း ခဏ သက်သာသလို ထင်ရပေမဲ့ အနာကို ပြန်ဖွင့်ပေးနေမိတာပါ။',
+    summary: 'မရေရာတဲ့ စာလေးတွေ၊ Online status တွေနဲ့ အကျင့်ဟောင်းတွေကြောင့် စိတ်က သူ့ဆီ ပြန်ပြန်ဆွဲနေတတ်တဲ့ ပုံစံ ဖြစ်ပါတယ်။ အဆက်အသွယ် မမှန်မကန် ရှိခဲ့ဖူးရင် ဦးနှောက်က "နောက်တစ်ခါ ပြန်ကောင်းဦးမလား" ဆိုတဲ့ မျှော်လင့်ချက်ကို အချစ်လို မှားမြင်ပြီး ပိုစွဲလမ်းမိတတ်ပါတယ်။',
+    guide: '၁။ စာပို့ချင်စိတ် (သို့) သူ့ Status ဝင်စစ်ချင်စိတ် ပေါ်လာတိုင်း ချက်ချင်း မလုပ်ဘဲ 90s Pause ခလုတ်ကို နှိပ်ပြီး ၉၀ စက္ကန့် စောင့်ပါ — လှိုင်းလို ကျဆင်းသွားပါလိမ့်မယ်။\n၂။ Mute / Archive လုပ်ထားခြင်းဟာ မုန်းလို့ မဟုတ်ဘဲ "ဦးနှောက်က ပြန်ပြန်ဆွဲနေတဲ့ လှုံ့ဆော်မှု" ကို ဖြတ်တောက်ပေးခြင်း ဖြစ်ပါတယ်။\n၃။ ညဘက် သူနဲ့ ပြောနေကျ အချိန်မှာ ဖုန်းကို အဝေးမှာ ထားပြီး လက်တွေ့ လုပ်ဆောင်ချက်သစ် တစ်ခု အစားထိုးပါ။',
+    compassion: 'ဖုန်းကို ပြန်ပြန်စစ်မိတာဟာ မင်းစိတ်ပျော့လို့ မဟုတ်ဘဲ အကျင့်ဟောင်းကို ဦးနှောက်က ပြန်ရှာနေတဲ့ သဘာဝ တုံ့ပြန်မှုပါ။ ၉၀ စက္ကန့် ကျော်နိုင်တဲ့ အကြိမ်တိုင်းဟာ မင်းစိတ် ပြန်လွတ်လာနေပြီဆိုတဲ့ သက်သေပါ။'
+  },
+  rumination: {
+    name: 'မပြီးပြတ်သေးတဲ့ အဖြေရှာ သံသရာ',
+    short: 'အဖြေရှာ အတွေးလွန်',
+    color: '#D4B895',
+    pullWeight: 72,
+    hook: '"ဘာလို့လဲ / ငါဘာမှားခဲ့လဲ / နောက်ဆုံး တစ်ကြိမ်လောက် ပြောချင်သေးတယ်" ဆိုတဲ့ အဖြေမရှိတဲ့ မေးခွန်းများ',
+    blindspot: 'မင်းက "အဖြေအတိအကျ ရမှ စိတ်အေးပြီး ပိတ်သိမ်းနိုင်မယ်" လို့ ယုံကြည်နေပေမဲ့၊ တကယ်တမ်း အတွေးလွန်နေတာက ဆုံးရှုံးမှုရဲ့ ဝမ်းနည်းမှုကို ရင်ဆိုင်ရမှာ ကြောက်လို့ စိတ်ကို ဦးနှောက်ထဲ အလုပ်ရှုပ်ထားစေတာ ဖြစ်တတ်ပါတယ်။',
+    summary: 'ပြီးဆုံးသွားပြီဖြစ်တဲ့ အရာအတွက် "ဘာလို့လဲ၊ ငါသာ ဒီလို မပြောခဲ့ရင်" ဆိုပြီး အဖြေတစ်ခုခု မရမချင်း ပြန်ပြန်တွေးနေတတ်တဲ့ ပုံစံပါ။ တစ်ဖက်လူရဲ့ ဆုံးဖြတ်ချက်တွေကိုပါ ကိုယ့်အမှားအဖြစ် မှားယွင်း တွက်ချက်မိရင်း စိတ်အားတွေ ကုန်ခမ်းသွားတတ်ပါတယ်။',
+    guide: '၁။ "ဘာလို့ သူ ဒီလို လုပ်တာလဲ" ပေါ်လာတိုင်း "အခုချိန် ငါ့စိတ်အေးဖို့ ငါဘာလိုအပ်လဲ" လို့ မေးခွန်းကို ချက်ချင်း ပြောင်းပေးပါ။\n၂။ ညဘက် အတွေးတွေ လည်နေရင် ဒီ app ထဲက လွှင့်ပစ်စာ (သို့) စာရွက်ပေါ် အကုန်ချရေးပြီး ခေါင်းထဲက ဝန်ကို ချပေးပါ။\n၃။ တစ်ဖက်လူဆီက ရှင်းပြချက် မရဘဲလည်း "ဒီဇာတ်လမ်းကို ငါ့ဘာသာ ပိတ်သိမ်းခွင့် ရှိတယ်" လို့ သတိပေးပါ။',
+    compassion: 'အဖြေမရှိဘဲ လွှတ်ချဖို့ ခက်တာ လူသားဆန်ပါတယ်။ ဒါပေမဲ့ တစ်ဖက်လူ ပေးမယ့် အဖြေအပေါ်မှာ မင်းရဲ့ စိတ်အေးချမ်းမှုကို ဆက်ပြီး မချည်နှောင်ထားပါနဲ့တော့။'
+  },
+  rosy: {
+    name: 'အတိတ်ရဲ့ အကောင်းတွေနဲ့ Potential ဆွဲအား',
+    short: 'အတိတ်ကို အလှဆင်',
+    color: '#8FAEC2',
+    pullWeight: 68,
+    hook: 'ပျော်ခဲ့တဲ့ အမှတ်တရဟောင်းများ၊ ကုန်ခဲ့တဲ့ အချိန်ကို နှမြောခြင်း၊ "သူ ပြောင်းလာနိုင်မယ့် ပုံစံ" ကို လွမ်းခြင်း',
+    blindspot: 'မင်းက လက်တွေ့မှာ မင်းနဲ့ အဆင်မပြေခဲ့တဲ့ လူတစ်ယောက်ကို လွမ်းနေတာထက် "အစပိုင်းက လူဟောင်း" (သို့) "ဖြစ်လာနိုင်မယ်လို့ ထင်ခဲ့တဲ့ အနာဂတ်ပုံရိပ်" ကိုပဲ နှမြောနေမိတာ ဖြစ်တတ်ပါတယ်။',
+    summary: 'နာကျင်ခဲ့ရတဲ့ ညတွေ၊ စိတ်မသက်မသာ ဖြစ်ခဲ့ရတာတွေကို ဖုံးထားပြီး ပျော်ခဲ့တဲ့ အမှတ်တရတွေနဲ့ ကုန်ခဲ့တဲ့ အချိန်တွေကိုပဲ နှမြောစွာ ပြန်မြင်နေတတ်တဲ့ ပုံစံ ဖြစ်ပါတယ်။ ဦးနှောက်က နာကျင်မှုကို ရှောင်ချင်တဲ့အခါ အတိတ်ကို အလှဆုံး အပိုင်းတွေချည်း ဖြတ်ညှပ်ပြတတ်ပါတယ်။',
+    guide: '၁။ ပျော်ခဲ့တဲ့ အမှတ်တရ ၃ ခု သတိရလာတိုင်း၊ မင်းတကယ် ပင်ပန်း/ဝမ်းနည်းခဲ့ရတဲ့ အဖြစ်အပျက် ၃ ခုကို မျှတစွာ တွဲပြန်သတိရပါ။\n၂။ "ကုန်ခဲ့တဲ့ အချိန်တွေ နှမြောလို့" ဆိုတဲ့ အတွေးနဲ့ ကိုယ့်ရဲ့ နောင်လာမယ့် အချိန်ကောင်းတွေကို ထပ်မဆုံးရှုံးစေပါနဲ့။\n၃။ စာဟောင်း၊ ပုံဟောင်းတွေကို မဖျက်နိုင်သေးရင်လည်း မျက်စိရှေ့ မပေါ်အောင် သီးခြား Folder ထဲ ရွှေ့သိမ်းထားပါ။',
+    compassion: 'ကောင်းခဲ့တဲ့ အချိန်တွေကို တန်ဖိုးထားတတ်တဲ့ မင်းနှလုံးသားက လှပပါတယ်။ အဆိုးရော အကောင်းပါ မျှတစွာ မြင်လိုက်နိုင်မှပဲ နောင်အချစ်အတွက် နေရာဖွင့်ပေးနိုင်မှာပါ။'
+  },
+  grounded: {
+    name: 'တည်ငြိမ်စွာ လက်ခံနိုင်စွမ်း',
+    short: 'တည်ငြိမ် ထိန်းနိုင်',
+    color: '#86B5A8',
+    pullWeight: 32,
+    hook: 'တစ်ခါတလေ ပြန်လွမ်းမိပေမဲ့ ကိုယ့်စည်းနဲ့ လက်ရှိဘဝဆီ ပြန်လာနိုင်စွမ်း ရှိနေခြင်း',
+    blindspot: 'သတိထားရမှာက — ခံစားချက်ကို အရမ်း ကောင်းကောင်း ထိန်းနိုင်နေတဲ့အခါ "ငါက မြန်မြန် အနာကျက်နေတာလား / အေးစက်သွားတာလား" လို့ ကိုယ့်ကိုယ်ကို ပြန်သံသယဝင်တတ်ပြီး အထီးကျန်မှုကို မပြောဘဲ နေမိတတ်ပါတယ်။',
+    summary: 'ဝမ်းနည်းမှုနဲ့ အလွမ်းကို မငြင်းပယ်ဘဲ ရိုးသားစွာ လက်ခံနိုင်နေသလို၊ ကိုယ့်စိတ်အေးချမ်းမှုနဲ့ တန်ဖိုးကိုပါ ပြန်ဦးစားပေးနိုင်နေတဲ့ ပုံစံ ဖြစ်ပါတယ်။ နာကျင်နေရက်နဲ့တောင် အတိတ်ဆီ ပြန်ပြေးပြီး ကိုယ့်ကိုယ်ကို ထပ်မထိခိုက်အောင် ထိန်းနိုင်နေပါပြီ။',
+    guide: '၁။ လက်ရှိ တည်ဆောက်ထားနိုင်တဲ့ ကိုယ့်စိတ်အေးချမ်းမှုနဲ့ စည်းကို ဆက်ထိန်းထားပါ။\n၂။ အထီးကျန်တဲ့ နေ့တွေမှာ ကိုယ့်ကိုယ်ကို တင်းကျပ်မနေဘဲ ညင်သာစွာ နားခွင့်၊ ရင်ဖွင့်ခွင့် ပေးပါ။\n၃။ ဒီဆက်ဆံရေးကနေ သိလိုက်ရတဲ့ "မင်းတကယ် လိုအပ်တဲ့ စည်း" တွေကို ရှေ့ဆက်မယ့် ဘဝအတွက် အသုံးချပါ။',
+    compassion: 'မင်းဖြတ်ကျော်ခဲ့နိုင်သမျှဟာ တကယ့် ရင့်ကျက်မှုပါ။ အေးဆေး နားခွင့်လည်း ရှိသလို ပြန်လည်ပျော်ရွှင်ခွင့်လည်း အပြည့်အဝ ရှိနေပါပြီ။'
+  }
+};
+
+/* Shuffled core-wound M1 questions — no predictable C=grounded pattern! */
+const M1_QUESTIONS = [
+  {
+    q: 'အခုချိန် သူ့အကြောင်း ပြန်သတိရလာတိုင်း... မင်း တကယ် လွမ်းနေမိတာ ဘယ်အရာလဲ?',
+    o: [
+      { k: 'A', t: 'နေ့စဉ် သူနဲ့ ပြောနေကျ၊ အတူရှိနေကျ အချိန်လေး ပျောက်သွားတဲ့ ဟာတာတာ ခံစားချက်', p: 'dopamine', m: 'မင်း တကယ် လွမ်းနေတာ သူ့လူပုဂ္ဂိုလ်ထက် "နေ့စဉ် အကျင့်ဟောင်းလေး" ရုတ်တရက် ပျောက်သွားလို့ ဖြစ်နိုင်ပါတယ်။\n\nမနက်နိုးတာနဲ့ စာဝင်တာ၊ ညဘက် စကားပြောတာလို အကျင့်တွေ ရပ်သွားတဲ့အခါ ဦးနှောက်က ဗလာဖြစ်သလို ခံစားရပြီး အဲ့ဒီ ဟာတာတာ ခံစားချက်ကို "အချစ်/အလွမ်း" လို့ မှားမြင်တတ်ပါတယ်။' },
+      { k: 'B', t: 'သူ့နားမှာရှိစဉ်က "အရွေးခံရတယ်၊ တန်ဖိုးရှိတယ်" လို့ ခံစားခဲ့ရတဲ့ အကောင်းဆုံး အချိန်တွေ', p: 'rosy', m: 'ဒါက အရမ်း လေးနက်တဲ့ အမှန်တရားပါ — မင်းလွမ်းနေတာ သူ့ကို တစ်ခုတည်း မဟုတ်ဘဲ "သူ့နားမှာ ရှိစဉ်က ကိုယ့်ကိုယ်ကို ချစ်မြတ်နိုးခံရတယ်လို့ ခံစားခဲ့ရတဲ့ ပုံရိပ်" ကို ဖြစ်နေတာပါ။\n\nတကယ်တော့ အဲ့ဒီ နွေးထွေးမှုနဲ့ တန်ဖိုးရှိမှုဟာ မင်းရင်ထဲမှာ အမြဲ ရှိနေပြီးသားပါ — တစ်ဖက်လူ ပေးမှ ရှိလာတာ မဟုတ်ပါဘူး။' },
+      { k: 'C', t: 'အဆင်မပြေခဲ့တဲ့ အကြောင်းရင်းကိုပါ မမေ့ဘဲ... ကောင်းခဲ့တဲ့ အပိုင်းကိုပဲ နှုတ်ဆက်ချင်နေတာ', p: 'grounded', m: 'မင်းစိတ်က အတိတ်ကို အလှမဆင်ဘဲ အကောင်းရော အဆိုးပါ မျှတစွာ ကြည့်နိုင်နေပါပြီ။\n\nလွမ်းနေသေးတာဟာ လူသားဆန်မှုပါ။ ဒါပေမဲ့ အတိတ်ရဲ့ နာကျင်မှုတွေကိုပါ သတိရနိုင်နေတဲ့အတွက် နောက်ပြန်ပြေးပြီး ထပ်ထိခိုက်မယ့် အန္တရာယ် နည်းသွားပါပြီ။' }
+    ]
+  },
+  {
+    q: 'ညသန်းခေါင် သူ့ဆီက "အိပ်ပြီလား / အဆင်ပြေရဲ့လား" ဆိုတဲ့ စာတစ်စောင် ဝင်လာရင် ရင်ထဲ အရင်ဆုံး ဘာဖြစ်လဲ?',
+    o: [
+      { k: 'A', t: '"သူ ငါ့ကို လွမ်းနေတာလား၊ ဘာလို့ အခုမှ ပို့တာလဲ" လို့ အကြာကြီး အဓိပ္ပာယ် ခန့်မှန်းမိတယ်', p: 'rumination', m: 'စာတိုလေး တစ်ကြောင်းရဲ့ နောက်ကွယ်ကို အတိအကျ သိရမှ စိတ်အေးမယ်လို့ ထင်နေတဲ့ အဖြေရှာ သံသရာထဲ ရောက်နေတာပါ။\n\nညသန်းခေါင် ပို့တဲ့ မရေရာတဲ့ စာတစ်စောင်ကို ခန့်မှန်းနေရတာက အလွန် ပင်ပန်းစေပါတယ်။ တကယ် လေးစားပြီး ပြန်လာချင်သူက နေ့ခင်းဘက် ရိုးသားရှင်းလင်းစွာ ပြောဆိုလာမှာ ဖြစ်ပါတယ်။' },
+      { k: 'B', t: 'ရင်ခုန်ပေမဲ့ ညဘက် စိတ်လှုပ်ရှားတုန်း မပြန်ဘဲ မနက်မှ ကြည်ကြည်လင်လင် ဆုံးဖြတ်မယ်', p: 'grounded', m: 'ခံစားချက် ပေါ်လာတာကို မငြင်းပယ်ဘဲ၊ အဲ့ဒီ ခံစားချက်နောက်ကို ချက်ချင်း မလိုက်တော့တဲ့ စိတ်ထိန်းနိုင်စွမ်း ရှိနေပါပြီ။\n\nညဘက် အထီးကျန်ချိန်မှာ ဆုံးဖြတ်တဲ့ စာတစ်စောင်က မနက်ကျရင် နောင်တဖြစ်စေတတ်တယ်ဆိုတာ မင်းကောင်းကောင်း သိနေပါပြီ။' },
+      { k: 'C', t: 'ချက်ချင်း ပြန်စာရိုက်ပြီး သူ့ဘက်က ဆက်ပြောလာမလား မျှော်လင့်ချက်နဲ့ စောင့်နေမိတယ်', p: 'dopamine', m: 'တစ်ခါတလေမှ ပြန်ဆက်သွယ်တတ်တဲ့ မရေရာမှုက ဦးနှောက်ထဲမှာ ပုံမှန် ဆက်ဆံရေးထက် ပိုစွဲလမ်းစေတတ်ပါတယ်။\n\nအဲ့ဒီ စာလေးကြောင့် တစ်ညလုံး စိတ်လှုပ်ရှားရပြီး မနက်ကျရင် ဘာမှ မပြောင်းလဲပြန်တဲ့အခါ ရင်ထဲ ပိုနာကျင်ရတတ်တာကို သတိပြုပါ။' }
+    ]
+  },
+  {
+    q: 'အဆက်အသွယ် ဖြတ်ပြီး လုံးဝ လွှတ်ချဖို့ ကြိုးစားတဲ့အခါ မင်းလက်ကို အများဆုံး ဆွဲထားတာ ဘာလဲ?',
+    o: [
+      { k: 'A', t: 'နောက်ဆုံး တစ်ကြိမ်လောက် "ဘာလို့လဲ" ဆိုတဲ့ အဖြေအစစ်ကို သူ့ပါးစပ်က ကြားချင်နေသေးတာ', p: 'rumination', m: 'သူ့ဆီက တောင်းပန်စကား (သို့) အဖြေအတိအကျ ရမှသာ စိတ်အေးပြီး ပိတ်သိမ်းနိုင်မယ်လို့ ထင်နေမိတာပါ။\n\nဒါပေမဲ့ တကယ်တမ်း ပြန်တွေ့ပြောရင်လည်း မျှော်လင့်ထားတဲ့ အဖြေ မရဘဲ ရင်ထဲက ဒဏ်ရာ ပြန်ပွင့်သွားတတ်ပါတယ်။ ပိတ်သိမ်းခြင်း အစစ်က ကိုယ့်ဘာသာ ပေးတဲ့ အေးချမ်းမှုပါ။' },
+      { k: 'B', t: 'ပေးခဲ့တဲ့ အချိန်၊ အားထုတ်မှုနဲ့ "ငါတို့ ဖြစ်လာနိုင်မယ့် အနာဂတ်" ကို အရမ်း နှမြောနေတာ', p: 'rosy', m: 'ကုန်ခဲ့တဲ့ အချိန်တွေနဲ့ မျှော်လင့်ခဲ့ဖူးတဲ့ ပုံရိပ်ကို နှမြောတဲ့စိတ်ကြောင့် လွှတ်ချရတာ ခက်ခဲနေတာပါ။\n\nဒါပေမဲ့ အတိတ်က အချိန်ကို ပြန်မရတော့ပါဘူး — အဲဒါကို နှမြောရင်း ဆက်စောင့်နေရင် မင်းရဲ့ နောင်လာမယ့် အချိန်ကောင်းတွေပါ ထပ်ဆုံးရှုံးသွားနိုင်ပါတယ်။' },
+      { k: 'C', t: 'လုံးဝ ဖြတ်လိုက်ရင် ငါ့ကို မေ့ပြီး ပျော်နေတာကို မသိလိုက်ရဘဲ အဆက်ပြတ်သွားမှာ စိုးရိမ်တာ', p: 'dopamine', m: 'သူ့သတင်းကို မသိရတော့ရင် ပိုစိတ်ပူသလို ခံစားရတဲ့အတွက် စိတ်က မရေရာတဲ့ ဆက်သွယ်မှု အမျှင်လေးကို ဆက်ဆွဲထားမိနေတာပါ။\n\nတကယ်တော့ သူ့သတင်း သိနေခြင်းက မင်းကို မကာကွယ်ပေးပါဘူး — သိလေ ပိုနာကျင်လေ ဖြစ်စေတတ်ပါတယ်။' }
+    ]
+  },
+  {
+    q: 'တစ်ယောက်တည်း ရှိနေချိန် နာကျင်မှု လှိုင်းကြီး ရုတ်တရက် တက်လာရင် မင်း အလိုအလျောက် ဘာလုပ်မိလဲ?',
+    o: [
+      { k: 'A', t: 'စာဟောင်း၊ ပုံဟောင်းတွေ ပြန်ဖွင့်ကြည့်ပြီး အရင်တုန်းက ကောင်းခဲ့တာတွေကို ပြန်ရှာမိတယ်', p: 'rosy', m: 'ပုံဟောင်းတွေ ပြန်ကြည့်တာက ခဏလေး နွေးထွေးသလို ထင်ရပေမဲ့ မကျက်သေးတဲ့ အနာကို ပြန်ဆွသလို ဖြစ်တတ်ပါတယ်။\n\nပုံထဲက သူနဲ့ အခုချိန် လက်တွေ့က သူဟာ တစ်ယောက်တည်း မဟုတ်တော့ဘူးဆိုတာ သတိထားမိရင် စိတ်ထဲ ပိုကြည်လင်လာပါလိမ့်မယ်။' },
+      { k: 'B', t: 'ခဏ ငိုချ (သို့) စာရွက်ပေါ် ရေးချပြီး ယုံကြည်ရသူ တစ်ယောက်ကို ပြောပြဖို့ ကြိုးစားတယ်', p: 'grounded', m: 'နာကျင်မှုကို မဖုံးကွယ်ဘဲ ကျန်းမာစွာ ဖွင့်ထုတ်ပြီး ကိုယ့်စိတ်ကိုယ် ပြန်စောင့်ရှောက်တတ်နေပါပြီ။\n\nငိုတာ၊ ရင်ဖွင့်တာဟာ အားနည်းချက် မဟုတ်ပါဘူး — အထဲက ဖိအားကို အမြန်ဆုံး လျော့စေတဲ့ အနာကျက်ခြင်းရဲ့ အစိတ်အပိုင်းပါ။' },
+      { k: 'C', t: 'သူ့ online status / story / profile ကို တိတ်တိတ် ဝင်စစ်ကြည့်မိတယ်', p: 'dopamine', m: 'မရေရာမှု ပြေပျောက်ဖို့ ဝင်ကြည့်ပေမဲ့ ကြည့်ပြီးတိုင်း ပိုတင်းကျပ်၊ ပိုနာကျင်တတ်ပါတယ်။\n\nပျော်နေတာ မြင်ရင်လည်း နာရတယ်၊ ဘာမှ မတင်ရင်လည်း တွေးရတယ်။ ဝင်မကြည့်ဘဲ နေနိုင်တဲ့ တစ်ရက်တိုင်းဟာ မင်းစိတ်အတွက် တကယ့် အနားယူချိန်ပါ။' }
+    ]
+  },
+  {
+    q: 'အတိတ်က ပြဿနာတွေကို ပြန်စဉ်းစားမိရင် မင်းခေါင်းထဲ အကြိမ်အများဆုံး ဝင်လာတဲ့ စကားကြောင်းက?',
+    o: [
+      { k: 'A', t: '"ငါသာ ဒီလို မပြောခဲ့ရင်၊ ပိုအလိုက်သိခဲ့ရင် အခုလို ပျက်သွားမှာ မဟုတ်ဘူး"', p: 'rumination', m: 'နှစ်ယောက်လုံးနဲ့ ဆိုင်တဲ့ အဆုံးသတ်ကို ကိုယ့်တစ်ယောက်တည်းရဲ့ အပြစ်လို ပုံချပြီး ပြန်တွေးမိနေတဲ့ ပုံစံပါ။\n\nမင်းမှာ အမှားအနည်းငယ် ရှိနိုင်ပေမဲ့ နှစ်ယောက်လုံး ပါဝင်တဲ့ ဆက်ဆံရေးတစ်ခု ပျက်စီးရတာဟာ မင်းတစ်ယောက်တည်းရဲ့ အပြစ်ကြောင့် ဘယ်တော့မှ မဖြစ်နိုင်ပါဘူး။' },
+      { k: 'B', t: '"တကယ်တော့ အဆင်မပြေခဲ့တဲ့ အချိန်တွေ အများကြီး ရှိခဲ့တယ် — အခု ရပ်လိုက်ရတာ သက်သာရာ ရတယ်"', p: 'grounded', m: 'အတိတ်ကို အလှဆင် မထားဘဲ လက်တွေ့အမှန်တရားကို ရိုးရိုးသားသား မြင်နိုင်နေပါပြီ။\n\nနာကျင်မှု ရှိနေရက်နဲ့တောင် အမှန်တရားကို မျက်နှာချင်းဆိုင်နိုင်တာဟာ တကယ့် အနာကျက်ခြင်းရဲ့ အထင်ရှားဆုံး သက်သေပါ။' },
+      { k: 'C', t: '"ငါတို့ ပြန်ဆုံကြရင် အစက ပြန်ကောင်းလာနိုင်မလား မသိဘူး" ဆိုတဲ့ အတွေး', p: 'dopamine', m: 'မရေရာတဲ့ မျှော်လင့်ချက် အသေးလေးက လက်ရှိ နာကျင်မှုကို ခဏ မေ့ပေးသလို ထင်ရပေမဲ့ တကယ်တမ်း စိတ်ကို ဆက်ချည်နှောင်ထားတတ်ပါတယ်။\n\nအနာကျက်ချင်ရင် အဲ့ဒီ "မသိဘူး" ဆိုတဲ့ မျှော်လင့်ချက်ကို အရင် ရပ်တန့်ဖို့ လိုပါတယ်။' }
+    ]
+  },
+  {
+    q: 'တကယ်လို့ "သူ လုံးဝ ပြန်မလာတော့ဘူး" ဆိုတာ ဒီနေ့ ၁၀၀% သေချာသွားရင်... ဝမ်းနည်းမှု အောက်ကနေ ပေါ်လာမယ့် ပထမဆုံး ခံစားချက်က?',
+    o: [
+      { k: 'A', t: 'နာကျင်ပေမဲ့ — "ကောင်းခဲ့တဲ့ အချိန်တွေကိုပဲ နှမြောမိတယ်၊ ဒီလောက် မြန်မြန် ပြီးသွားပြီလား" ဆိုတဲ့ စိတ်', p: 'rosy', m: 'ပြီးဆုံးသွားပြီဆိုတာကို လက်ခံစပြုနေပေမဲ့ အတိတ်က ပျော်ခဲ့တဲ့ အခိုက်အတန့်တွေကို လွှတ်ချရတာ နှမြောနေသေးတဲ့ ခံစားချက်ပါ။\n\nအတိတ်ကို တန်ဖိုးထားရင်းနဲ့ ရှေ့ဆက်ခွင့် ရှိပါတယ်။' },
+      { k: 'B', t: '"ဘာကြောင့်လဲ... ငါ တကယ် မလုံလောက်ခဲ့လို့လား" ဆိုတဲ့ မေးခွန်းနဲ့ ပိုနာကျင်လာမယ်', p: 'rumination', m: 'အဆုံးသတ် သေချာသွားချိန်မှာတောင် ဦးနှောက်က "အကြောင်းရင်း" ကို ဆက်ရှာပြီး ကိုယ့်ကိုယ်ကို အပြစ်တင်လည်ပတ်နေမိတာပါ။\n\nတစ်ခါတလေ အဖြေအစစ်က ရိုးရှင်းပါတယ် — "သူ့ဘက်က ဒီခရီးကို ဆက်မလျှောက်ချင်တော့လို့ပါ"။ အဲဒါ မင်းချို့ယွင်းချက် မဟုတ်ပါဘူး။' },
+      { k: 'C', t: 'ဝမ်းနည်းပေမဲ့ — "စောင့်မျှော်နေရတဲ့ ပင်ပန်းမှုကြီးတော့ အဆုံးသတ်သွားပြီ" ဆိုပြီး နည်းနည်း ပေါ့သွားမယ်', p: 'grounded', m: 'မရေရာတဲ့ မျှော်လင့်ချက်ကို လွှတ်ချနိုင်လို့ စိတ်အေးချမ်းမှု ပြန်ရစပြုနေတဲ့ လက္ခဏာပါ။\n\nအဆုံးသတ်ကို လက်ခံနိုင်တာဟာ ရှုံးနိမ့်တာ မဟုတ်ပါဘူး — ကိုယ့်စိတ်အေးချမ်းမှုကို ပြန်ရွေးချယ်လိုက်တာ ဖြစ်ပါတယ်။' }
+    ]
+  }
+];
+
+/* REDESIGNED MODULE 2: CLEAR SCENARIO ("သူက..."), EXPLICIT QUESTION, ZERO QUIZ-JUDGING, DUAL-LENS INSIGHT */
+const M2_CARDS = [
+  {
+    id: 'rf1', freq: 'ထပ်တလဲလဲ ဖြစ်မဖြစ် ကြည့်ရန်',
+    s: 'စကားများတိုင်း သူက ဘာမှ ကြိုမပြောဘဲ ရက်ပေါင်းများစွာ တိတ်ဆိတ် ပျောက်ကွယ်သွားတတ်တယ်။',
+    v: 'နှစ်ဖက်လုံး အမြင် · စည်းချိုးဖောက်မှု vs ကြောက်စိတ်',
+    fb: {
+      redflag: 'မင်း သတိထားမိတာ အမှန်တရားနဲ့ နီးစပ်ပါတယ်။ ပြဿနာဖြစ်တိုင်း ကြိုမပြောဘဲ ရက်ရှည် ပျောက်သွားတာဟာ ဆက်ဆံရေးထဲက လုံခြုံမှုကို တကယ် ထိခိုက်စေတဲ့ တိတ်ဆိတ်ဒဏ်ခတ်မှု ဖြစ်ပါတယ်။',
+      trigger: 'အရင်ဒဏ်ရာကြောင့် မင်းပိုစိုးရိမ်မိတာလည်း ဖြစ်နိုင်ပါတယ်။ ဒါပေမဲ့ ရက်ရှည် ကြိုမပြောဘဲ ပျောက်သွားတာက ဘယ်သူ့ကိုမဆို စိတ်မလုံခြုံစေတဲ့ လုပ်ရပ်မို့ ကိုယ့်ကိုယ်ကိုချည်း အပြစ်တင်ဖို့ မလိုပါဘူး။',
+      context: 'စိတ်အေးအောင် "၁ နာရီလောက် နားပြီး ပြန်ပြောမယ်" လို့ ကြိုပြောတာက ကျန်းမာပါတယ်။ ဒါပေမဲ့ ဘာမှ မပြောဘဲ ရက်နဲ့ချီ ထပ်ခါထပ်ခါ ပျောက်တာကတော့ သတိထားရမယ့် အပြုအမူ ဖြစ်ပါတယ်။'
+    },
+    key: 'ခဏနားတာ = ဘယ်တော့ပြန်လာမယ် ကြိုပြောတယ်။ ပျောက်သွားတာ = ဘာမှမပြောဘဲ ထားခဲ့တယ်။'
+  },
+  {
+    id: 'rf2', freq: 'တစ်ကြိမ်တည်းနဲ့ မဆုံးဖြတ်ရန်',
+    s: 'မင်း စာပို့ထားတာ ၂ နာရီကြာပြီ... သူက ဖတ်မပြသေးပေမဲ့ Online ဖြစ်နေတာကို မင်း မြင်လိုက်ရတယ်။',
+    v: 'နှစ်ဖက်လုံး အမြင် · စိုးရိမ်စိတ် vs တကယ့် ပုံစံ',
+    fb: {
+      redflag: 'ဒီလို အမြဲတမ်း ရက်နဲ့ချီ လျစ်လျူရှုနေမှသာ ဆက်ဆံရေး ပြဿနာ ဖြစ်ပါတယ်။ ၂ နာရီတည်းနဲ့တော့ အလုပ်ရှုပ်နေတာ (သို့) စကားပြောဖို့ စိတ်မအားသေးတာ ဖြစ်နိုင်လို့ ကိုယ်ပဲ ပိုပင်ပန်းတတ်ပါတယ်။',
+      trigger: 'ဒီအခြေအနေက အရင်က လျစ်လျူရှုခံခဲ့ရဖူးတဲ့ စိတ်ဒဏ်ရာကို ပြန်ထိလိုက်တာ ဖြစ်နိုင်ပါတယ်။ Online မြင်ရုံနဲ့ နှလုံးခုန်မြန်၊ စိုးရိမ်လာတတ်တာက မင်းစိတ်က လုံခြုံမှုကို တောင်းဆိုနေတာပါ။',
+      context: 'မျှတတဲ့ အမြင်ပါ။ တစ်ကြိမ်တလေ ၂ နာရီကြာတာက ပုံမှန်ဖြစ်နိုင်ပြီး၊ ထပ်ခါထပ်ခါ ရှင်းပြချက် မရှိဘဲ ရက်ရှည် လျစ်လျူရှုမှသာ သတိထားသင့်ပါတယ်။'
+    },
+    key: 'Online ဖြစ်နေတာ = စကားပြောဖို့ စိတ်အားလပ်နေတာ မဟုတ်ပါဘူး။ ခဏလေး အလုပ်စာ စစ်မိတာလည်း ဖြစ်နိုင်တယ်။'
+  },
+  {
+    id: 'rf3', freq: 'ထပ်တလဲလဲ ဖြစ်မဖြစ် ကြည့်ရန်',
+    s: 'သူ့အမှားကို မင်း အေးအေးဆေးဆေး ပြောလိုက်တိုင်း သူက "မင်းကရော ဘယ်လောက်ကောင်းလို့လဲ" လို့ ပြန်အပြစ်တင်တယ်။',
+    v: 'နှစ်ဖက်လုံး အမြင် · တာဝန်ရှောင်ခြင်း vs ကိုယ့်သံသယ',
+    fb: {
+      redflag: 'ကိုယ့်အမှားကို တာဝန်မယူဘဲ ပြောပြသူကို ပြန်တိုက်ခိုက်တာဟာ ဆက်ဆံရေးကို ပျက်စီးစေတဲ့ အပြုအမူ ဖြစ်ပါတယ်။ ကြာလာရင် "ငါပဲ ပြောမှားနေတာလား" လို့ ကိုယ့်ကိုယ်ကို သံသယဝင်လာတတ်ပါတယ်။',
+      trigger: 'မင်းက ကိုယ့်စိတ်ထိလွယ်နေလို့လား၊ ငါပဲ မပြည့်စုံလို့လား လို့ ပြန်တွေးမိနိုင်ပေမဲ့ အေးအေးဆေးဆေး ပြောတာကို အမြဲ ပြန်အပြစ်တင်တာက မင်းအပြစ် မဟုတ်ဘဲ တစ်ဖက်လူရဲ့ တာဝန်ရှောင်တဲ့ အကျင့်ပါ။',
+      context: 'လူတိုင်း တစ်ခါတလေ စိတ်လှုပ်ရှားပြီး ကာကွယ်ပြောမိတတ်ပေမဲ့၊ နောက်မှ ပြန်တောင်းပန်တာ မရှိဘဲ "ထောက်ပြတိုင်း" ပြန်အပြစ်တင်နေရင်တော့ သေချာပေါက် သတိထားရမယ့် အပြုအမူပါ။'
+    },
+    key: 'ကျန်းမာတဲ့ ဆက်ဆံရေးမှာ အမှားကို ပြောရင် ပြဿနာကို အတူရှင်းကြပါတယ်။ ပြောသူကို ပြန်မတိုက်ခိုက်ကြပါဘူး။'
+  },
+  {
+    id: 'rf4', freq: 'ရိုးသားမှု ရှိမရှိ ကြည့်ရန်',
+    s: 'သူက သူငယ်ချင်းတွေနဲ့ အပြင်သွားမယ့် အစီအစဉ်ကို မင်းကို ကြိုပြောပြီး ကိုယ်ပိုင် အချိန်ယူချင်တယ်။',
+    v: 'နှစ်ဖက်လုံး အမြင် · ကိုယ်ပိုင်လွတ်လပ်ခွင့် vs မလုံခြုံမှု',
+    fb: {
+      redflag: 'လိမ်ညာတာ၊ လျှို့ဝှက်တာ မရှိဘဲ ကြိုပြောပြီး ကိုယ်ပိုင် အချိန်ယူတာက ဆက်ဆံရေးကို ထိခိုက်စေတဲ့ လုပ်ရပ် မဟုတ်ပါဘူး။ နှစ်ယောက်လုံးမှာ ကိုယ်ပိုင် အပန်းဖြေချိန် ရှိဖို့ လိုအပ်ပါတယ်။',
+      trigger: 'ဒီလို ရိုးရိုးသားသား ကြိုပြောတာကိုတောင် စိတ်ထဲ မလုံခြုံ၊ လန့်နေမိရင် အရင်က လိမ်ညာ/ပစ်ထားခံခဲ့ရဖူးတဲ့ အတိတ်ဒဏ်ရာကြောင့် ဖြစ်နိုင်ပါတယ်။ ကြောက်စိတ်နဲ့ တကယ့် အပြုအမူကို ခွဲကြည့်ပေးပါ။',
+      context: 'ကောင်းမွန်တဲ့ ချဉ်းကပ်ပုံပါ။ ရိုးသားမှုနဲ့ အပြန်အလှန် လေးစားမှု ရှိမရှိ အချိန်ယူ ကြည့်နိုင်ပါတယ်။ လျှို့ဝှက်လိမ်ညာမှသာ သတိထားရမယ့် အပြုအမူ ဖြစ်ပါတယ်။'
+    },
+    key: 'ရိုးသားစွာ ကြိုပြောပြီး ကိုယ်ပိုင်အချိန်ယူခြင်း = နှစ်ယောက်လုံး မမွန်းကျပ်ဘဲ ရေရှည် ပိုခိုင်မာစေပါတယ်။'
+  },
+  {
+    id: 'rf5', freq: 'ထပ်တလဲလဲ ဖြစ်မဖြစ် ကြည့်ရန်',
+    s: 'လူစုံနေချိန်မှာ သူက မင်းရဲ့ အားနည်းချက်ကို ဟာသလိုလုပ်ပြီး စနောက်တတ်တယ်။',
+    v: 'နှစ်ဖက်လုံး အမြင် · လေးစားမှု vs စိတ်ထိလွယ်ခြင်း',
+    fb: {
+      redflag: 'မင်း မကြိုက်မှန်း သိရဲ့သားနဲ့ လူကြားထဲ အရှက်ခွဲတာဟာ လေးစားမှု ကင်းမဲ့တဲ့ အပြုအမူပါ။ "ငါက ဟာသပြောတာပါ" လို့ ဆင်ခြေပေးလည်း မင်းစိတ်ထိခိုက်ရတာက အစစ်အမှန်ပါ။',
+      trigger: 'ကိုယ့်ဘက်က ဟာသ မခံနိုင်လို့လား လို့ ကိုယ့်ကိုယ်ကို ပြန်ဆူစရာ မလိုပါဘူး။ တကယ် လေးစားသူက မင်းရဲ့ အားနည်းချက်ကို ကာကွယ်ပေးတတ်ပြီး လူကြားထဲ ချမနောက်တတ်ပါဘူး။',
+      context: 'မရည်ရွယ်ဘဲ တစ်ကြိမ် ပြောမိပြီး မင်းစိတ်မကောင်းဘူး ပြောချိန် ချက်ချင်း တောင်းပန်ရပ်တန့်ရင် ပုံမှန်ပါ။ ထပ်ခါထပ်ခါ ဆက်လုပ်နေရင် သတိထားရမယ့် အပြုအမူပါ။'
+    },
+    key: 'တကယ့် ဟာသ = နှစ်ယောက်လုံး ရယ်မောနိုင်တာ။ အရှက်ခွဲမှု = သူပဲ ရယ်ပြီး မင်းမျက်နှာပျက်ရတာ။'
+  },
+  {
+    id: 'rf6', freq: 'အချိန်ကြာချိန်ကို ကြည့်ရန်',
+    s: 'လမ်းခွဲပြီးတာတောင် သူက "ပြတ်ပြီ" လို့ ပြတ်ပြတ်သားသား မပြောဘဲ "သူငယ်ချင်းလို နေရအောင်" လို့ မရေရာဘဲ ဆက်ထားတယ်။',
+    v: 'နှစ်ဖက်လုံး အမြင် · မပြတ်သားမှု vs မျှော်လင့်ချက်',
+    fb: {
+      redflag: 'မင်းဆီမှာ မျှော်လင့်ချက် ကျန်နေသေးမှန်း သိရဲ့သားနဲ့ မရေရာဘဲ ဆွဲထားတာဟာ မင်းခံစားချက်ကို မလေးစားတဲ့ အပြုအမူ ဖြစ်ပါတယ်။ အနာကို ပိတ်မသွားအောင် ပြန်ပြန်ဖွင့်သလို ဖြစ်စေပါတယ်။',
+      trigger: 'မရေရာမှုကြောင့် စိတ်ပိုလှုပ်ရှားရတာ မင်းအလွန်အကျွံ တွေးနေလို့ မဟုတ်ပါဘူး — စတင်ရာက တစ်ဖက်လူရဲ့ မပြတ်သားမှုကြောင့်ပါ။',
+      context: 'နှစ်ယောက်လုံး စိတ်လုံးဝ ရှင်းပြီးမှ သူငယ်ချင်း ပြန်ဖြစ်နိုင်ပေမဲ့၊ မျှော်လင့်ချက် ကျန်နေသေးချိန်မှာ ဒီလိုနေတာက ဒဏ်ရာကို ပိုရှည်ကြာစေပါတယ်။'
+    },
+    key: 'မပြတ်သားမှု = စိတ်ထဲ မျှော်လင့်ချက် ဆက်ထားစေပြီး အနာကျက်ချိန်ကို ကြာရှည်စေပါတယ်။'
+  }
+];
+
+const ENERGY_PILLARS = [
+  { key: 'past',   label: 'အတိတ်ကို ပြန်တွေးခြင်း', desc: 'သူ့အကြောင်း တွေးခြင်း၊ စောင့်ကြည့်ခြင်း၊ ပြန်လွမ်းခြင်း', color: '#C98B83' },
+  { key: 'work',   label: 'အလုပ်နှင့် ပညာ', desc: 'နေ့စဉ် တာဝန်၊ ဝင်ငွေနှင့် ကိုယ်ပိုင်ရည်မှန်းချက်', color: '#D4B895' },
+  { key: 'rest',   label: 'အနားယူခြင်းနှင့် ပျော်ရွှင်မှု', desc: 'အိပ်စက်ခြင်း၊ ဝါသနာ၊ ကျန်းမာရေးနှင့် စိတ်အေးချမ်းမှု', color: '#86B5A8' },
+  { key: 'social', label: 'လူသစ်နှင့် မိတ်ဆွေများ', desc: 'မိသားစု၊ သူငယ်ချင်းနှင့် ပတ်ဝန်းကျင်အသစ်များ', color: '#8FAEC2' }
+];
+
+/* REDESIGNED 2D HEART REACTION MAP — 100% Clear Everyday Burmese! */
+const TRIGGER_SCENARIOS = [
+  { tag: 'အခြေအနေ (၁) · သူ့ပုံ/သတင်း မတော်တဆ မြင်ရချိန်', q: 'သူ့ရဲ့ ပုံအသစ် (သို့) သူပျော်နေတဲ့ သတင်းကို ရုတ်တရက် မြင်လိုက်ရတဲ့အခါ...' },
+  { tag: 'အခြေအနေ (၂) · ညဘက် တစ်ယောက်တည်း အထီးကျန်ချိန်', q: 'ညဘက် စကားပြောဖော် မရှိဘဲ တစ်ယောက်တည်း ဝမ်းနည်းလာတဲ့အခါ...' },
+  { tag: 'အခြေအနေ (၃) · သူငယ်ချင်းတွေက သူ့အကြောင်း ပြောလာချိန်', q: 'ပတ်ဝန်းကျင်က သူငယ်ချင်းတွေက သူ့အကြောင်း မေးမြန်းပြောဆိုလာတဲ့အခါ...' },
+  { tag: 'အခြေအနေ (၄) · အမှတ်တရ သီချင်း/နေရာ ကြုံချိန်', q: 'အရင်က အတူသွားခဲ့ဖူးတဲ့ နေရာ (သို့) သီချင်းတစ်ပုဒ်ကို ရုတ်တရက် ကြားမိတဲ့အခါ...' }
+];
+
+function describeZone(x, y) {
+  if (x <= 0 && y >= 0) return { key: 'calm_open', label: 'တည်ငြိမ်စွာ ပြောထုတ်', msg: 'စိတ်မတုန်လှုပ်ဘဲ ကိုယ့်ခံစားချက်ကို အေးအေးဆေးဆေး ပြောထုတ်နိုင်တဲ့ နေရာ' };
+  if (x > 0  && y >= 0) return { key: 'hurt_open', label: 'ထိခိုက်ပြီး ဖွင့်ထုတ်', msg: 'ရင်ထဲ အရမ်း ထိခိုက်ပြီး ငိုချင်တာ / ဖွင့်ပြောချင်တာ / စာပို့ချင်တာ ဖြစ်တတ်တဲ့ နေရာ' };
+  if (x <= 0 && y < 0)  return { key: 'calm_quiet', label: 'အေးဆေး တိတ်ဆိတ်', msg: 'သိပ်မထိခိုက်တော့ဘဲ ကိုယ့်ဘာသာ အေးအေးဆေးဆေး ငြိမ်နေနိုင်တဲ့ နေရာ' };
+  return { key: 'hurt_quiet', label: 'တိတ်တိတ်လေး နာကျင်', msg: 'ရင်ထဲ အရမ်း ထိခိုက်ပေမဲ့ ဘယ်သူ့မှ မသိအောင် တိတ်တိတ်လေး သိမ်းထားတတ်တဲ့ နေရာ' };
+}
+
+const TRIGGER_PROFILES = {
+  calm_open:  { title: 'တည်ငြိမ်စွာ ဖွင့်ထုတ်နိုင်သူ', desc: 'ခံစားရတာကို မဖုံးကွယ်ဘဲ အေးအေးဆေးဆေး ပြောပြနိုင်ပြီး စိတ်လှုပ်ရှားမှု နောက်ကို မလိုက်တတ်သူပါ။ နာကျင်စရာ ကြုံရင်တောင် ကိုယ့်စိတ်ကိုယ် ပြန်ထိန်းနိုင်ပြီး သင့်တင့်တဲ့ အချိန်မှာပဲ ဖွင့်ပြတတ်ပါတယ်။', cue: 'ဒီလို တည်ငြိမ်မှုကို ဆက်ထိန်းထားရင်း ကိုယ့်ကို တကယ် နားလည်ပေးနိုင်တဲ့ လူတွေနဲ့ပဲ ရင်ဖွင့်ပါ။' },
+  hurt_open:  { title: 'ထိခိုက်ပြီး ချက်ချင်း ဖွင့်ထုတ်တတ်သူ', desc: 'နာကျင်စရာ ကြုံတိုင်း မျိုသိပ်မထားဘဲ ချက်ချင်း ပြောထုတ်/ငိုထုတ်/တုံ့ပြန်ချင်စိတ် ပြင်းထန်တတ်သူပါ။ ပွင့်လင်းရိုးသားပေမဲ့ စိတ်လှုပ်ရှားနေတုန်း စာပို့မိတာ၊ တောင်းပန်မိတာမျိုး ဖြစ်တတ်ပြီး မနက်ကျရင် ပြန်နောင်တရတတ်ပါတယ်။', cue: 'စာပို့ချင် (သို့) တုံ့ပြန်ချင်စိတ် ပေါ်လာတိုင်း 90s Pause သုံးပြီးမှ ပြန်ဆုံးဖြတ်ပါ။ ငိုချင်တာကို ယုံကြည်ရသူနဲ့ ဖွင့်ထုတ်နိုင်ပေမဲ့၊ တစ်ဖက်လူဆီ မပို့မီ ခဏစောင့်ပါ။' },
+  calm_quiet: { title: 'အေးဆေး တည်ငြိမ်စွာ ကျော်ဖြတ်နိုင်သူ', desc: 'အတိတ်က အရာတွေကြောင့် စိတ်အရမ်း မယိုင်တော့ဘဲ ကိုယ့်ဘာသာ တည်ငြိမ်စွာ ဆက်လျှောက်နိုင်နေပါပြီ။ လှုံ့ဆော်မှု ကြုံရင်တောင် ခဏပဲ သတိရပြီး လက်ရှိဘဝဆီ ပြန်လာနိုင်တဲ့ စွမ်းရည် ရှိနေပါတယ်။', cue: 'လက်ရှိ အေးချမ်းမှုကို ဆက်ထိန်းထားပြီး အထီးကျန်တဲ့ နေ့တွေမှာ ကိုယ့်ကိုယ်ကို ဂရုစိုက်ဖို့ မမေ့ပါနဲ့။' },
+  hurt_quiet: { title: 'တိတ်တိတ်လေး နာကျင်သိမ်းထားတတ်သူ', desc: 'ရင်ထဲ အရမ်း ထိခိုက်နေပေမဲ့ ပတ်ဝန်းကျင် မသိအောင် ပြုံးပြီး တိတ်တိတ်လေး မျိုသိပ်ထားတတ်သူပါ။ အပြင်ပန်းကြည့်ရင် တည်ငြိမ်တယ် ထင်ရပေမဲ့ တစ်ယောက်တည်း ပင်ပန်းလွန်းတတ်ပြီး ရက်ပတ်/လပိုင်းကြာမှ တစ်ခါတည်း ပိုလေးလံလာတတ်ပါတယ်။', cue: 'အကုန်လုံး တစ်ယောက်တည်း မထမ်းဘဲ ယုံကြည်ရသူ တစ်ယောက်ကို အနည်းဆုံး စာကြောင်း ၁ ကြောင်းလောက် ဖွင့်ပြောကြည့်ပါ။' }
+};
+
+const M5_BELIEFS = [
+  { id: 'b1', text: 'ငါသာ ပိုသည်းခံပြီး ပိုကြိုးစားခဲ့ရင် အဆင်ပြေသွားမှာပါ။', placeholder: 'ဥပမာ — ဆက်ဆံရေးတစ်ခုက တစ်ယောက်တည်း ကြိုးစားရုံနဲ့ မလုံလောက်ပါဘူး။',
+    fb: { keep: 'ကိုယ့်ဘက်က အစွမ်းကုန် ကြိုးစားခဲ့တာကို အသိအမှတ်ပြုနိုင်ပေမဲ့၊ ဆက်ဆံရေးတစ်ခု တည်မြဲဖို့ လူနှစ်ယောက်လုံး အတူကြိုးစားဖို့ လိုတာကိုပါ တွဲမှတ်ထားပါ။', release: 'တစ်ယောက်တည်း ထမ်းထားတဲ့ အပြစ်တင်စိတ်ကို လွှတ်ချလိုက်နိုင်တာ ညင်သာပြီး ရင့်ကျက်တဲ့ ခြေလှမ်းပါ။', rewrite: 'လက်တွေ့ကျပြီး မျှတတဲ့ အတွေးသစ်တစ်ကြောင်း ပြန်ရေးကြည့်ပါ။' } },
+  { id: 'b2', text: 'ငါက မပြည့်စုံလို့၊ အလိုက်မသိလို့ သူ ထွက်သွားတာ ဖြစ်လိမ့်မယ်။', placeholder: 'ဥပမာ — လူတစ်ယောက် မရွေးချယ်တော့တာက ငါ မပြည့်စုံလို့ မဟုတ်ပါဘူး။',
+    fb: { keep: 'ကိုယ့်ကိုယ်ကို ပြန်သုံးသပ်ချင်တာ ကောင်းပေမဲ့ "မပြည့်စုံလို့" ဆိုတဲ့ အပြစ်တင်မှုကို ဆက်သိမ်းထားရင် ကိုယ့်တန်ဖိုးကို ထိခိုက်စေပါတယ်။', release: 'မင်းရဲ့ တန်ဖိုးကို တစ်ဖက်လူရဲ့ ဆုံးဖြတ်ချက်နဲ့ မတိုင်းတာတော့ဘူးလို့ လွှတ်ချလိုက်နိုင်တာ အရမ်း ကောင်းပါတယ်။', rewrite: 'ကိုယ့်တန်ဖိုးကို အသိအမှတ်ပြုတဲ့ စာကြောင်းလေး ပြန်ရေးကြည့်ပါ။' } },
+  { id: 'b3', text: 'ဘာမှ မခံစားရသလို ဟန်ဆောင်နိုင်မှ၊ ဘယ်သူ့မှ မပြမှ သန်မာတာပါ။', placeholder: 'ဥပမာ — နာကျင်တာကို ဝန်ခံနိုင်ပြီး ရင်ဖွင့်နိုင်တာကလည်း သန်မာမှုပါပဲ။',
+    fb: { keep: 'တည်ငြိမ်ချင်တာ နားလည်ပါတယ်။ ဒါပေမဲ့ အမြဲတမ်း မျိုသိပ်ထားရင် နောက်ဆုံး ကိုယ့်ကိုယ်ကို ပိုပင်ပန်းစေတတ်ပါတယ်။', release: 'မာနတံတိုင်းကို ချပြီး ကိုယ့်ခံစားချက်ကို လူသားဆန်စွာ လက်ခံနိုင်လိုက်ပါပြီ။', rewrite: 'သန်မာမှုဆိုတာ မင်းအတွက် ဘာအဓိပ္ပာယ်လဲ ပြန်ရေးကြည့်ပါ။' } },
+  { id: 'b4', text: 'အချစ်စစ်ဆိုတာ အမြဲ နာကျင်ရပြီး စွန့်လွှတ်ရတာပဲ။', placeholder: 'ဥပမာ — စိတ်အေးချမ်းပြီး အပြန်အလှန် လေးစားမှု ရှိတာကလည်း အချစ်စစ်ပါပဲ။',
+    fb: { keep: 'အချစ်မှာ ညှိနှိုင်းရတာ ရှိပေမဲ့ အမြဲ နာကျင်ကြောက်လန့်နေရတာကတော့ ကျန်းမာတဲ့ ပုံစံ မဟုတ်ကြောင်း သတိပြုပါ။', release: 'နာကျင်မှုကို အချစ်လို့ မှတ်ထားတဲ့ အယူအဆဟောင်းကို ထားခဲ့လိုက်နိုင်ပါပြီ။', rewrite: 'မင်းနဲ့ ထိုက်တန်တဲ့ အေးချမ်းမှု ပုံစံကို ကိုယ်တိုင် ပြန်ရေးကြည့်ပါ။' } },
+  { id: 'b5', text: 'ဒီလောက် အချိန်ပေးခဲ့တာ... အခုမှ ပြန်စဖို့ အရမ်း နောက်ကျသွားပြီ။', placeholder: 'ဥပမာ — ဘယ်အချိန်ပဲ ဖြစ်ဖြစ် ကိုယ့်စိတ်အေးချမ်းမှုအတွက် ပြန်စလို့ ရပါတယ်။',
+    fb: { keep: 'အချိန်တွေကို နှမြောမိတာ သဘာဝပါ — ဒါပေမဲ့ နောင်အချိန်တွေကိုပါ ထပ်မဆုံးရှုံးစေပါနဲ့။', release: 'နောက်ကျပြီဆိုတဲ့ စိုးရိမ်စိတ်ကို လွှတ်ချလိုက်တာက အနာဂတ်အတွက် နေရာဖွင့်ပေးလိုက်တာပါ။', rewrite: 'ကိုယ့်အနာဂတ်ကို မျှော်လင့်ချက် ပေးတဲ့ စာကြောင်းလေး ပြန်ရေးကြည့်ပါ။' } },
+  { id: 'b6', text: 'တစ်ယောက်တည်း နေရတာထက် မပြည့်စုံတဲ့ ဆက်ဆံရေးထဲ နေရတာက ပိုကောင်းပါတယ်။', placeholder: 'ဥပမာ — စိတ်ငြိမ်းချမ်းစွာ တစ်ယောက်တည်း နေရတာက မလုံခြုံတဲ့ အချစ်ထက် ပိုကောင်းပါတယ်။',
+    fb: { keep: 'အထီးကျန်မှာ စိုးရိမ်တဲ့စိတ်ကို နားလည်ပါတယ်။ အချိန်တန်ရင် တစ်ယောက်တည်း နေရတာက ကိုယ့်ကိုယ်ကို ပိုသိစေတတ်ပါတယ်။', release: 'အထီးကျန်မှုကို ကြောက်လို့ မပျော်ရွှင်တဲ့ နေရာမှာ ဆက်မနေဖို့ ဆုံးဖြတ်လိုက်နိုင်ပါပြီ။', rewrite: 'တစ်ယောက်တည်း နေရတဲ့ အချိန်ကို ဘယ်လို မြင်ချင်လဲ ပြန်ရေးကြည့်ပါ။' } },
+  { id: 'b7', text: 'ငါ ကိုယ့်ခံစားချက်ကို နားလည်ပြီး စောင့်ရှောက်တတ်လာရင် တကယ့် လေးစားမှုကို တွေ့လိမ့်မယ်။', placeholder: 'ဥပမာ — ငါ့ကိုယ်ငါ လေးစားသလိုပဲ ငါ့ကို လေးစားမယ့်သူနဲ့ပဲ ရှေ့ဆက်မယ်။',
+    fb: { keep: 'ကိုယ့်ကိုယ်ကို တန်ဖိုးထားတဲ့ အားကောင်းတဲ့ အယူအဆလေးကို ဆက်သိမ်းထားလိုက်ပါ။', release: 'အခုချိန် ယုံကြည်ဖို့ ခက်နေရင်လည်း အဆင်ပြေပါတယ်။ ဖြည်းဖြည်းချင်း ပြန်တည်ဆောက်နိုင်ပါတယ်။', rewrite: 'မင်းရဲ့ ကိုယ်ပိုင် စကားလုံးနဲ့ ပိုထိမိအောင် ပြန်ရေးနိုင်ပါတယ်။' } }
+];
+
+const URGE_OPTIONS = [
+  'ရေအေးတစ်ခွက် သောက်ပြီး ပြတင်းပေါက်နား ခဏရပ်မယ်',
+  'ယုံကြည်ရတဲ့ သူငယ်ချင်းတစ်ယောက်ကို တခြားအကြောင်း စာပို့မယ်',
+  'ဖုန်းကို ၁၀ မိနစ် အဝေးမှာ ထားပြီး လမ်းခဏလျှောက်မယ်',
+  'စာရွက်ပေါ်မှာ အခုပေါ်နေတဲ့ စိတ်ခံစားချက်ကို ချရေးမယ်'
+];
+
+const COMFORT_CARDS = [
+  'မင်း လွမ်းနေတာ သူ့ကို တကယ် လွမ်းတာထက် နေ့စဉ် အကျင့်ဟောင်းလေး ပျောက်သွားလို့ ဖြစ်နိုင်တယ်။',
+  'မင်း မပြည့်စုံလို့ သူ ထွက်သွားတာ မဟုတ်ပါဘူး — လူနှစ်ယောက်ရဲ့ လမ်း မတူတော့တာသာ ဖြစ်ပါတယ်။',
+  'အသည်းကွဲပြီး မငိုပြဘဲ တိတ်ဆိတ်နေရတာကလည်း ပင်ပန်းလွန်းပါတယ်။ ကိုယ့်ဘာသာ နားခွင့် ပေးပါ။',
+  'ဒီနေ့ ပေါ့နေပြီး မနက်ဖြန် ပြန်ဝမ်းနည်းမိရင်လည်း အစက ပြန်စနေတာ မဟုတ်ပါဘူး။',
+  'တစ်ဖက်လူဆီက "ဘာလို့လဲ" ဆိုတဲ့ အဖြေ မရဘဲလည်း ကိုယ့်ဘာသာ ပိတ်သိမ်းခွင့် ရှိပါတယ်။',
+  'မင်းပေးခဲ့တဲ့ အချိန်တွေကို နှမြောရင်း နောက်ထပ် အချိန်တွေ ထပ်မဆုံးရှုံးစေပါနဲ့။',
+  'မရေရာတဲ့ မျှော်လင့်ချက် တစ်ခုထက် ငြိမ်းချမ်းတဲ့ အဆုံးသတ်က စိတ်ကို ပိုသက်သာစေပါတယ်။',
+  'ညဘက် အထီးကျန်ချိန်မှာ ဆုံးဖြတ်တဲ့ စာတစ်စောင်က မနက်ခင်းကျရင် နောင်တဖြစ်စေတတ်တယ်။',
+  'လူတစ်ယောက် တန်ဖိုးမထားတာက မင်းရဲ့ တကယ့် တန်ဖိုးကို ဘယ်တော့မှ မလျော့စေပါဘူး။',
+  'သန်မာတယ်ဆိုတာ ဘာမှ မခံစားရတာ မဟုတ်ပါဘူး — နာကျင်ရက်နဲ့ ကိုယ့်ကိုယ်ကို ဂရုစိုက်နိုင်တာပါ။',
+  'ငါသာ ပိုသည်းခံခဲ့ရင် ဆိုတဲ့ အတွေးထက် "ငါအစွမ်းကုန် ကြိုးစားခဲ့ပြီးပြီ" ဆိုတာကို သတိရပါ။',
+  'ဒီည တစ်ညကို အေးအေးဆေးဆေး ဖြတ်ကျော်နိုင်တာကလည်း တကယ့် အောင်မြင်မှုပါပဲ။'
+];
+
+/* TAILORED 7-DAY RESET PLANS (MATCHED TO USER'S ACTUAL PULL PATTERN) */
+const RESET_PLANS = {
+  dopamine: [
+    { day: 'Day 1', text: 'သူ့ story / online status / notification တွေကို ၇ ရက်ကြာ Mute သို့မဟုတ် Archive လုပ်ထားပါ။' },
+    { day: 'Day 2', text: 'သူ့ဆီ ဝင်ကြည့်ချင်စိတ် ပေါ်တိုင်း ချက်ချင်း မဖွင့်ဘဲ 90s Pause ခလုတ်နဲ့ ၃ ကြိမ် ဖြတ်ကျော်ပါ။' },
+    { day: 'Day 3', text: 'ညဘက် သူနဲ့ ပြောနေကျ အချိန်မှာ ဖုန်းကို အခန်းထောင့်ထားပြီး သီချင်းအသစ်/ရေချိုး/လမ်းလျှောက် အစားထိုးပါ။' },
+    { day: 'Day 4', text: 'မင်း "စာပို့ချင်တဲ့ အကြောင်း" ကို သူ့ဆီ မပို့ဘဲ စာရွက်ပေါ်မှာ အကုန် ချရေးပြီး ခေါက်သိမ်းပါ။' },
+    { day: 'Day 5', text: 'ဖုန်းကို ၁ နာရီကြာ Airplane mode ထားပြီး အပြင်လောကက လူတစ်ယောက်နဲ့ မျက်နှာချင်းဆိုင် စကားပြောပါ။' },
+    { day: 'Day 6', text: 'သူနဲ့ မဆိုင်တဲ့ ကိုယ်ပိုင် အကျင့်သစ် (မနက်ကော်ဖီ/စာဖတ်/လေ့ကျင့်ခန်း) တစ်ခုကို ၃၀ မိနစ် လုပ်ပါ။' },
+    { day: 'Day 7', text: 'သူ့သတင်း မစစ်ဘဲ ဖြတ်ကျော်နိုင်ခဲ့တဲ့ အချိန်တွေကို ရေတွက်ပြီး ကိုယ့်ကိုယ်ကို အသိအမှတ်ပြုပါ။' }
+  ],
+  rumination: [
+    { day: 'Day 1', text: 'ခေါင်းထဲ "ဘာလို့လဲ / ငါဘာမှားလဲ" လည်နေတာကို စာရွက်ပေါ် အချိန် ၁၀ မိနစ်သတ်မှတ်ပြီး အကုန် ချရေးပါ။' },
+    { day: 'Day 2', text: 'အဲ့ဒီ စာရွက်ထဲက အချက်တွေကို "ငါထိန်းချုပ်နိုင်တာ" နဲ့ "သူ့ဆုံးဖြတ်ချက်" ၂ ခြမ်း ခွဲခြားကြည့်ပါ။' },
+    { day: 'Day 3', text: 'အတွေးလွန်ချိန်တိုင်း မေးခွန်းကို "ငါ့စိတ်အေးဖို့ အခု ဘာလိုအပ်လဲ" လို့ ပြောင်းမေးကျင့်ပါ။' },
+    { day: 'Day 4', text: 'သူ့ဆီက မရနိုင်တဲ့ အဖြေအတွက် မင်းဘာသာ ကိုယ့်အတွက် ညင်သာတဲ့ "နောက်ဆုံး စာကြောင်း" ၁ ကြောင်း ရေးပါ။' },
+    { day: 'Day 5', text: 'ညအိပ်ရာမဝင်မီ နာရီဝက်အလိုမှာ အတိတ်အကြောင်း စဉ်းစားခြင်းကို ရပ်ပြီး ရုပ်ရှင်/စာအုပ်တစ်ခုခုဆီ အာရုံပြောင်းပါ။' },
+    { day: 'Day 6', text: 'ယုံကြည်ရသူ တစ်ယောက်ကို "ငါ အဖြေရှာမရဘဲ ပင်ပန်းနေတယ်" လို့ ရိုးရိုးသားသား ပြောပြပါ။' },
+    { day: 'Day 7', text: 'မသိရဘဲ လက်ခံလိုက်နိုင်တဲ့ အရာ ၃ ခုကို ချရေးပြီး စိတ်ထဲက ဝန်ကို ချပေးပါ။' }
+  ],
+  rosy: [
+    { day: 'Day 1', text: 'စာဟောင်း၊ ပုံဟောင်းတွေကို မဖျက်နိုင်သေးရင်လည်း မျက်စိရှေ့ မပေါ်အောင် သီးခြား Folder ထဲ ရွှေ့ထားပါ။' },
+    { day: 'Day 2', text: 'ပျော်ခဲ့တဲ့ အမှတ်တရ ၃ ခု သတိရတိုင်း၊ မင်းတကယ် ပင်ပန်း/ဝမ်းနည်းခဲ့ရတဲ့ အဖြစ် ၃ ခုကို မျှတစွာ တွဲရေးပါ။' },
+    { day: 'Day 3', text: '"ငါ လွမ်းနေတာ သူ့လက်ရှိ ပုံစံလား၊ အစပိုင်းက ပုံစံလား" ကို ရိုးရိုးသားသား ချရေးခွဲခြားကြည့်ပါ။' },
+    { day: 'Day 4', text: 'အတူသွားခဲ့ဖူးတဲ့ နေရာ/သီချင်းအစား မင်းတစ်ယောက်တည်း ကြိုက်တဲ့ အသစ်တစ်ခုကို စတင်ခံစားပါ။' },
+    { day: 'Day 5', text: '"သူ့နားမှာ ရှိစဉ်က ကြိုက်ခဲ့တဲ့ မင်းကိုယ်မင်း" ရဲ့ ကောင်းကွက် ၃ ခုကို ကိုယ့်ဘာသာ ပြန်ရှာဖွေပါ။' },
+    { day: 'Day 6', text: 'အိပ်ချိန်မှန်၊ အစားမှန်နဲ့ တစ်ကိုယ်တည်း ပျော်ရွှင်နိုင်တဲ့ ၃၀ မိနစ် ကိုယ့်ကိုယ်ကို ပေးပါ။' },
+    { day: 'Day 7', text: 'ဒီဆက်ဆံရေးကနေ မင်းသင်ယူလိုက်ရတဲ့ အဖိုးတန် သင်ခန်းစာ ၂ ခုကို ချရေးပြီး နှုတ်ဆက်ပါ။' }
+  ],
+  grounded: [
+    { day: 'Day 1', text: 'မင်းတည်ဆောက်ထားနိုင်တဲ့ စည်းနဲ့ အေးချမ်းမှုကို စာကြောင်း ၁ ကြောင်းနဲ့ ကိုယ့်ကိုယ်ကို ဂုဏ်ပြုပါ။' },
+    { day: 'Day 2', text: 'အထီးကျန်တဲ့ အခိုက်အတန့် ရှိရင် မဖုံးကွယ်ဘဲ ၁၀ မိနစ်ခန့် ခံစားခွင့် ပေးလိုက်ပါ။' },
+    { day: 'Day 3', text: 'ယုံကြည်ရသူ တစ်ယောက်နဲ့ ဘဝ/အနာဂတ် အကြောင်း အေးအေးဆေးဆေး စကားပြောပါ။' },
+    { day: 'Day 4', text: 'နောင်တစ်ချိန် ဆက်ဆံရေးမှာ မင်းလုံးဝ မလျှော့တော့မယ့် အခြေခံ လေးစားမှု ၃ ချက်ကို ချရေးပါ။' },
+    { day: 'Day 5', text: 'အနားယူခြင်း၊ အိပ်စက်ခြင်းနဲ့ ကျန်းမာရေးဘက်ကို စွမ်းအင် ပိုပြန်လွှဲပေးပါ။' },
+    { day: 'Day 6', text: 'ကိုယ်တိုင် သွားချင်/လုပ်ချင်ခဲ့ပြီး မလုပ်ဖြစ်ခဲ့တဲ့ ကိစ္စသေးသေးလေး တစ်ခုကို ဒီနေ့ လုပ်ကြည့်ပါ။' },
+    { day: 'Day 7', text: 'ဒီ ၇ ရက်အတွင်း စိတ်ထဲ ပေါ့ပါးလာတဲ့ အခိုက်အတန့် ၃ ခုကို ချရေးပါ။' }
+  ]
+};
+const RESET_PLAN = RESET_PLANS.grounded;
+
+/* COMBINED ARCHETYPE ENGINE — TRUE CROSS-MODULE PSYCHOLOGY RESULT (arc × m1) */
+function getCombinedArchetype(arcKey, m1Key) {
+  const map = {
+    'overgiver+dopamine': { title: 'မျှော်လင့်ချက်ကြိုးလေး ဆွဲထားတဲ့ ပေးဆပ်သူ', desc: 'အလျှော့ပေးခဲ့တဲ့ အချစ်ကို မစွန့်နိုင်သေးဘဲ မရေရာတဲ့ စာလေး/သတင်းလေးတွေနဲ့ ကိုယ့်အနာကို ပြန်ပြန်ဆွမိနေတဲ့ ပုံစံပါ။' },
+    'overgiver+rumination': { title: 'ကိုယ့်အပြစ်ချည်း ရှာနေမိတဲ့ အလျှော့ပေးသူ', desc: 'ဆက်ဆံရေး ပျက်တာကို "ငါမပြည့်စုံလို့၊ မသည်းခံလို့" ဆိုပြီး အတွေးလွန် သံသရာထဲ အပြင်းအထန် ပိတ်မိနေတဲ့ ပုံစံပါ။' },
+    'overgiver+rosy': { title: 'အတိတ်က ကောင်းကွက်တွေကို ဆွဲဖက်ထားတဲ့ ပေးဆပ်သူ', desc: 'ကိုယ်နာကျင်ခဲ့ရတာတွေကို ခဏမေ့ပြီး ပေးခဲ့တဲ့ မေတ္တာနဲ့ ပျော်ခဲ့တဲ့ အချိန်တွေကိုပဲ နှမြောနေတဲ့ ပုံစံပါ။' },
+    'overgiver+grounded': { title: 'ကိုယ့်စည်းကို ပြန်တွေ့စပြုနေတဲ့ ပေးဆပ်သူ', desc: 'အရင်က အလျှော့ပေးလွန်းခဲ့ပေမဲ့ အခုချိန် ကိုယ့်တန်ဖိုးနဲ့ စိတ်အေးချမ်းမှုကို ပြန်ဦးစားပေးစပြုနေပါပြီ။' },
+    'suppressor+dopamine': { title: 'အပြင်မှာ အေးဆေးပြီး တိတ်တိတ် စောင့်ကြည့်နေသူ', desc: 'ဘယ်သူ့မှ မပြဘဲ အလုပ်ထဲ ဝင်နေပေမဲ့၊ တိတ်တိတ်လေး သူ့သတင်း/Status တွေကို ပြန်ပြန်ကြည့်နေမိတဲ့ ပုံစံပါ။' },
+    'suppressor+rumination': { title: 'တိတ်တိတ်လေး တစ်ယောက်တည်း တွေးလွန်နေသူ', desc: 'ရင်ဖွင့်ဖို့ ခက်ခဲတဲ့အတွက် ကိုယ့်အမှား/အဖြေမရတဲ့ မေးခွန်းတွေကို အထဲမှာပဲ ကြိတ်ပြီး လှည့်ပတ်တွေးနေတဲ့ ပုံစံပါ။' },
+    'suppressor+rosy': { title: 'နောက်ကျဒဏ်ရာကို အမှတ်တရနဲ့ သိမ်းထားသူ', desc: 'နေ့ခင်းဘက်မှာ တည်ငြိမ်ချင်ယောင် ဆောင်ပေမဲ့ ညဘက် တစ်ယောက်တည်း ကျမှ အတိတ်က အကောင်းဆုံး အချိန်တွေကို တိတ်တိတ် လွမ်းနေသူပါ။' },
+    'suppressor+grounded': { title: 'တည်ငြိမ်စွာ ဖြတ်ကျော်နေတဲ့ တိတ်ဆိတ်သူ', desc: 'အနာကျက်လမ်းပေါ် ရောက်နေပါပြီ — ခံစားချက်ကို မျိုသိပ်နေမယ့်အစား ယုံကြည်ရသူ တစ်ယောက်ကို နည်းနည်းချင်း ရင်ဖွင့်ကြည့်ရင် ပိုပေါ့သွားမှာပါ။' },
+    'fixer+dopamine': { title: 'ပြန်ပြင်ဖို့ အခွင့်အရေး စောင့်နေတဲ့ ကယ်တင်သူ', desc: 'တကယ် ပြီးဆုံးသွားပြီ ဖြစ်ပေမဲ့ "သူ ပြန်ဆက်သွယ်လာရင် ပြင်လို့ရနိုင်ဦးမလား" ဆိုတဲ့ မျှော်လင့်ချက်နဲ့ ဆက်စောင့်နေမိတဲ့ ပုံစံပါ။' },
+    'fixer+rumination': { title: 'အဆုံးသတ်ကို ရှုံးနိမ့်မှုလို စစ်ဆေးနေသူ', desc: 'ဘယ်နေရာက စမှားခဲ့လဲဆိုတာ သိရမှ စိတ်အေးမယ်ထင်ပြီး အတိတ်ကို ပြန်ခွဲခြမ်းစိတ်ဖြာရင်း ပင်ပန်းနေတဲ့ ပုံစံပါ။' },
+    'fixer+rosy': { title: 'ဖြစ်လာနိုင်မယ့် ပုံရိပ် (Potential) ကို နှမြောသူ', desc: 'သူ့လက်တွေ့ အပြုအမူထက် "ငါတို့ ဘယ်လောက် ကောင်းနိုင်ခဲ့မလဲ" ဆိုတဲ့ မဖြစ်လာခဲ့တဲ့ အနာဂတ်ကို နှမြောနေတဲ့ ပုံစံပါ။' },
+    'fixer+grounded': { title: 'လွှတ်ချဖို့ သင်ယူနိုင်လာတဲ့ တာဝန်ယူသူ', desc: 'ကိုယ့်ဘက်က အစွမ်းကုန် ကြိုးစားခဲ့ပြီးပြီဆိုတာ နားလည်လာပြီး၊ မင်းတာဝန် မဟုတ်တဲ့ အရာတွေကို လက်လွှတ်ခွင့် ပေးနိုင်နေပါပြီ။' },
+    'balanced+dopamine': { title: 'အသိဉာဏ်ကြည်ပေမဲ့ အကျင့်ဟောင်းကို လွမ်းနေသူ', desc: 'ပြီးဆုံးပြီဆိုတာ သိနေပေမဲ့ နေ့စဉ် ပြောနေကျ အကျင့်ဟောင်းလေး ပျောက်သွားတဲ့ ဟာတာတာ ခံစားချက်ကိုပဲ ဖြတ်ကျော်နေရချိန်ပါ။' },
+    'balanced+rumination': { title: 'အေးဆေးပေမဲ့ အဖြေလေးတစ်ခု လိုနေသေးသူ', desc: 'အခြေအနေကို မျှတစွာ မြင်နေပေမဲ့ "တကယ်ပဲ ငါ့ဆုံးဖြတ်ချက် မှန်ရဲ့လား" ဆိုတဲ့ နောက်ဆုံး သံသယလေး ကျန်နေသေးတဲ့ ပုံစံပါ။' },
+    'balanced+rosy': { title: 'အမှတ်တရကို လေးစားစွာ နှုတ်ဆက်နေသူ', desc: 'အကောင်းရော အဆိုးပါ မျှတစွာ မြင်ပြီး ကောင်းခဲ့တဲ့ အချိန်တွေကို နာကြည်းမှု မပါဘဲ လွမ်းတတ်နေတဲ့ အဆင့်ပါ။' },
+    'balanced+grounded': { title: 'တည်ငြိမ်စွာ ပိတ်သိမ်းနိုင်နေသူ', desc: 'နာကျင်မှုကြားမှာပဲ ကိုယ့်တန်ဖိုးနဲ့ ကိုယ့်ဘဝကို မပျောက်ဆုံးအောင် ထိန်းပြီး အေးဆေး ဆက်လျှောက်နိုင်နေပါပြီ။' }
+  };
+  return map[`${arcKey}+${m1Key}`] || map['balanced+grounded'];
+}
+
+/* ===== STATE & AUTO-SAVE ===== */
+function freshState() {
+  return {
+    screen: 'pwgate',
+    agreed: false,
+    preScore: null,
+    postScore: null,
+    arcIdx: 0, arcAns: {},
+    m1Idx: 0, m1Ans: {}, m1Times: {},
+    m2Idx: 0, m2Votes: {},
+    energy: { past: 25, work: 25, rest: 25, social: 25 },
+    energyGoalPast: 15,
+    m4Idx: 0, m4Pts: [null, null, null, null],
+    m5Choices: {},
+    unsentLetter: '', letterReleased: false,
+    urgeScript: URGE_OPTIONS[0],
+    comfortIdx: 0,
+    takeaway: '',
+    reportTab: 'both',
+    completed: [],
+    restartConfirm: false
+  };
+}
+
+let session = loadSession();
+let state = freshState();
+let qShownAt = Date.now();
+let pendingPng = { dataUrl: '', fileName: '', title: '' };
+let isUnlocking = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== 'object') return false;
+    state = Object.assign(freshState(), p);
+    if (!Array.isArray(state.m4Pts) || state.m4Pts.length !== 4) state.m4Pts = [null, null, null, null];
+    if (!Array.isArray(state.completed)) state.completed = [];
+    if (!state.energy || typeof state.energy !== 'object') state.energy = { past: 25, work: 25, rest: 25, social: 25 };
+    state.restartConfirm = false;
+    return true;
+  } catch (_) { return false; }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, state, { restartConfirm: false }))); } catch (_) {}
+}
+function markDone(id) { if (!state.completed.includes(id)) state.completed.push(id); }
+function energyTotal() { return state.energy.past + state.energy.work + state.energy.rest + state.energy.social; }
+
+/* ===== SESSION, ADMIN DRAWER & MODULE RETRY HELPERS ===== */
+function updateSessionUI() {
+  const strip = $('sessionStrip');
+  const badge = $('sessionRoleBadge');
+  const txt = $('sessionQuotaText');
+  const adminBtn = $('toggleAdminPanelBtn');
+  const drawer = $('adminDrawer');
+  if (!strip || !badge || !txt) return;
+
+  if (!session || !session.authenticated) {
+    strip.classList.add('hide');
+    if (adminBtn) adminBtn.classList.add('hide');
+    if (drawer) drawer.classList.add('hide');
+    return;
+  }
+  strip.classList.remove('hide');
+  if (session.role === 'admin') {
+    badge.textContent = 'CREATOR / ADMIN · UNLIMITED'; badge.classList.add('admin');
+    txt.textContent = 'စမ်းသပ်/စစ်ဆေးခွင့် အကန့်အသတ်မရှိ · 48h Session';
+    if (adminBtn) adminBtn.classList.remove('hide');
+  } else {
+    badge.textContent = 'BUYER'; badge.classList.remove('admin');
+    const rem = session.remainingUses !== null ? session.remainingUses : Math.max(0, (session.maxUses || BUYER_MAX_USES) - (session.usesUsed || 1));
+    txt.textContent = `ကျန်ရှိအသုံးပြုခွင့် ${toMy(rem)} / ${toMy(session.maxUses || BUYER_MAX_USES)} ကြိမ် · 48h Session`;
+    if (adminBtn) adminBtn.classList.add('hide');
+    if (drawer) drawer.classList.add('hide');
+  }
+}
+
+function refreshAdminCodesList() {
+  const listEl = $('adminCodesList');
+  if (!listEl || !session || session.role !== 'admin') return;
+  listEl.innerHTML = '';
+  const infoP = document.createElement('p');
+  infoP.style.fontSize = '0.82rem';
+  infoP.style.marginTop = '8px';
+  infoP.textContent = '✓ Google Sheet ("QC Access Codes" / "QC Results") နှင့် ချိတ်ဆက်အသုံးပြုရန် အသင့်ဖြစ်ပါသည်။ Code အသစ် ၂၀/၁၀၀ ခု ထုတ်ခြင်း၊ Reset လုပ်ခြင်းနှင့် ပိတ်ခြင်းများကို Google Sheet ထဲက "DASSY Quiet Closure" Menu မှ တိုက်ရိုက်စီမံနိုင်ပါသည်။';
+  listEl.appendChild(infoP);
+}
+
+function renderRetryButton(modKey) {
+  if (!session || !session.authenticated) return '';
+  if (session.role === 'admin') {
+    return `<div class="retry-row"><button type="button" class="retry-mod-btn" data-mod-retry="${modKey}">[ ပြန်လည်စမ်းသပ်မယ် (Admin Unlimited) ]</button></div>`;
+  }
+  const maxR = Number(session.maxModuleRetries || MODULE_MAX_RETRIES);
+  const map = session.moduleRetries || defaultModuleRetries();
+  const used = Number(map[modKey] || 0);
+  const rem = Math.max(0, maxR - used);
+  if (rem <= 0) {
+    return `<div class="retry-row"><button type="button" class="retry-mod-btn" data-mod-retry="${modKey}" disabled>🔒 ပြန်စမ်းသပ်ခွင့် ပြည့်ပါပြီ (${toMy(used)} / ${toMy(maxR)} ကြိမ်)</button></div>`;
+  }
+  return `<div class="retry-row"><button type="button" class="retry-mod-btn" data-mod-retry="${modKey}">[ ပြန်လည်စမ်းသပ်မယ် (ကျန်ရှိခွင့်: ${toMy(rem)} / ${toMy(maxR)}) ]</button></div>`;
+}
+
+function handleModuleRetry(modKey) {
+  if (!session || !session.authenticated || session.expiresAt <= Date.now()) {
+    session = null; saveSession(null); state.screen = 'pwgate'; render(); return;
+  }
+  if (session.role !== 'admin') {
+    const maxR = Number(session.maxModuleRetries || MODULE_MAX_RETRIES);
+    session.moduleRetries = Object.assign(defaultModuleRetries(), session.moduleRetries || {});
+    const used = Number(session.moduleRetries[modKey] || 0);
+    if (used >= maxR) { render(); return; }
+    session.moduleRetries[modKey] = used + 1;
+    saveSession(session);
+  }
+  if (modKey === 'arc') { state.arcIdx = 0; state.arcAns = {}; qShownAt = Date.now(); }
+  else if (modKey === 'm1') { state.m1Idx = 0; state.m1Ans = {}; state.m1Times = {}; qShownAt = Date.now(); }
+  else if (modKey === 'm2') { state.m2Idx = 0; state.m2Votes = {}; }
+  else if (modKey === 'm3') { state.energy = { past: 25, work: 25, rest: 25, social: 25 }; state.energyGoalPast = 15; }
+  else if (modKey === 'm4') { state.m4Idx = 0; state.m4Pts = [null, null, null, null]; }
+  else if (modKey === 'm5') { state.m5Choices = {}; }
+  else if (modKey === 'letter') { state.unsentLetter = ''; state.letterReleased = false; }
+  state.completed = state.completed.filter(id => id !== modKey);
+  saveState();
+  render();
+  showToast('ဤအပိုင်းကို ပြန်လည်စမ်းသပ်နိုင်ပါပြီ');
+}
+
+function resetAssessmentForNewRun() {
+  state = freshState();
+  state.screen = 'welcome';
+  try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+  saveState();
+}
+
+function syncAssessmentResultToSheet() {
+  if (!GOOGLE_SHEET_API_URL || !session || !session.authenticated) return;
+  if (session.resultSyncedToSheet) return;
+  try {
+    const r = buildSummary();
+    const summaryObj = {
+      app: APP_ID,
+      assessment: 'The Quiet Closure',
+      code: session.code || '',
+      role: session.role || 'buyer',
+      completedAt: new Date().toISOString(),
+      preScore: state.preScore,
+      postScore: state.postScore,
+      arc: { dominant: r.arcDomRole.short, counts: r.arcCounts },
+      m1: { dominant: r.patternHeadline, totals: r.tally },
+      m2: r.m2C,
+      m3: { energy: state.energy, goalPast: state.energyGoalPast },
+      m4: { zone: r.tProf.title, avgX: r.avgX, avgY: r.avgY },
+      m5: { counts: r.m5C, rewritesCount: r.rewrites.length },
+      letterReleased: state.letterReleased
+    };
+    const payload = {
+      action: 'save_result',
+      app: APP_ID,
+      code: session.code || '',
+      role: session.role || 'buyer',
+      m1: r.patternHeadline,
+      m2: `သတိထားရမယ့်:${r.m2C.redflag} | အတွေးလွန်/ကြောက်:${r.m2C.trigger} | ထပ်ကြည့်:${r.m2C.context}`,
+      m3: `အတိတ်:${state.energy.past}% | အလုပ်:${state.energy.work}% | အနား:${state.energy.rest}% | လူမှု:${state.energy.social}%`,
+      m4: r.tProf.title,
+      m5: `သိမ်း:${r.m5C.keep} | လွှတ်:${r.m5C.release} | ပြန်ရေး:${r.m5C.rewrite}`,
+      m6: `${r.combined.title} | ${state.letterReleased ? 'လွှင့်ပစ်ပြီး' : 'မလွှင့်ရသေး'}`,
+      ledger: `Before:${state.preScore ?? '-'} → After:${state.postScore ?? '-'}`,
+      mirror: `The Quiet Closure · ${r.combined.title}`,
+      trigger: r.tProf.title,
+      summary_json: JSON.stringify(summaryObj)
+    };
+    session.resultSyncedToSheet = true;
+    session.completed = true;
+    saveSession(session);
+    fetch(GOOGLE_SHEET_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      keepalive: true
+    }).catch(() => {});
+  } catch (_) {}
+}
+
+function renderChipBar() {
+  const bar = $('chipBar');
+  if (!session || !session.authenticated || state.screen === 'pwgate') {
+    bar.classList.add('hide'); return;
+  }
+  bar.classList.remove('hide');
+  bar.innerHTML = STEPS.map(st => {
+    const isCur = st.id === state.screen;
+    const isDone = state.completed.includes(st.id);
+    const locked = !state.agreed && st.id !== 'welcome';
+    return `<button type="button" class="chip ${isCur ? 'cur' : ''} ${isDone ? 'done' : ''} ${locked ? 'locked' : ''}" data-go="${st.id}" ${locked ? 'disabled' : ''}>${st.chip}</button>`;
+  }).join('');
+  document.querySelectorAll('#chipBar [data-go]').forEach(btn => btn.addEventListener('click', () => go(btn.dataset.go)));
+}
+
+function go(screenId) {
+  if ((!session || !session.authenticated) && screenId !== 'pwgate') { state.screen = 'pwgate'; render(); return; }
+  if (!state.agreed && screenId !== 'welcome' && screenId !== 'pwgate') {
+    showToast('အရင်ဆုံး သဘောတူညီချက်ကို အမှန်ခြစ်ပေးပါ'); return;
+  }
+  state.screen = screenId; state.restartConfirm = false; qShownAt = Date.now();
+  if (screenId === 'report' && session && session.authenticated) {
+    markDone('report');
+    syncAssessmentResultToSheet();
+  }
+  saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function render() {
+  updateSessionUI();
+  renderChipBar();
+  const root = $('viewRoot');
+  switch (state.screen) {
+    case 'pwgate':    root.innerHTML = viewGate(); break;
+    case 'welcome':   root.innerHTML = viewWelcome(); break;
+    case 'precheck':  root.innerHTML = viewPreCheck(); break;
+    case 'arc':       root.innerHTML = viewArc(); break;
+    case 'm1':        root.innerHTML = viewM1(); break;
+    case 'm2':        root.innerHTML = viewM2(); break;
+    case 'm3':        root.innerHTML = viewM3(); break;
+    case 'm4':        root.innerHTML = viewM4(); break;
+    case 'm5':        root.innerHTML = viewM5(); break;
+    case 'letter':    root.innerHTML = viewLetter(); break;
+    case 'postcheck': root.innerHTML = viewPostCheck(); break;
+    case 'report':    root.innerHTML = viewReport(); break;
+    default:          root.innerHTML = viewGate();
+  }
+  bindEvents();
+}
+
+/* ===== VIEWS ===== */
+function viewGate() {
+  return `
+    <section class="glass hero-center" id="pwgateCard">
+      <div class="gate-lock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#EAD6B9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="rgba(134,181,168,0.22)"/>
+          <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+          <circle cx="12" cy="15.5" r="1.3" fill="#D4B895"/>
+        </svg>
+      </div>
+      <h1>The Quiet Closure</h1>
+      <div class="gate-sub">Private Access · တိတ်ဆိတ်တဲ့ ပိတ်သိမ်းခြင်း</div>
+      <p class="sub">လမ်းခွဲပြီးနောက် မသိစိတ်ထဲက ဆွဲအားပုံစံ၊ စိတ်စွမ်းအင် ကုန်ဆုံးမှု၊ ခံစားချက် တုံ့ပြန်ပုံနဲ့ အတွေးသစ် ပြန်တည်ဆောက်နည်းတို့ကို အဆင့်ဆင့် ဆန်းစစ်ပေးမည့် သီးသန့် စစ်ဆေးလွှာ ဖြစ်ပါသည်။ ဝင်ရောက်ရန် သင့်ထံ ပေးထားသော Access Code ကို ထည့်သွင်းပါ။</p>
+
+      <label class="gate-label" for="pwInput">Private Access Code</label>
+      <input type="password" id="pwInput" class="gate-input" autocomplete="off" placeholder="••••••••" aria-label="Private Access Code">
+      <div id="pwErr" class="pw-err" role="alert"></div>
+      <button type="button" class="btn oat" id="pwBtn">စစ်ဆေးလွှာ ဖွင့်လှစ်မည်</button>
+
+      <a class="btn ghost" href="https://t.me/Dassy_Digital_Library" target="_blank" rel="noopener noreferrer">Access Code မရှိသေးပါက ရယူရန် · ဆက်သွယ်ရန် (Telegram) ↗</a>
+
+      <div class="access-policy">
+        <b>📜 Access Code အသုံးပြုမှု စည်းမျဉ်းများ</b>
+        <ul>
+          <li>• Access Code တစ်ခုလျှင် မည်သည့် Device/Browser မှမဆို စုစုပေါင်း (${toMy(BUYER_MAX_USES)}) ကြိမ်အထိသာ အသုံးပြုနိုင်ပါသည်။</li>
+          <li>• ဖြေဆိုနေစဉ် တစ်ဝက်တစ်ပျက် ထွက်သွားပါက ယင်း Browser တစ်ခုတည်းပေါ်တွင် ၄၈ နာရီအတွင်း Code ပြန်ထည့်စရာမလိုဘဲ ရောက်သည့်နေရာမှ ဆက်လက်ဖြေဆိုနိုင်ပါသည်။</li>
+          <li>• Module တစ်ခုချင်းစီအတွင်းရှိ “[ ပြန်လည်စမ်းသပ်မယ် ]” ကို (${toMy(MODULE_MAX_RETRIES)}) ကြိမ်အထိ ပြန်စမ်းသပ်ခွင့်ရှိပြီး မူလ Code (${toMy(BUYER_MAX_USES)}) ကြိမ်ကန့်သတ်ချက်ထဲမှ လျော့နည်းသွားမည် မဟုတ်ပါ။</li>
+          <li>• အသုံးပြုခွင့် (${toMy(BUYER_MAX_USES)}) ကြိမ် မကုန်ဆုံးမီ Module တစ်ခုချင်းစီနှင့် Final Report (Page 1 & Page 2) PNG ရလဒ်ပုံများကို Download ဆွဲသိမ်းဆည်းထားပါ။</li>
+        </ul>
+      </div>
+
+      <div class="privacy-box">
+        <b>🔒 100% CLIENT-SIDE PRIVACY</b><br>
+        သင်၏ အဖြေများနှင့် ရလဒ်များအားလုံးကို သင့်စက်ပစ္စည်းထဲတွင်သာ လုပ်ဆောင်ပြီး ယာယီ session တွင်သာ သိမ်းဆည်းပါသည်။ ပြင်ပ server သို့ ပေးပို့ခြင်း၊ အခြားသူများနှင့် မျှဝေခြင်း မရှိပါ။
+      </div>
+    </section>
+  `;
+}
+
+function viewWelcome() {
+  return `
+    <section class="glass hero-center">
+      <div class="arch-tag">Applied & Relationship Psychology Assessment</div>
+      <h1>The Quiet Closure</h1>
+      <p class="sub" style="color:var(--oat); font-weight:600; margin-bottom:10px;">တိတ်ဆိတ်တဲ့ ပိတ်သိမ်းခြင်း — အဆုံးသတ်ပြီးနောက် ကိုယ့်စိတ်ပုံစံ</p>
+
+      <div class="warn">
+        <div style="font-size:1.15rem;">⚠️</div>
+        <div>
+          <b style="color:var(--oat-bright); display:block; margin-bottom:4px;">အရေးကြီးသော သတိပေးချက်</b>
+          ဤဆန်းစစ်ချက်သည် သင့်အား အမှတ်ကောင်းရစေရန် သို့မဟုတ် သာလွန်ကြောင်း ပြသရန် စမ်းသပ်ဖြေဆိုရမည့် စာမေးပွဲ မဟုတ်ပါ။ သင့်စိတ်ထဲတွင် "ဖြစ်ချင်သည့် ပုံစံ" သို့မဟုတ် "ပြုလုပ်သင့်သည်ဟု ထင်သည့် အရာ" ကို မရွေးချယ်ပါနှင့်။ ဆက်ဆံရေး ပဋိပက္ခများနှင့် လမ်းခွဲပြီးနောက် သင် တကယ် ပြုမူခဲ့သော အခြေအနေမှန်ကိုသာ အမှန်ကန်ဆုံးနှင့် အရိုးသားဆုံး ရွေးချယ်ပါ။
+        </div>
+      </div>
+
+      <ul class="rules">
+        <li><b>ဆေးဘက်ဆိုင်ရာ ရောဂါရှာဖွေခြင်း မဟုတ်ပါ</b>ဤစစ်ဆေးမှုသည် ရောဂါရှာဖွေခြင်း သို့မဟုတ် ကုသမှု မဟုတ်ဘဲ ကိုယ့်ကိုယ်ကို ပြန်လည်သုံးသပ်ရန် ကိရိယာတစ်ခုသာ ဖြစ်သည်။</li>
+        <li><b>ရိုးသားစွာ ဖြေဆိုပါ</b>မှန်သည်/မှားသည် ဟူ၍ မရှိပါ။ အမှန်တကယ် ပြုမူနေကျအတိုင်း ရိုးသားစွာ ဖြေဆိုပါ။</li>
+        <li><b>အချိန်တိုင်းတာမှုစနစ်</b>အဖြေတစ်ခုချင်းစီအတွက် တုံ့ပြန်ချိန်ကို မှတ်သားထားသဖြင့် ပထမဆုံး ခံစားမိသည့်အတိုင်း မစဉ်းစားဘဲ ရွေးချယ်ပါ။</li>
+        <li><b>ကိုယ်ရေးလုံခြုံမှုနှင့် လျှို့ဝှက်ချက်</b>သင့်အဖြေများနှင့် မပို့ဖြစ်တဲ့ စာအားလုံးကို ဤစက်ပစ္စည်း၏ ယာယီ session တွင်သာ သိမ်းဆည်းထားပြီး အခြားသူများထံ မျှဝေခြင်း မရှိပါ။</li>
+      </ul>
+
+      <label class="check" for="chkAgree">
+        <input type="checkbox" id="chkAgree" ${state.agreed ? 'checked' : ''}>
+        <span>နားလည်ပြီး အရိုးသားဆုံး ဖြေဆိုရန် သဘောတူပါသည်။</span>
+      </label>
+
+      <button type="button" class="btn oat" id="btnStartWelcome" ${state.agreed ? '' : 'disabled'}>စတင်စမ်းသပ်မည် ›</button>
+    </section>
+  `;
+}
+
+function viewPreCheck() {
+  return `
+    <section class="glass">
+      <div class="arch-tag">Before Check-In · 1–10 Scale</div>
+      <h1>အခု ငါ့စိတ် ဘယ်လောက် လေးနေလဲ?</h1>
+      <p class="sub">မစတင်ခင် အခုချိန် မင်းစိတ်ထဲ လေးလံနေမှုက <b>၁ ကနေ ၁၀</b> အတွင်း ဘယ်လောက် ရှိလဲ ရွေးချယ်ပါ။</p>
+      <div class="scale-grid">
+        ${Array.from({ length: 10 }, (_, i) => i + 1).map(n =>
+          `<button type="button" class="scale-btn ${state.preScore === n ? 'sel' : ''}" data-pre="${n}">${n}</button>`
+        ).join('')}
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted);">
+        <span>1 = ပေါ့ပါးနေသည်</span><span>10 = အလွန် လေးလံနေသည်</span>
+      </div>
+
+      ${state.preScore !== null ? `
+        <div class="insight-box">
+          <h4>မှတ်သားပြီး — ${toMy(state.preScore)} / ၁၀</h4>
+          <p>${state.preScore <= 3 ? 'အခုချိန် စိတ်ထဲ အတော်လေး ပေါ့ပါးနေတာ ကောင်းပါတယ်။ အတိတ်က အဖြစ်အပျက်တွေကို အေးအေးဆေးဆေး ပြန်ကြည့်ပြီး သင်ခန်းစာ ယူနိုင်တဲ့ အကောင်းဆုံး အချိန်ပါ။' : state.preScore <= 6 ? 'အနည်းငယ် လေးလံနေပေမဲ့ သတိထား ဖြတ်သန်းနိုင်နေတဲ့ အနေအထားပါ။ ဒီစစ်ဆေးလွှာက မင်းစိတ်ထဲ မရှင်းသေးတဲ့ မေးခွန်းတွေကို အဆင့်ဆင့် ရှင်းပေးပါလိမ့်မယ်။' : 'အခုချိန် အတော်လေး ပင်ပန်းနေတာပါ။ မင်းခံစားနေရတာက အစစ်အမှန် ဖြစ်ပြီး အလျင်စလို ဖြေစရာ မလိုပါဘူး။ စိတ်မောလာတိုင်း အောက်ခြေက 90s Pause ကို နှိပ်ပြီး ခဏနားနိုင်ပါတယ်။'}</p>
+        </div>
+      ` : ''}
+      <div class="btn-row">
+        <button type="button" class="btn ghost" data-go="welcome">‹ စည်းကမ်း</button>
+        <button type="button" class="btn ghost" id="btnPreSkip">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="btnPreNext">ဆက်ဆံရေး ခရီးစဉ် ၄ ပိုင်း ›</button>
+      </div>
+    </section>
+  `;
+}
+
+function viewArc() {
+  const q = ARC_QUESTIONS[state.arcIdx];
+  const cur = state.arcAns[state.arcIdx];
+  const pct = Math.round(((state.arcIdx + 1) / ARC_QUESTIONS.length) * 100);
+  const doneStages = new Set();
+  Object.keys(state.arcAns).forEach(idxStr => {
+    const qq = ARC_QUESTIONS[Number(idxStr)];
+    if (qq) doneStages.add(qq.stage);
+  });
+  return `
+    <section class="glass">
+      <div class="prog">
+        <div class="prog-top">
+          <span><b>ဆက်ဆံရေး ခရီးစဉ် ၄ ပိုင်း</b> · ${toMy(state.arcIdx + 1)} / ${toMy(ARC_QUESTIONS.length)}</span>
+          <span class="timer-badge">${escapeHtml(ARC_STAGES.find(s => s.key === q.stage).title)}</span>
+        </div>
+        <div class="bar-track"><i class="bar-fill" style="width:${pct}%"></i></div>
+      </div>
+
+      <div class="arc-pills">
+        ${ARC_STAGES.map(s => `<div class="arc-pill ${s.key === q.stage ? 'cur' : (doneStages.has(s.key) ? 'done' : '')}">${s.title}</div>`).join('')}
+      </div>
+
+      <div class="arch-tag">${escapeHtml(q.title)}</div>
+      <p class="q">${escapeHtml(q.q)}</p>
+      <div class="opts">
+        ${q.o.map(opt => `
+          <button type="button" class="opt ${cur && cur.k === opt.k ? 'sel' : ''}" data-arc-pick="${opt.k}">
+            <span class="n">${opt.k}</span>
+            <span>${escapeHtml(opt.t)}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      ${cur ? `
+        <div class="insight-box">
+          <h4>${escapeHtml(ARC_ROLES[cur.role].name)}</h4>
+          <span class="insight-sub-lbl">ဒီတုံ့ပြန်မှု နောက်ကွယ်က အမှန်တရား</span>
+          <p>${escapeHtml(cur.why)}</p>
+          <span class="insight-sub-lbl">မသိလိုက်ဘဲ ကိုယ့်ကို ပြန်နာစေတဲ့ မျက်ကွယ်ချက်</span>
+          <p>${escapeHtml(cur.protect)}</p>
+        </div>
+      ` : `<p class="sub" style="text-align:center; margin-top:12px; margin-bottom:0;">ကိုယ့်စိတ်အမှန်နဲ့ အနီးစပ်ဆုံး တစ်ခုကို ရွေးလိုက်တာနဲ့ နောက်ကွယ်က အကြောင်းရင်းနဲ့ မျက်ကွယ်ချက်ကို ရှင်းပြပေးပါမယ်။</p>`}
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="arcPrev">‹ ${state.arcIdx === 0 ? 'Check-In' : 'နောက်သို့'}</button>
+        <button type="button" class="btn ghost" id="arcPass">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="arcNext">${state.arcIdx === ARC_QUESTIONS.length - 1 ? 'ဆွဲအားပုံစံ ›' : 'နောက်တစ်ဆင့် ›'}</button>
+      </div>
+      ${renderRetryButton('arc')}
+    </section>
+  `;
+}
+
+function viewM1() {
+  const q = M1_QUESTIONS[state.m1Idx];
+  const cur = state.m1Ans[state.m1Idx];
+  const rTime = state.m1Times[state.m1Idx];
+  const pct = Math.round(((state.m1Idx + 1) / M1_QUESTIONS.length) * 100);
+  const ansList = Object.values(state.m1Ans);
+  const avgPull = ansList.length ? Math.round(ansList.reduce((s, a) => s + M1_PROFILES[a.p].pullWeight, 0) / ansList.length) : 0;
+
+  return `
+    <section class="glass">
+      <div class="prog">
+        <div class="prog-top">
+          <span><b>ဆွဲအားပုံစံ</b> · ${toMy(state.m1Idx + 1)} / ${toMy(M1_QUESTIONS.length)}</span>
+          ${rTime ? `<span class="timer-badge">တုံ့ပြန်ချိန် ${rTime}s</span>` : `<span class="timer-badge">First Instinct</span>`}
+        </div>
+        <div class="bar-track"><i class="bar-fill" style="width:${pct}%"></i></div>
+      </div>
+
+      <p class="q">${escapeHtml(q.q)}</p>
+      <div class="opts">
+        ${q.o.map(opt => `
+          <button type="button" class="opt ${cur && cur.k === opt.k ? 'sel' : ''}" data-m1-pick="${opt.k}">
+            <span class="n">${opt.k}</span>
+            <span>${escapeHtml(opt.t)}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      ${cur ? `
+        <div class="insight-box">
+          <h4>${escapeHtml(M1_PROFILES[cur.p].name)}</h4>
+          <p>${escapeHtml(cur.m)}</p>
+          ${state.m1Idx === 2 ? `<div class="quick-key"><b>ခွဲခြားကြည့်ရန် —</b> လူကို တကယ် လွမ်းတာလား၊ နေ့စဉ် ပြောနေကျ အကျင့်ဟောင်း ပျောက်သွားတာကို လွမ်းတာလား?</div>` : ''}
+        </div>
+      ` : ''}
+
+      ${ansList.length > 0 ? `
+        <div class="pulse-meter">
+          <div class="pulse-meter-row"><span>အတိတ်ဘက် စိတ်ဆွဲအား မီတာ (Live)</span><b>${toMy(avgPull)}%</b></div>
+          <div class="bar-track"><i class="bar-fill" style="width:${avgPull}%; background:${avgPull >= 65 ? 'linear-gradient(90deg,#D4B895,#C98B83)' : 'linear-gradient(90deg,#86B5A8,#D4B895)'}"></i></div>
+        </div>
+      ` : ''}
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="m1Prev">‹ ${state.m1Idx === 0 ? 'ခရီးစဉ် ၄ ပိုင်း' : 'နောက်သို့'}</button>
+        <button type="button" class="btn ghost" id="m1Pass">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="m1Next">${state.m1Idx === M1_QUESTIONS.length - 1 ? 'Flip ကတ်အပိုင်း ›' : 'ရှေ့ဆက်မည် ›'}</button>
+      </div>
+      ${renderRetryButton('m1')}
+    </section>
+  `;
+}
+
+function viewM2() {
+  const card = M2_CARDS[state.m2Idx];
+  const vote = state.m2Votes[card.id];
+  const pct = Math.round(((state.m2Idx + 1) / M2_CARDS.length) * 100);
+  const btns = [
+    { id: 'redflag', s: 'သတိထားရမယ့် အပြုအမူ', d: 'ဆက်ဆံရေးကို တကယ်ထိခိုက်စေတဲ့ လုပ်ရပ်', cls: 'sel-clay' },
+    { id: 'trigger', s: 'ငါ့ဘက်က အတွေးလွန်/ကြောက်စိတ်', d: 'အရင်ဒဏ်ရာကြောင့် စိတ်မလုံခြုံမိတာ', cls: 'sel-oat' },
+    { id: 'context', s: 'အခြေအနေကြည့်ပြီးမှ ဆုံးဖြတ်မယ်', d: 'တစ်ကြိမ်တည်းနဲ့ မဆုံးဖြတ်ဘဲ ထပ်ဖြစ်မဖြစ် ကြည့်မယ်', cls: 'sel-sage' }
+  ];
+  return `
+    <section class="glass">
+      <div class="prog">
+        <div class="prog-top">
+          <span><b>ဆက်ဆံရေးထဲက အခြေအနေ ခွဲခြမ်းခြင်း</b> · ${toMy(state.m2Idx + 1)} / ${toMy(M2_CARDS.length)}</span>
+          <span class="timer-badge">${escapeHtml(card.freq)}</span>
+        </div>
+        <div class="bar-track"><i class="bar-fill" style="width:${pct}%"></i></div>
+      </div>
+
+      <div class="flip-stage">
+        <div class="flip-card ${vote ? 'flipped' : ''}" id="m2FlipCard">
+          <div class="flip-face">
+            <p style="font-size:1.05rem; font-weight:600; color:var(--text); line-height:1.82; margin:0 0 10px;">${escapeHtml(card.s)}</p>
+            <p style="font-size:0.86rem; font-weight:700; color:var(--oat-bright); margin:0;">ဒီအခြေအနေကို သင် ဘယ်လို မြင်ပါသလဲ?</p>
+          </div>
+          <div class="flip-face flip-back">
+            <b style="color:var(--oat-bright); font-size:0.88rem; margin-bottom:6px;">${escapeHtml(card.v)}</b>
+            <p style="font-size:0.89rem; color:var(--text); line-height:1.76; margin:0;">${vote ? escapeHtml(card.fb[vote]) : ''}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rf-grid">
+        ${btns.map(b => `
+          <button type="button" class="rf-btn ${vote === b.id ? b.cls : ''}" data-m2-vote="${b.id}">
+            <span class="rf-sub">${b.s}</span>
+            <span class="rf-desc">${b.d}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      ${vote ? `
+        <div class="quick-key" style="margin-top:14px;"><b>ခွဲခြားနည်း အတိုချုပ် —</b> ${escapeHtml(card.key)}</div>
+      ` : `<p class="sub" style="text-align:center; margin-top:14px; margin-bottom:0;">အောက်က ကတ် ၃ ခုထဲက ရွေးလိုက်ရင် အပေါ်ကတ် လှန်ပြီး အဖြေ ပေါ်လာပါမယ်။</p>`}
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="m2Prev">‹ ${state.m2Idx === 0 ? 'ဆွဲအားပုံစံ' : 'နောက်သို့'}</button>
+        <button type="button" class="btn ghost" id="m2Pass">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="m2Next">${state.m2Idx === M2_CARDS.length - 1 ? 'စွမ်းအင်စက်ဝိုင်း ›' : 'နောက်တစ်ကတ် ›'}</button>
+      </div>
+      ${renderRetryButton('m2')}
+    </section>
+  `;
+}
+
+function buildDonutSvg(values, total) {
+  const size = 168, stroke = 20, r = (size - stroke) / 2, circ = 2 * Math.PI * r;
+  const denom = total > 0 ? total : 100;
+  let offset = 0;
+  const segs = ENERGY_PILLARS.map(p => {
+    const frac = Math.max(0, values[p.key] || 0) / denom;
+    const dash = frac * circ;
+    const svg = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${p.color}" stroke-width="${stroke}" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dasharray 0.25s ease, stroke-dashoffset 0.25s ease"/>`;
+    offset += dash;
+    return svg;
+  }).join('');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(200,214,209,0.1)" stroke-width="${stroke}"/>
+    ${segs}
+  </svg>`;
+}
+
+function viewM3() {
+  const total = energyTotal();
+  const rem = 100 - total;
+  const ready = rem === 0;
+  const maxGoal = Math.max(0, state.energy.past);
+  if (state.energyGoalPast > maxGoal) state.energyGoalPast = maxGoal;
+  return `
+    <section class="glass">
+      <div class="arch-tag">100-Point Energy Circle</div>
+      <h2>ငါ့စိတ်စွမ်းအင် ၁၀၀ ဘယ်မှာ ကုန်နေလဲ?</h2>
+      <p class="sub">ခလုတ်တွေကို နှိပ်ပြီး ညာဘက်က စက်ဝိုင်းကြီး အချိုးကျ ပြောင်းသွားတာကို ကြည့်ကြည့်ပါ။</p>
+
+      <div class="donut-row">
+        <div class="donut-box">
+          ${buildDonutSvg(state.energy, Math.max(100, total))}
+          <div class="donut-center"><b>${toMy(total)}%</b><span>${ready ? 'ပြည့်ပါပြီ' : (rem > 0 ? 'ကျန် ' + toMy(rem) : 'ပို ' + toMy(Math.abs(rem)))}</span></div>
+        </div>
+        <div class="ledger-list" style="margin-bottom:0;">
+          ${ENERGY_PILLARS.map(p => `
+            <div class="ledger-card" style="padding:10px 13px;">
+              <div class="ledger-top" style="margin-bottom:2px;">
+                <span class="ledger-title" style="color:${p.color}; font-size:0.88rem;">${p.label}</span>
+                <div class="ledger-controls">
+                  <button type="button" class="step-btn" data-ek="${p.key}" data-ed="-5" ${state.energy[p.key] < 5 ? 'disabled' : ''}>-5</button>
+                  <button type="button" class="step-btn" data-ek="${p.key}" data-ed="-1" ${state.energy[p.key] < 1 ? 'disabled' : ''}>-1</button>
+                  <span class="ledger-val" style="min-width:34px; font-size:0.92rem;">${toMy(state.energy[p.key])}</span>
+                  <button type="button" class="step-btn" data-ek="${p.key}" data-ed="1" ${rem < 1 ? 'disabled' : ''}>+1</button>
+                  <button type="button" class="step-btn" data-ek="${p.key}" data-ed="5" ${rem < 5 ? 'disabled' : ''}>+5</button>
+                </div>
+              </div>
+              <div class="ledger-desc" style="margin-bottom:0; font-size:0.76rem;">${p.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:8px;">
+        <button type="button" class="btn ghost" id="btnAutoBal">100% ညှိပေးမယ်</button>
+        <button type="button" class="btn ghost" id="btnResetEnergy">၂၅ စီ ပြန်ထား</button>
+      </div>
+
+      ${ready ? `
+        <div class="goal-box">
+          <b style="color:var(--seafoam); font-size:0.88rem;">နောက် ၃၀ ရက် ရည်မှန်းချက်</b>
+          <p style="font-size:0.87rem; color:var(--text); margin:4px 0;">အတိတ်ဘက် စိတ်စွမ်းအင်ကို လက်ရှိ <b>${toMy(state.energy.past)}%</b> ကနေ <b>${toMy(state.energyGoalPast)}%</b> ထိ လျှော့ချကြည့်ချင်လား?</p>
+          <input type="range" class="goal-slider" id="goalSlider" min="0" max="${maxGoal}" value="${state.energyGoalPast}">
+          <div style="display:flex; justify-content:space-between; font-size:0.77rem; color:var(--muted);">
+            <span>0%</span><span id="goalShiftText">လက်ရှိဘဝဘက် +${toMy(state.energy.past - state.energyGoalPast)}% ပြန်ရမယ်</span><span>${toMy(maxGoal)}%</span>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" data-go="m2">‹ Flip ကတ်</button>
+        <button type="button" class="btn ghost" id="m3Pass">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="m3Next" ${ready ? '' : 'disabled'}>ခံစားချက်မြေပုံ ›</button>
+      </div>
+      ${renderRetryButton('m3')}
+    </section>
+  `;
+}
+
+function viewM4() {
+  const sc = TRIGGER_SCENARIOS[state.m4Idx];
+  const pct = Math.round(((state.m4Idx + 1) / TRIGGER_SCENARIOS.length) * 100);
+  const pt = state.m4Pts[state.m4Idx];
+  const prevDots = state.m4Pts.map((p, i) => {
+    if (!p || i === state.m4Idx) return '';
+    return `<div class="prev-dot" style="left:${p.nx * 100}%;top:${p.ny * 100}%"></div>`;
+  }).join('');
+  const readout = pt ? describeZone(pt.x, pt.y).msg : 'အောက်က မြေပုံပေါ်မှာ မင်းခံစားရမယ့် နေရာကို နှိပ်ပြီး (သို့) ဆွဲရွှေ့ပြီး အမှတ်ချပါ';
+  return `
+    <section class="glass">
+      <div class="prog">
+        <div class="prog-top"><span><b>ခံစားချက် အပူချိန် မြေပုံ</b> · ${toMy(state.m4Idx + 1)} / ${toMy(TRIGGER_SCENARIOS.length)}</span></div>
+        <div class="bar-track"><i class="bar-fill" style="width:${pct}%"></i></div>
+      </div>
+      <span class="arch-tag">${escapeHtml(sc.tag)}</span>
+      <p class="q" style="margin-bottom:8px;">${escapeHtml(sc.q)}</p>
+      <div class="trigger-stage">
+        <div class="trigger-axis-lbl">▲ အပြင်မှာ ဖွင့်ထုတ်မယ် (ပြော / ငို / စာပို့ချင်)</div>
+        <div class="trigger-mid">
+          <div class="trigger-side">◀<br>အေးဆေး /<br>ထိန်းနိုင်တယ်</div>
+          <div class="trigger-grid" id="trigGrid">
+            <span class="quad-hint tl">တည်ငြိမ်စွာ<br>ပြောထုတ်</span>
+            <span class="quad-hint tr">ထိခိုက်ပြီး<br>ဖွင့်ထုတ်</span>
+            <span class="quad-hint bl">အေးဆေး<br>တိတ်ဆိတ်</span>
+            <span class="quad-hint br">တိတ်တိတ်လေး<br>နာကျင်</span>
+            ${prevDots}
+            <div class="trigger-marker ${pt ? '' : 'hide'}" id="trigMarker" style="${pt ? `left:${pt.nx * 100}%;top:${pt.ny * 100}%` : ''}"></div>
+          </div>
+          <div class="trigger-side">▶<br>ရင်ထဲ အရမ်း<br>ထိခိုက်တယ်</div>
+        </div>
+        <div class="trigger-axis-lbl">▼ ဘယ်သူ့မှ မသိအောင် တိတ်တိတ်လေး သိမ်းထားမယ်</div>
+        <p id="trigReadout" style="margin-top:10px; font-size:0.88rem; color:var(--oat-bright); text-align:center; min-height:2.4em;">${readout}</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="m4Prev">‹ ${state.m4Idx === 0 ? 'စွမ်းအင်စက်ဝိုင်း' : 'နောက်သို့'}</button>
+        <button type="button" class="btn ghost" id="m4Pass">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="m4Next">${state.m4Idx === TRIGGER_SCENARIOS.length - 1 ? 'အယူအဆ စီစစ်မယ် ›' : 'နောက်အခြေအနေ ›'}</button>
+      </div>
+      ${renderRetryButton('m4')}
+    </section>
+  `;
+}
+
+function viewM5() {
+  return `
+    <section class="glass">
+      <div class="arch-tag">သိမ်းထားမယ် · လွှတ်ချမယ် · ပြန်ရေးမယ်</div>
+      <h2>ဒီအတွေးတွေကို ဘယ်လို လုပ်ချင်လဲ?</h2>
+      <p class="sub">အသည်းကွဲချိန် စိတ်ထဲ စွဲနေတတ်တဲ့ အယူအဆ ၅ ခုကို ကိုယ်တိုင် ရွေးချယ်စီစစ်ပါ။</p>
+      ${M5_BELIEFS.map((b, i) => {
+        const c = state.m5Choices[b.id] || {};
+        return `
+          <div class="belief-card">
+            <p style="font-weight:600; color:var(--text); font-size:0.96rem; margin-bottom:2px;">${toMy(i + 1)}။ ${escapeHtml(b.text)}</p>
+            <div class="belief-btns">
+              <button type="button" class="b-btn ${c.action === 'keep' ? 'keep-on' : ''}" data-b-id="${b.id}" data-b-act="keep">သိမ်းထားမယ်</button>
+              <button type="button" class="b-btn ${c.action === 'release' ? 'rel-on' : ''}" data-b-id="${b.id}" data-b-act="release">လွှတ်ချမယ်</button>
+              <button type="button" class="b-btn ${c.action === 'rewrite' ? 'rew-on' : ''}" data-b-id="${b.id}" data-b-act="rewrite">ပြန်ရေးမယ်</button>
+            </div>
+            ${c.action ? `<p style="font-size:0.83rem; color:var(--silver); margin-top:8px; margin-bottom:0;">${escapeHtml(b.fb[c.action])}</p>` : ''}
+            ${c.action === 'rewrite' ? `<input type="text" class="rewrite-input" data-b-note="${b.id}" value="${escapeHtml(c.note || '')}" placeholder="${escapeHtml(b.placeholder)}">` : ''}
+          </div>
+        `;
+      }).join('')}
+      <div class="btn-row">
+        <button type="button" class="btn ghost" data-go="m4">‹ ခံစားချက်မြေပုံ</button>
+        <button type="button" class="btn ghost" id="m5Pass">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="m5Next">လွှင့်ပစ်စာ ›</button>
+      </div>
+      ${renderRetryButton('m5')}
+    </section>
+  `;
+}
+
+function viewLetter() {
+  return `
+    <section class="glass">
+      <div class="arch-tag">Letting Go Ritual · မပို့ဖြစ်တဲ့ စာ</div>
+      <h2>လေထဲ လွှင့်ပစ်လိုက်မယ့် စာတစ်စောင်</h2>
+      <p class="sub">တကယ် ပို့ဖို့ မလိုပါဘူး။ သူ့ကို မပြောလိုက်ရတဲ့ စကားတွေကို ရေးချပြီး <b>"လွှင့်ပစ်လိုက်မယ်"</b> နှိပ်ရင် မြူမှုန်လေးတွေလို လွင့်ပျောက်သွားပါလိမ့်မယ်။ (သင့်စက်ထဲမှာပဲ ရှိပါမယ်)</p>
+      <div class="letter-wrap">
+        <canvas class="letter-canvas" id="letterCanvas"></canvas>
+        <div class="letter-paper" id="letterPaper">
+          <textarea id="unsentInput" rows="6" class="rewrite-input" style="margin-top:0;" placeholder="ငါတကယ် ပြောချင်ခဲ့ပေမဲ့ မပြောဖြစ်လိုက်တဲ့ စကားက...">${escapeHtml(state.unsentLetter)}</textarea>
+        </div>
+      </div>
+      ${state.letterReleased ? `
+        <div class="insight-box">
+          <h4>လေထဲ လွှင့်ပစ်ပြီးပါပြီ</h4>
+          <p>ရေးထားတဲ့ စာကို ဒီစက်ထဲကနေ ရှင်းထုတ်လိုက်ပါပြီ။ မပို့ဘဲ ရင်ဖွင့်လိုက်နိုင်တာကလည်း တိတ်ဆိတ်တဲ့ ပိတ်သိမ်းခြင်း တစ်မျိုးပါပဲ။</p>
+        </div>
+      ` : ''}
+      <div class="btn-row" style="margin-top:14px;">
+        <button type="button" class="btn ghost" id="btnKeepLetter">စက်ထဲမှာ သိမ်းထားမယ်</button>
+        <button type="button" class="btn clay" id="btnReleaseLetter">လွှတ်ချပြီး လွှင့်ပစ်မယ်</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn ghost" data-go="m5">‹ အယူအဆ</button>
+        <button type="button" class="btn ghost" id="letterSkip">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="letterNext">After Check-In ›</button>
+      </div>
+      ${renderRetryButton('letter')}
+    </section>
+  `;
+}
+
+function viewPostCheck() {
+  const hasBoth = state.preScore !== null && state.postScore !== null;
+  let msg = 'မင်းရဲ့ ခံစားချက်ကို အချိန်ပေးပြီး နားထောင်ပေးနိုင်တာက အရေးကြီးဆုံး အစပါ။';
+  if (hasBoth) {
+    if (state.postScore < state.preScore) msg = `စိတ်လေးလံမှု <b>${toMy(state.preScore - state.postScore)} မှတ်</b> လျော့ကျသွားသည်ကို တွေ့ရပါတယ်။`;
+    else if (state.postScore > state.preScore) msg = 'ခံစားချက်တွေကို ပြန်ဖွင့်ကြည့်ချိန် ခဏ ပိုလေးလာတာ ပုံမှန်ပါပဲ — လိုအပ်ရင် 90s Pause သုံးပါ။';
+    else msg = 'အမှတ်တူနေပေမဲ့ မင်းရဲ့ စိတ်ပုံစံတွေကို အခု ပိုရှင်းရှင်း မြင်လာပါပြီ။';
+  }
+  return `
+    <section class="glass">
+      <div class="arch-tag">After Check-In · 1–10 Scale</div>
+      <h1>အခုချိန် ငါ့စိတ် ဘယ်လောက် ရှိလဲ?</h1>
+      <p class="sub">အခန်းတွေ ဖြတ်သန်းပြီးချိန်မှာ အခု မင်းစိတ်လေးလံမှု ၁–၁၀ ကို ပြန်မှတ်သားပါ။</p>
+      <div class="scale-grid">
+        ${Array.from({ length: 10 }, (_, i) => i + 1).map(n =>
+          `<button type="button" class="scale-btn ${state.postScore === n ? 'sel' : ''}" data-post="${n}">${n}</button>`
+        ).join('')}
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted);">
+        <span>1 = ပေါ့ပါးနေသည်</span><span>10 = အလွန် လေးလံနေသည်</span>
+      </div>
+      ${state.postScore !== null ? `
+        <div class="insight-box">
+          <h4>${state.preScore !== null ? `Before ${toMy(state.preScore)} / ၁၀ → After ${toMy(state.postScore)} / ၁၀` : `After ${toMy(state.postScore)} / ၁၀`}</h4>
+          <p>${msg}</p>
+        </div>
+      ` : ''}
+      <div class="btn-row">
+        <button type="button" class="btn ghost" data-go="letter">‹ လွှင့်ပစ်စာ</button>
+        <button type="button" class="btn ghost" id="btnPostSkip">Pass (ကျော်မယ်)</button>
+        <button type="button" class="btn oat" id="btnPostNext">Final Report ကြည့်မည် ›</button>
+      </div>
+    </section>
+  `;
+}
+
+/* ===== SUMMARY WITH MIXED PATTERN TIE-BREAKER ===== */
+function buildSummary() {
+  const tally = { dopamine: 0, rumination: 0, rosy: 0, grounded: 0 };
+  Object.values(state.m1Ans).forEach(a => { if (a && tally[a.p] !== undefined) tally[a.p]++; });
+  const m1Total = Object.values(tally).reduce((s, v) => s + v, 0);
+  const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+  const domKey = m1Total > 0 ? sorted[0][0] : 'grounded';
+  const topCount = m1Total > 0 ? sorted[0][1] : 0;
+  const tiedKeys = m1Total > 0 ? sorted.filter(x => x[1] === topCount).map(x => x[0]) : [];
+  const secondaryKey = (m1Total > 0 && sorted[1][1] > 0) ? sorted[1][0] : null;
+  const isMixed = tiedKeys.length > 1;
+  const m1Prof = M1_PROFILES[domKey];
+
+  const m2C = { redflag: 0, trigger: 0, context: 0 };
+  Object.values(state.m2Votes).forEach(v => { if (m2C[v] !== undefined) m2C[v]++; });
+
+  const pts = state.m4Pts.filter(Boolean);
+  const avgX = pts.length ? pts.reduce((a, p) => a + p.x, 0) / pts.length : 0;
+  const avgY = pts.length ? pts.reduce((a, p) => a + p.y, 0) / pts.length : 0;
+  const zoneKey = pts.length ? describeZone(avgX, avgY).key : 'calm_quiet';
+  const tProf = TRIGGER_PROFILES[zoneKey];
+
+  const m5C = { keep: 0, release: 0, rewrite: 0 };
+  const rewrites = [];
+  M5_BELIEFS.forEach(b => {
+    const c = state.m5Choices[b.id];
+    if (c && m5C[c.action] !== undefined) {
+      m5C[c.action]++;
+      if (c.action === 'rewrite' && c.note && c.note.trim()) rewrites.push(c.note.trim());
+    }
+  });
+
+  const arcCounts = { overgiver: 0, suppressor: 0, fixer: 0, balanced: 0 };
+  const arcByStage = { begin: [], middle: [], end: [], now: [] };
+  Object.entries(state.arcAns || {}).forEach(([idxStr, ans]) => {
+    const q = ARC_QUESTIONS[Number(idxStr)];
+    if (q && ans && arcCounts[ans.role] !== undefined) {
+      arcCounts[ans.role]++;
+      arcByStage[q.stage].push(ans.role);
+    }
+  });
+  const arcTotal = Object.values(arcCounts).reduce((s, v) => s + v, 0);
+  const arcSorted = Object.entries(arcCounts).sort((a, b) => b[1] - a[1]);
+  const arcDomKey = arcTotal > 0 ? arcSorted[0][0] : 'balanced';
+  const arcDomRole = ARC_ROLES[arcDomKey];
+
+  const patternHeadline = m1Total === 0
+    ? 'မဖြေရသေးပါ'
+    : (isMixed
+      ? `ရောနှောပုံစံ · ${tiedKeys.map(k => M1_PROFILES[k].short).join(' + ')}`
+      : `${m1Prof.name}${secondaryKey ? ' (ဒုတိယ: ' + M1_PROFILES[secondaryKey].short + ')' : ''}`);
+
+  const stageSummary = ARC_STAGES.map(st => {
+    const arr = arcByStage[st.key] || [];
+    const roleKey = arr.length ? arr[0] : null;
+    const isMixedStage = arr.length > 1 && arr[0] !== arr[1];
+    const roleLabel = !arr.length
+      ? 'မဖြေရသေးပါ'
+      : (isMixedStage
+        ? `${ARC_ROLES[arr[0]].short} + ${ARC_ROLES[arr[1]].short}`
+        : ARC_ROLES[arr[0]].short);
+    return {
+      key: st.key, title: st.title, sub: st.sub,
+      roleKey, roleName: roleLabel,
+      insight: roleKey ? (
+        isMixedStage
+          ? `ဒီအဆင့်မှာ "${ARC_ROLES[arr[0]].short}" နဲ့ "${ARC_ROLES[arr[1]].short}" ပုံစံ ၂ မျိုးလုံး ရောနှော တွေ့ရပါတယ်။`
+          : (
+            st.key === 'begin' ? (roleKey === 'overgiver' ? 'အစကတည်းက ကိုယ့်စည်းထက် သူ့မျက်နှာကို ဦးစားပေးခဲ့မိပါတယ်။' : roleKey === 'suppressor' ? 'ခံစားချက်အစစ်ကို ဖုံးထားပြီး ကိုယ့်ကိုယ်ကို ကြိုကာကွယ်ခဲ့ပါတယ်။' : roleKey === 'fixer' ? 'ချစ်ခြင်းကို ကူညီဖြေရှင်းပေးခြင်းနဲ့ စတင်ပြသခဲ့ပါတယ်။' : 'ရိုးသားစွာ ချဉ်းကပ်ရင်း သတိထား လေ့လာနိုင်ခဲ့ပါတယ်။') :
+            st.key === 'middle' ? (roleKey === 'overgiver' ? 'ငြိမ်းချမ်းချင်လို့ ကိုယ်မမှားဘဲ အလျှော့ပေးခဲ့ရတာတွေ များခဲ့ပါတယ်။' : roleKey === 'suppressor' ? 'ပင်ပန်းနေတာကို မပြောဖြစ်ဘဲ တိတ်တိတ်လေး ကြိတ်ခံခဲ့ပါတယ်။' : roleKey === 'fixer' ? 'တစ်ယောက်တည်း တာဝန်ယူပြီး ပြန်ပြင်ဖို့ အပြေးအလွှား ကြိုးစားခဲ့ပါတယ်။' : 'ပွင့်ပွင့်လင်းလင်း ညှိနှိုင်းဖို့ ကြိုးစားခဲ့ပါတယ်။') :
+            st.key === 'end' ? (roleKey === 'overgiver' ? 'ဆုံးရှုံးရမှာ ကြောက်လွန်းလို့ အတတ်နိုင်ဆုံး ဆွဲထား/အပြစ်တင်ခဲ့မိပါတယ်။' : roleKey === 'suppressor' ? 'အပြင်ပန်းမှာ တည်ငြိမ်ချင်ယောင်ဆောင်ပြီး အထဲမှာ တိတ်တိတ်လေး ကွဲခဲ့ပါတယ်။' : roleKey === 'fixer' ? 'အကြောင်းအကျိုး ရှင်းပြပြီး နောက်ဆုံးအထိ ပြန်ဆက်ဖို့ ကြိုးစားခဲ့ပါတယ်။' : 'နာကျင်ပေမဲ့ လေးစားစွာ အဆုံးသတ်ပေးနိုင်ခဲ့ပါတယ်။') :
+            (roleKey === 'overgiver' ? 'အခုချိန်ထိ "ငါ့ကြောင့်လား" ဆိုတဲ့ အပြစ်တင်အတွေးက လွှမ်းမိုးနေတတ်ပါတယ်။' : roleKey === 'suppressor' ? 'ဘယ်သူ့ကိုမှ မပြဘဲ တစ်ယောက်တည်း ကြိတ်ခံဖို့ ကြိုးစားနေတတ်ပါတယ်။' : roleKey === 'fixer' ? 'နောင်မှာ အကုန် ထိန်းချုပ်နိုင်မှ လုံခြုံမယ်လို့ ဖိအားယူနေတတ်ပါတယ်။' : 'အလွမ်းရှိပေမဲ့ ကိုယ့်ဘဝဆီ ပြန်လာနိုင်နေပါပြီ။')
+          )
+      ) : 'ဒီအဆင့်ကို ကျော်ထားပါတယ်။'
+    };
+  });
+
+  const combined = getCombinedArchetype(arcDomKey, domKey);
+  const resetPlan = RESET_PLANS[domKey] || RESET_PLANS.grounded;
+
+  return { tally, m1Total, sorted, domKey, m1Prof, patternHeadline, m2C, pts, avgX, avgY, tProf, m5C, rewrites, arcCounts, arcTotal, arcDomKey, arcDomRole, stageSummary, combined, resetPlan };
+}
+
+function viewReport() {
+  const r = buildSummary();
+  const eTot = energyTotal() || 100;
+  const shiftStr = (state.preScore !== null && state.postScore !== null)
+    ? `${toMy(state.preScore)} → ${toMy(state.postScore)}`
+    : (state.preScore !== null ? `${toMy(state.preScore)}/၁၀` : (state.postScore !== null ? `${toMy(state.postScore)}/၁၀` : '—'));
+  const svgSize = 118;
+  const dotX = ((Math.max(-1, Math.min(1, r.avgX)) + 1) / 2) * svgSize;
+  const dotY = ((1 - Math.max(-1, Math.min(1, r.avgY))) / 2) * svgSize;
+  const ptsSvg = r.pts.map(p => {
+    const px = ((p.x + 1) / 2) * svgSize, py = ((1 - p.y) / 2) * svgSize;
+    return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="rgba(234,240,237,0.75)"/>`;
+  }).join('');
+
+  return `
+    <section class="glass">
+      <div class="arch-tag">Final Report · 2 Pages</div>
+      <h1>The Quiet Closure Report</h1>
+      <p class="sub">တိတ်ဆိတ်တဲ့ ပိတ်သိမ်းခြင်း — ကိုယ်ပိုင် အနှစ်ချုပ် အစီရင်ခံစာ</p>
+
+      <div class="report-tabs">
+        <button type="button" class="report-tab ${state.reportTab === 'p1' ? 'active' : ''}" data-rtab="p1">စာမျက်နှာ (၁) · ပေါင်းချုပ်</button>
+        <button type="button" class="report-tab ${state.reportTab === 'p2' ? 'active' : ''}" data-rtab="p2">စာမျက်နှာ (၂) · လမ်းညွှန်</button>
+        <button type="button" class="report-tab ${state.reportTab === 'both' ? 'active' : ''}" data-rtab="both">၂ မျက်နှာလုံး</button>
+      </div>
+
+      <div class="report-page ${state.reportTab === 'p2' ? 'hide' : ''}">
+        <div class="report-hdr">
+          <h2 style="margin:0;">Page 1: ပေါင်းချုပ် သုံးသပ်ချက်</h2>
+          <span class="page-num">PAGE 01 / 02</span>
+        </div>
+
+        <div class="mirror-box" style="margin-top:0; margin-bottom:14px;">
+          <span class="mirror-tag oat">မင်းရဲ့ အဓိက ပေါင်းစပ် စိတ်ပုံစံ</span>
+          <h4 style="font-size:1.12rem; margin:6px 0 8px;">${escapeHtml(r.combined.title)}</h4>
+          <p style="margin:0;">${escapeHtml(r.combined.desc)}</p>
+        </div>
+
+        <div class="report-visual-grid">
+          <div class="visual-card">
+            <h5>စိတ်စွမ်းအင် ၁၀၀ မှတ်</h5>
+            ${buildDonutSvg(state.energy, eTot)}
+            <span style="font-size:0.74rem; color:var(--muted); margin-top:6px;">အတိတ် ${toMy(state.energy.past)}% · ရည်မှန်း ${toMy(state.energyGoalPast)}%</span>
+          </div>
+
+          <div class="visual-card">
+            <h5>ခံစားချက် အပူချိန် မြေပုံ</h5>
+            <svg viewBox="0 0 ${svgSize} ${svgSize}" style="width:124px; height:124px; background:linear-gradient(90deg, rgba(134,181,168,0.22), rgba(16,27,26,0.9), rgba(201,139,131,0.26)); border:1px solid rgba(212,184,149,0.45); border-radius:10px; margin:12px 0;">
+              <line x1="${svgSize / 2}" y1="0" x2="${svgSize / 2}" y2="${svgSize}" stroke="rgba(234,240,237,0.28)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="${svgSize / 2}" x2="${svgSize}" y2="${svgSize / 2}" stroke="rgba(234,240,237,0.28)" stroke-dasharray="3 3"/>
+              ${ptsSvg}
+              <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="9" fill="rgba(212,184,149,0.28)"/>
+              <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4.8" fill="#EAD6B9"/>
+            </svg>
+            <div style="font-size:0.78rem; color:var(--oat-bright); font-weight:700;">${escapeHtml(r.tProf.title)}</div>
+          </div>
+
+          <div class="visual-card">
+            <h5>စိတ်လေးလံမှု ပြောင်းလဲချက်</h5>
+            <div style="font-size:1.65rem; font-weight:700; color:var(--oat-bright); font-family:var(--mono); margin:34px 0 14px;">${shiftStr}</div>
+            <p style="font-size:0.76rem; color:var(--muted); margin:0;">အစနှင့် အဆုံး (၁–၁၀)</p>
+          </div>
+        </div>
+
+        <div class="report-block">
+          <h4>ဆက်ဆံရေး ခရီးစဉ် ၄ ပိုင်း သုံးသပ်ချက် · ${escapeHtml(r.arcDomRole.name)}</h4>
+          ${r.arcTotal > 0 ? `
+            <div class="arc-summary-grid">
+              ${r.stageSummary.map(s => `
+                <div class="arc-stage-card">
+                  <h5>${escapeHtml(s.title)} · ${escapeHtml(s.sub)}</h5>
+                  <b>${escapeHtml(s.roleName)}</b>
+                  <p>${escapeHtml(s.insight)}</p>
+                </div>
+              `).join('')}
+            </div>
+            <p>${escapeHtml(r.arcDomRole.deep)}</p>
+          ` : `<p>ဆက်ဆံရေး ခရီးစဉ် ၄ ပိုင်းကို ကျော်ထားပါတယ်။ အစ → အလယ် → နောက်ဆုံး → အခုချိန်အထိ အသေးစိတ် သိချင်ရင် အပေါ်က "ခရီးစဉ် ၄ ပိုင်း" ကို နှိပ်ပြီး ဖြေကြည့်နိုင်ပါတယ်။</p>`}
+        </div>
+
+        <div class="report-block">
+          <h4>ဆွဲအားပုံစံ · ${escapeHtml(r.patternHeadline)}</h4>
+          ${r.m1Total > 0 ? `
+            <div style="display:grid; gap:7px; margin:8px 0 12px;">
+              ${r.sorted.map(([k, cnt]) => {
+                const p = M1_PROFILES[k], pct = Math.round((cnt / r.m1Total) * 100);
+                return `<div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.79rem; margin-bottom:2px;">
+                    <span>${escapeHtml(p.short)}</span>
+                    <span style="font-family:var(--mono); color:${p.color}; font-weight:700;">${toMy(cnt)} ခု (${toMy(pct)}%)</span>
+                  </div>
+                  <div class="bar-track" style="height:6px;"><i class="bar-fill" style="width:${pct}%; background:${p.color};"></i></div>
+                </div>`;
+              }).join('')}
+            </div>
+            <p>${escapeHtml(r.m1Prof.summary)}</p>
+          ` : `<p>ဒီအပိုင်းကို ကျော်ထားပါတယ်။</p>`}
+        </div>
+
+        <div class="report-block">
+          <h4>ဆက်ဆံရေးထဲက အခြေအနေ ခွဲခြမ်းခြင်း</h4>
+          <p>သတိထားရမယ့် အပြုအမူ: ${toMy(r.m2C.redflag)} ခု  ·  အတွေးလွန်/ကြောက်စိတ်: ${toMy(r.m2C.trigger)} ခု  ·  အခြေအနေကြည့်: ${toMy(r.m2C.context)} ခု\n\n${r.m2C.redflag >= r.m2C.trigger && r.m2C.redflag > 0 ? 'မင်းရဲ့ ရွေးချယ်မှုအရ အခြေအနေအများစုကို "တကယ့် လေးစားမှုနဲ့ စည်း" ဘက်ကနေ သတိထား မြင်နိုင်နေပါတယ်။ မင်းစိတ်မသက်မသာ ဖြစ်ခဲ့တာတွေဟာ အလကား မဟုတ်ဘဲ အကြောင်းရင်း ရှိနေနိုင်ပါတယ်။' : 'မင်းရဲ့ ရွေးချယ်မှုအရ အချို့ အခြေအနေတွေမှာ အရင်ဒဏ်ရာကလာတဲ့ ကြောက်စိတ်နဲ့ လက်ရှိ တစ်ဖက်လူရဲ့ အပြုအမူကို ခွဲကြည့်ဖို့ လိုအပ်နေနိုင်ပါတယ်။ နှစ်ဖက်လုံး မျှတစွာ ကြည့်နိုင်လေ ကိုယ့်စိတ် ပိုကြည်လင်လေ ဖြစ်ပါတယ်။'}</p>
+        </div>
+
+        <div class="report-block">
+          <h4>အယူအဆ စီစစ်မှု (${toMy(M5_BELIEFS.length)} ချက်)</h4>
+          <p>သိမ်းထား: ${toMy(r.m5C.keep)} ခု  ·  လွှတ်ချ: ${toMy(r.m5C.release)} ခု  ·  ပြန်ရေး: ${toMy(r.m5C.rewrite)} ခု${r.rewrites.length ? '\n\nပြန်ပြင်ရေးထားတဲ့ အတွေးသစ်များ:\n• ' + r.rewrites.join('\n• ') : ''}</p>
+        </div>
+
+        <button type="button" class="btn oat" id="dlPage1">စာမျက်နှာ (၁) PNG Download ဆွဲမည်</button>
+      </div>
+
+      <div class="report-page ${state.reportTab === 'p1' ? 'hide' : ''}">
+        <div class="report-hdr">
+          <h2 style="margin:0;">Page 2: နက်ရှိုင်းတဲ့ အနာကျက်လမ်းညွှန်</h2>
+          <span class="page-num">PAGE 02 / 02</span>
+        </div>
+
+        <div class="comfort-deck" style="margin-bottom:14px;">
+          <span style="font-size:0.76rem; color:var(--seafoam); font-weight:700;">ညဘက် စိတ်လှုပ်ရှားလာရင် ဖတ်ဖို့ ကတ် (${toMy(state.comfortIdx % COMFORT_CARDS.length + 1)} / ${toMy(COMFORT_CARDS.length)})</span>
+          <div class="comfort-quote" id="comfortQuote">${escapeHtml(COMFORT_CARDS[state.comfortIdx % COMFORT_CARDS.length])}</div>
+          <button type="button" class="btn ghost" id="btnNextComfort" style="margin-top:8px; width:auto; padding:8px 18px; min-height:40px;">နောက်တစ်ကြောင်း ဖတ်မယ် ↻</button>
+        </div>
+
+        ${(() => {
+          const mirror = HEARTBREAK_PATTERN_MIRRORS[r.arcDomKey] || HEARTBREAK_PATTERN_MIRRORS.overgiver;
+          const tagCls = r.arcDomKey === 'overgiver' ? 'clay' : (r.arcDomKey === 'fixer' ? 'oat' : '');
+          return `
+            <div class="mirror-box">
+              <span class="mirror-tag ${tagCls}">${escapeHtml(mirror.badge)}</span>
+              <h4>${escapeHtml(mirror.title)}</h4>
+              <p>${escapeHtml(mirror.body)}</p>
+              <p style="color:var(--oat-bright); font-weight:600; margin-top:6px;">သတိရပေးပါ — ${escapeHtml(mirror.remember)}</p>
+            </div>
+          `;
+        })()}
+
+        <div class="report-block" style="border-color:rgba(201,139,131,0.36); background:rgba(201,139,131,0.06);">
+          <h4 style="color:#E5B5AE;">မင်း မမြင်မိတတ်တဲ့ မျက်ကွယ်ချက် (Honest Blind Spot)</h4>
+          <p>${escapeHtml(r.m1Prof.blindspot)}</p>
+        </div>
+        <div class="report-block">
+          <h4>၁။ အဓိက ပုံစံအတွက် လက်တွေ့ လမ်းညွှန်ချက်</h4>
+          <p>${escapeHtml(r.m1Prof.guide)}</p>
+        </div>
+        <div class="report-block">
+          <h4>၂။ ကိုယ့်ကိုယ်ကို ညင်သာစွာ ပြန်ပြောဖို့ စာကြောင်း</h4>
+          <p style="color:var(--seafoam);">${escapeHtml(r.m1Prof.compassion)}</p>
+        </div>
+        <div class="report-block">
+          <h4>၃။ ခံစားချက် မြေပုံ လမ်းညွှန်ချက် (${escapeHtml(r.tProf.title)})</h4>
+          <p>${escapeHtml(r.tProf.desc)}\n\nအကြံပြုချက်: ${escapeHtml(r.tProf.cue)}</p>
+        </div>
+        <div class="report-block">
+          <h4>၄။ စာပို့ချင်စိတ် ပေါ်လာရင် လုပ်မယ့် ကတိ</h4>
+          <select id="urgeSelect" class="rewrite-input" style="margin-top:4px;">
+            ${URGE_OPTIONS.map(opt => `<option value="${escapeHtml(opt)}" ${state.urgeScript === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+          </select>
+          <p style="margin-top:8px; font-size:0.85rem; color:var(--oat-bright);">"၉၀ စက္ကန့် ခဏရပ်ပြီး — ${escapeHtml(state.urgeScript)}"</p>
+        </div>
+        <div class="report-block">
+          <h4>၅။ မင်းပုံစံအတွက် သီးသန့် ၇ ရက်စာ ပြန်တည်ဆောက်မှု အစီအစဉ် (${escapeHtml(r.m1Prof.short)})</h4>
+          <ul class="plan-list">
+            ${r.resetPlan.map(i => `<li><span class="plan-day">${i.day}</span><span>${escapeHtml(i.text)}</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="report-block">
+          <h4>ကိုယ်ပိုင် မှတ်ချက်</h4>
+          <textarea id="noteBox" rows="3" class="rewrite-input" style="margin-top:4px;" placeholder="ဒီစမ်းသပ်ချက်ကနေ ကိုယ့်အကြောင်း ကိုယ်သိလိုက်ရတဲ့ တစ်ကြောင်း...">${escapeHtml(state.takeaway)}</textarea>
+        </div>
+
+        <button type="button" class="btn oat" id="dlPage2">စာမျက်နှာ (၂) PNG Download ဆွဲမည်</button>
+      </div>
+
+      <div class="btn-row">
+        ${state.restartConfirm
+          ? `<button type="button" class="btn ghost" id="btnCancelRestart">မလုပ်တော့ပါ</button>
+             <button type="button" class="btn clay" id="btnConfirmRestart">သေချာတယ်၊ အကုန်ဖျက်ပြီး ပြန်စမယ်</button>`
+          : `<button type="button" class="btn ghost" id="btnAskRestart">အစကနေ ပြန်လည်စမ်းသပ်မည်</button>`}
+      </div>
+    </section>
+  `;
+}
+
+/* ===== PARTICLE DISSOLVE EFFECT FOR UNSENT LETTER ===== */
+function launchMistDissolve(doneCb) {
+  const cvs = $('letterCanvas');
+  if (!cvs) { doneCb(); return; }
+  const rect = cvs.parentElement.getBoundingClientRect();
+  cvs.width = Math.max(1, Math.floor(rect.width));
+  cvs.height = Math.max(1, Math.floor(rect.height));
+  const ctx = cvs.getContext('2d');
+  const colors = ['#EAD6B9', '#D4B895', '#86B5A8', '#C8D6D1'];
+  const particles = Array.from({ length: 78 }, () => ({
+    x: Math.random() * cvs.width,
+    y: cvs.height * (0.2 + Math.random() * 0.7),
+    vx: (Math.random() - 0.5) * 1.4,
+    vy: -0.9 - Math.random() * 2.1,
+    r: 1.5 + Math.random() * 3.2,
+    a: 0.75 + Math.random() * 0.25,
+    c: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.a -= 0.018;
+      if (p.a > 0) {
+        ctx.globalAlpha = p.a; ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    ctx.globalAlpha = 1;
+    frame++;
+    if (frame < 52) requestAnimationFrame(tick);
+    else { ctx.clearRect(0, 0, cvs.width, cvs.height); doneCb(); }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ===== VISUAL PNG EXPORT ===== */
+function wrapText(ctx, text, maxWidth) {
+  const lines = [];
+  for (const para of String(text || '').split('\n')) {
+    if (!para.trim()) { lines.push(''); continue; }
+    const tokens = para.includes(' ') ? para.split(/(\s+)/) : Array.from(para);
+    let cur = '';
+    for (const tok of tokens) {
+      const test = cur + tok;
+      if (ctx.measureText(test).width <= maxWidth || !cur) cur = test;
+      else { lines.push(cur.trimEnd()); cur = tok.trimStart(); }
+    }
+    if (cur.trim()) lines.push(cur.trimEnd());
+  }
+  return lines;
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function paintBg(ctx, W, H) {
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#162826'); bg.addColorStop(0.55, '#101B1A'); bg.addColorStop(1, '#0B1413');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(212, 184, 149, 0.42)'; ctx.lineWidth = 2.5;
+  rrect(ctx, 26, 26, W - 52, H - 52, 18); ctx.stroke();
+}
+
+async function generatePage1Png() {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const r = buildSummary();
+  const W = 1080, H = 1480, pad = 68, cw = W - pad * 2;
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d'); paintBg(ctx, W, H);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#D4B895'; ctx.font = `700 18px ${PNG_FONT}`;
+  ctx.fillText('DASSY DIGITAL LIBRARY  ·  PAGE 01 / 02', W / 2, 84);
+  ctx.fillStyle = '#EAF0ED'; ctx.font = `700 38px ${PNG_FONT}`;
+  ctx.fillText('The Quiet Closure', W / 2, 134);
+  ctx.fillStyle = 'rgba(200,214,209,0.78)'; ctx.font = `400 20px ${PNG_FONT}`;
+  ctx.fillText('တိတ်ဆိတ်တဲ့ ပိတ်သိမ်းခြင်း — ပေါင်းချုပ် သုံးသပ်ချက်', W / 2, 172);
+
+  const topY = 216, boxH = 348, gap = 26;
+  const lw = Math.floor(cw * 0.52), rw = cw - lw - gap;
+
+  // Left: Donut Energy Chart
+  ctx.fillStyle = '#0D1716'; rrect(ctx, pad, topY, lw, boxH, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,214,209,0.2)'; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#EAD6B9'; ctx.font = `700 21px ${PNG_FONT}`;
+  ctx.fillText('စိတ်စွမ်းအင် ၁၀၀ မှတ်', pad + lw / 2, topY + 44);
+
+  const eTot = energyTotal() || 100, dCx = pad + 128, dCy = topY + 190, dR = 80;
+  let ang = -Math.PI / 2;
+  ENERGY_PILLARS.forEach(p => {
+    const slice = (state.energy[p.key] / eTot) * Math.PI * 2;
+    ctx.beginPath(); ctx.arc(dCx, dCy, dR, ang, ang + slice);
+    ctx.strokeStyle = p.color; ctx.lineWidth = 24; ctx.stroke();
+    ang += slice;
+  });
+  ctx.fillStyle = '#EAF0ED'; ctx.font = `700 26px ${PNG_FONT}`;
+  ctx.fillText(`${toMy(state.energy.past)}%`, dCx, dCy + 4);
+  ctx.fillStyle = 'rgba(200,214,209,0.7)'; ctx.font = `400 15px ${PNG_FONT}`;
+  ctx.fillText('အတိတ်ဘက်', dCx, dCy + 28);
+
+  let ey = topY + 132;
+  ENERGY_PILLARS.forEach(p => {
+    ctx.fillStyle = p.color; rrect(ctx, pad + 240, ey - 12, 12, 12, 3); ctx.fill();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#EAF0ED'; ctx.font = `400 18px ${PNG_FONT}`;
+    ctx.fillText(p.label.split(' ')[0], pad + 260, ey);
+    ctx.textAlign = 'right'; ctx.fillStyle = p.color;
+    ctx.fillText(`${toMy(state.energy[p.key])}%`, pad + lw - 22, ey);
+    ey += 40;
+  });
+  ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(200,214,209,0.68)'; ctx.font = `400 16px ${PNG_FONT}`;
+  ctx.fillText(`၃၀ ရက် ရည်မှန်းချက် · အတိတ် ${toMy(state.energyGoalPast)}%`, pad + lw / 2, topY + boxH - 22);
+
+  // Right: Thermal Heart Reaction Map
+  const rx = pad + lw + gap;
+  ctx.fillStyle = '#0D1716'; rrect(ctx, rx, topY, rw, boxH, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,214,209,0.2)'; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#EAD6B9'; ctx.font = `700 21px ${PNG_FONT}`;
+  ctx.fillText('ခံစားချက် အပူချိန် မြေပုံ', rx + rw / 2, topY + 44);
+  const ms = 212, mx = rx + (rw - ms) / 2, my = topY + 68;
+  const grad = ctx.createLinearGradient(mx, my, mx + ms, my);
+  grad.addColorStop(0, 'rgba(134,181,168,0.28)'); grad.addColorStop(0.5, '#12201F'); grad.addColorStop(1, 'rgba(201,139,131,0.34)');
+  ctx.fillStyle = grad; rrect(ctx, mx, my, ms, ms, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(212,184,149,0.45)'; ctx.stroke();
+  ctx.strokeStyle = 'rgba(234,240,237,0.25)'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(mx + ms / 2, my); ctx.lineTo(mx + ms / 2, my + ms); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mx, my + ms / 2); ctx.lineTo(mx + ms, my + ms / 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(234,240,237,0.68)'; ctx.font = `400 13px ${PNG_FONT}`;
+  ctx.textAlign = 'left'; ctx.fillText('တည်ငြိမ် ပြောထုတ်', mx + 8, my + 20); ctx.fillText('အေးဆေး တိတ်ဆိတ်', mx + 8, my + ms - 10);
+  ctx.textAlign = 'right'; ctx.fillText('ထိခိုက် ဖွင့်ထုတ်', mx + ms - 8, my + 20); ctx.fillText('တိတ်တိတ် နာကျင်', mx + ms - 8, my + ms - 10);
+  r.pts.forEach(p => {
+    ctx.fillStyle = 'rgba(234,240,237,0.72)';
+    ctx.beginPath(); ctx.arc(mx + ((p.x + 1) / 2) * ms, my + ((1 - p.y) / 2) * ms, 4.5, 0, Math.PI * 2); ctx.fill();
+  });
+  const ax = mx + ((Math.max(-1, Math.min(1, r.avgX)) + 1) / 2) * ms;
+  const ay = my + ((1 - Math.max(-1, Math.min(1, r.avgY))) / 2) * ms;
+  ctx.fillStyle = 'rgba(212,184,149,0.32)'; ctx.beginPath(); ctx.arc(ax, ay, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#EAD6B9'; ctx.beginPath(); ctx.arc(ax, ay, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#EAF0ED'; ctx.font = `600 17px ${PNG_FONT}`;
+  ctx.fillText(r.tProf.title, rx + rw / 2, topY + boxH - 22);
+
+  // Pattern breakdown
+  let y = topY + boxH + 28, mh = 290;
+  ctx.fillStyle = '#0D1716'; rrect(ctx, pad, y, cw, mh, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,214,209,0.2)'; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#EAD6B9'; ctx.font = `700 22px ${PNG_FONT}`;
+  ctx.fillText('ဆွဲအားပုံစံ ခွဲခြမ်းစိတ်ဖြာမှု', pad + 26, y + 46);
+  ctx.fillStyle = '#EAF0ED'; ctx.font = `600 20px ${PNG_FONT}`;
+  ctx.fillText(r.patternHeadline, pad + 26, y + 84);
+  let py = y + 122;
+  r.sorted.forEach(([k, cnt]) => {
+    const p = M1_PROFILES[k], pct = r.m1Total > 0 ? Math.round((cnt / r.m1Total) * 100) : 0;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#C8D6D1'; ctx.font = `400 18px ${PNG_FONT}`;
+    ctx.fillText(p.short, pad + 26, py);
+    const tx = pad + 260, tw = cw - 360;
+    ctx.fillStyle = 'rgba(200,214,209,0.1)'; rrect(ctx, tx, py - 12, tw, 10, 5); ctx.fill();
+    if (pct > 0) { ctx.fillStyle = p.color; rrect(ctx, tx, py - 12, (tw * pct) / 100, 10, 5); ctx.fill(); }
+    ctx.textAlign = 'right'; ctx.fillStyle = p.color; ctx.fillText(`${toMy(pct)}%`, pad + cw - 26, py);
+    py += 38;
+  });
+
+  // Check-In & M2 + Arc strip
+  y += mh + 26;
+  ctx.fillStyle = '#0D1716'; rrect(ctx, pad, y, cw, 138, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,214,209,0.2)'; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#EAD6B9'; ctx.font = `700 20px ${PNG_FONT}`;
+  ctx.fillText('ပေါင်းစပ် ပုံစံ · ' + r.combined.title, pad + 26, y + 40);
+  ctx.fillStyle = '#86B5A8'; ctx.font = `400 15px ${PNG_FONT}`;
+  ctx.fillText(r.stageSummary.map(s => `${s.title}: ${s.roleName}`).join('  |  '), pad + 26, y + 74);
+  ctx.fillStyle = 'rgba(200,214,209,0.78)'; ctx.font = `400 16px ${PNG_FONT}`;
+  ctx.fillText(`သတိထား: ${toMy(r.m2C.redflag)}  ·  အတွေးလွန်/ကြောက်: ${toMy(r.m2C.trigger)}  ·  အခြေအနေကြည့်: ${toMy(r.m2C.context)}`, pad + 26, y + 112);
+  const shiftStr = (state.preScore !== null && state.postScore !== null) ? `${toMy(state.preScore)} → ${toMy(state.postScore)}` : (state.preScore !== null ? `${toMy(state.preScore)}/၁၀` : '—');
+  ctx.textAlign = 'right'; ctx.fillStyle = '#EAF0ED'; ctx.font = `700 28px ${PNG_FONT}`;
+  ctx.fillText(shiftStr, pad + cw - 26, y + 112);
+
+  // M5 card
+  y += 160;
+  const rwTxt = r.rewrites.length ? `• ${r.rewrites.join('\n• ')}` : 'အယူအဆဟောင်းတွေကို ကိုယ်တိုင် စီစစ်ပြီးပါပြီ။';
+  const rwLines = wrapText(ctx, rwTxt, cw - 52).slice(0, 5);
+  const m5h = 122 + rwLines.length * 30;
+  ctx.fillStyle = '#0D1716'; rrect(ctx, pad, y, cw, m5h, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,214,209,0.2)'; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#EAD6B9'; ctx.font = `700 22px ${PNG_FONT}`;
+  ctx.fillText('သိမ်းထားမယ် · လွှတ်ချမယ် · ပြန်ရေးမယ်', pad + 26, y + 44);
+  ctx.fillStyle = '#86B5A8'; ctx.font = `400 19px ${PNG_FONT}`;
+  ctx.fillText(`သိမ်းထား ${toMy(r.m5C.keep)} ခု   /   လွှတ်ချ ${toMy(r.m5C.release)} ခု   /   ပြန်ရေး ${toMy(r.m5C.rewrite)} ခု`, pad + 26, y + 80);
+  ctx.fillStyle = '#EAF0ED'; ctx.font = `400 18px ${PNG_FONT}`;
+  let ry = y + 116; rwLines.forEach(l => { ctx.fillText(l, pad + 26, ry); ry += 30; });
+
+  ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(200,214,209,0.62)'; ctx.font = `400 18px ${PNG_FONT}`;
+  ctx.fillText('© 2026 DASSY Digital Library · Personal Reflection Record', W / 2, H - 52);
+
+  openPngModal(canvas.toDataURL('image/png'), 'DASSY-The-Quiet-Closure-Page-1.png', 'စာမျက်နှာ (၁) · ပေါင်းချုပ် ကတ်');
+}
+
+async function generatePage2Png() {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const r = buildSummary();
+  const mirror = HEARTBREAK_PATTERN_MIRRORS[r.arcDomKey] || HEARTBREAK_PATTERN_MIRRORS.overgiver;
+  const W = 1080, pad = 68, cw = W - pad * 2, lh = 34;
+  const blocks = [
+    { h: r.combined.title, b: mirror.remember, c: '#EAD6B9' },
+    { h: 'မင်း မမြင်မိတတ်တဲ့ မျက်ကွယ်ချက်', b: r.m1Prof.blindspot, c: '#E5B5AE' },
+    { h: '၁။ လက်တွေ့ လမ်းညွှန်ချက်', b: r.m1Prof.guide, c: '#EAF0ED' },
+    { h: '၂။ ကိုယ့်ကိုယ်ကို ပြန်ပြောဖို့ စာကြောင်း', b: COMFORT_CARDS[state.comfortIdx % COMFORT_CARDS.length], c: '#86B5A8' },
+    { h: '၃။ စာပို့ချင်စိတ် ပေါ်လာရင် လုပ်မယ့် ကတိ', b: `၉၀ စက္ကန့် ခဏရပ်ပြီး — ${state.urgeScript}`, c: '#EAD6B9' },
+    { h: `၄။ ၇ ရက်စာ ပြန်တည်ဆောက်မှု အစီအစဉ် (${r.m1Prof.short})`, b: r.resetPlan.map(i => `${i.day} — ${i.text}`).join('\n'), c: '#EAF0ED' },
+    { h: '၅။ ကိုယ်ပိုင် မှတ်ချက်', b: state.takeaway.trim() || '(မှတ်ချက် မရေးရသေးပါ)', c: '#C8D6D1' }
+  ];
+  const mc = document.createElement('canvas').getContext('2d');
+  const prep = blocks.map(bl => {
+    mc.font = `400 20px ${PNG_FONT}`;
+    const lines = wrapText(mc, bl.b, cw - 52);
+    return Object.assign({}, bl, { lines, hPx: 76 + lines.length * lh + 26 });
+  });
+  const H = Math.max(1240, 232 + prep.reduce((s, b) => s + b.hPx + 22, 0) + 96);
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d'); paintBg(ctx, W, H);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#D4B895'; ctx.font = `700 18px ${PNG_FONT}`;
+  ctx.fillText('DASSY DIGITAL LIBRARY  ·  PAGE 02 / 02', W / 2, 84);
+  ctx.fillStyle = '#EAF0ED'; ctx.font = `700 38px ${PNG_FONT}`;
+  ctx.fillText('The Quiet Closure', W / 2, 134);
+  ctx.fillStyle = 'rgba(200,214,209,0.78)'; ctx.font = `400 20px ${PNG_FONT}`;
+  ctx.fillText('လက်တွေ့ လမ်းညွှန်နှင့် ၇ ရက်စာ အစီအစဉ်', W / 2, 172);
+
+  let y = 216;
+  ctx.textAlign = 'left';
+  prep.forEach(bl => {
+    ctx.fillStyle = '#0D1716'; rrect(ctx, pad, y, cw, bl.hPx, 14); ctx.fill();
+    ctx.strokeStyle = 'rgba(200,214,209,0.2)'; ctx.stroke();
+    ctx.fillStyle = '#EAD6B9'; ctx.font = `700 22px ${PNG_FONT}`;
+    ctx.fillText(bl.h, pad + 26, y + 46);
+    ctx.fillStyle = bl.c; ctx.font = `400 20px ${PNG_FONT}`;
+    let ty = y + 86;
+    bl.lines.forEach(l => { if (l === '') { ty += 12; return; } ctx.fillText(l, pad + 26, ty); ty += lh; });
+    y += bl.hPx + 22;
+  });
+
+  ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(200,214,209,0.62)'; ctx.font = `400 18px ${PNG_FONT}`;
+  ctx.fillText('© 2026 DASSY Digital Library · Personal Reflection Record', W / 2, H - 52);
+
+  openPngModal(canvas.toDataURL('image/png'), 'DASSY-The-Quiet-Closure-Page-2.png', 'စာမျက်နှာ (၂) · လမ်းညွှန် ကတ်');
+}
+
+function openPngModal(dataUrl, fileName, title) {
+  pendingPng = { dataUrl, fileName, title };
+  $('pngModalTitle').textContent = title;
+  $('pngPreviewImg').src = dataUrl;
+  $('pngModal').classList.add('open');
+}
+
+/* ===== ACCESS CODE UNLOCK ===== */
+async function tryUnlock() {
+  if (isUnlocking) return;
+  const inp = $('pwInput'), err = $('pwErr'), btn = $('pwBtn');
+  const code = (inp ? inp.value : '').trim();
+  if (!code) { err.textContent = 'Access Code ကို ထည့်သွင်းပါ။'; return; }
+
+  if (!GOOGLE_SHEET_API_URL || !GOOGLE_SHEET_API_URL.trim()) {
+    err.textContent = 'Google Sheet URL မချိတ်ရသေးပါ။';
+    const card = $('pwgateCard');
+    if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    return;
+  }
+
+  isUnlocking = true; btn.disabled = true; btn.textContent = 'စစ်ဆေးနေပါသည်...'; err.textContent = '';
+  try {
+    const res = await verifyCodeWithSheet(code);
+    if (res && res.ok) {
+      const isAdmin = res.role === 'admin';
+      const maxUses = isAdmin
+        ? null
+        : (res.maxUses === null || res.maxUses === undefined || res.maxUses === 'unlimited' ? BUYER_MAX_USES : Number(res.maxUses));
+      const usesUsed = isAdmin ? 0 : Number(res.used || 1);
+      const remainingUses = isAdmin
+        ? null
+        : (res.remainingUses === null || res.remainingUses === undefined ? Math.max(0, maxUses - usesUsed) : Number(res.remainingUses));
+      session = {
+        authenticated: true, role: isAdmin ? 'admin' : 'buyer', code,
+        maxUses, usesUsed,
+        remainingUses,
+        expiresAt: Date.now() + SESSION_TTL_MS,
+        moduleRetries: defaultModuleRetries(),
+        maxModuleRetries: isAdmin ? null : MODULE_MAX_RETRIES,
+        completed: false,
+        resultSyncedToSheet: false
+      };
+      saveSession(session);
+      resetAssessmentForNewRun();
+      updateSessionUI();
+      go('welcome');
+    } else if (res && res.error === 'LIMIT_REACHED') {
+      const maxN = Number(res.maxUses || BUYER_MAX_USES);
+      err.textContent = `ဤ Access Code ကို အများဆုံး (${toMy(maxN)}) ကြိမ် အသုံးပြုပြီးဖြစ်ပါသဖြင့် ထပ်မံဝင်ရောက်ခွင့် ပိတ်သွားပါပြီ။`;
+    } else if (res && res.error === 'DISABLED') {
+      err.textContent = 'ဤ Access Code ကို ပိတ်ထားပါသည်။ စီမံသူထံ ဆက်သွယ်ပါ။';
+    } else if (res && res.error === 'WRONG_APP') {
+      err.textContent = 'ဤ Access Code သည် The Quiet Closure အတွက် မဟုတ်ပါ။ သီးသန့် Code ကို ထည့်သွင်းပါ။';
+    } else {
+      err.textContent = 'Access Code မှားယွင်းနေပါသည်။ ပြန်လည်စစ်ဆေးပါ။';
+      const card = $('pwgateCard');
+      if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+      inp.select();
+    }
+  } catch (_) {
+    err.textContent = 'ချိတ်ဆက်မှု မအောင်မြင်ပါ။ အင်တာနက်လိုင်း စစ်ဆေးပြီး ပြန်ကြိုးစားပါ။';
+  } finally {
+    isUnlocking = false; if ($('pwBtn')) { $('pwBtn').disabled = false; $('pwBtn').textContent = 'စစ်ဆေးလွှာ ဖွင့်လှစ်မည်'; }
+  }
+}
+
+/* ===== EVENT BINDING ===== */
+function bindEvents() {
+  // Gate events
+  if ($('pwBtn')) $('pwBtn').onclick = tryUnlock;
+  if ($('pwInput')) $('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+
+  document.querySelectorAll('#viewRoot [data-go]').forEach(btn => btn.addEventListener('click', () => go(btn.dataset.go)));
+  document.querySelectorAll('#viewRoot [data-mod-retry]').forEach(btn => btn.addEventListener('click', () => handleModuleRetry(btn.dataset.modRetry)));
+
+  const chk = $('chkAgree');
+  if (chk) chk.addEventListener('change', () => {
+    state.agreed = chk.checked; $('btnStartWelcome').disabled = !state.agreed; saveState(); renderChipBar();
+  });
+  if ($('btnStartWelcome')) $('btnStartWelcome').onclick = () => { markDone('welcome'); go('precheck'); };
+
+  document.querySelectorAll('[data-pre]').forEach(b => b.addEventListener('click', () => {
+    state.preScore = Number(b.dataset.pre); markDone('precheck'); saveState(); render();
+  }));
+  if ($('btnPreSkip')) $('btnPreSkip').onclick = () => go('arc');
+  if ($('btnPreNext')) $('btnPreNext').onclick = () => { markDone('precheck'); go('arc'); };
+
+  // Timeline Arc (Beginning → Middle → Ending → Now)
+  document.querySelectorAll('[data-arc-pick]').forEach(b => b.addEventListener('click', () => {
+    const q = ARC_QUESTIONS[state.arcIdx];
+    state.arcAns[state.arcIdx] = q.o.find(x => x.k === b.dataset.arcPick);
+    saveState(); render();
+  }));
+  if ($('arcPrev')) $('arcPrev').onclick = () => { if (state.arcIdx > 0) { state.arcIdx--; saveState(); render(); } else go('precheck'); };
+  const arcAdv = () => { if (state.arcIdx < ARC_QUESTIONS.length - 1) { state.arcIdx++; saveState(); render(); } else { markDone('arc'); go('m1'); } };
+  if ($('arcPass')) $('arcPass').onclick = arcAdv;
+  if ($('arcNext')) $('arcNext').onclick = arcAdv;
+
+  document.querySelectorAll('[data-post]').forEach(b => b.addEventListener('click', () => {
+    state.postScore = Number(b.dataset.post); markDone('postcheck'); saveState(); render();
+  }));
+  if ($('btnPostSkip')) $('btnPostSkip').onclick = () => { markDone('report'); syncAssessmentResultToSheet(); go('report'); };
+  if ($('btnPostNext')) $('btnPostNext').onclick = () => { markDone('postcheck'); markDone('report'); syncAssessmentResultToSheet(); go('report'); };
+
+  // M1
+  document.querySelectorAll('[data-m1-pick]').forEach(b => b.addEventListener('click', () => {
+    const q = M1_QUESTIONS[state.m1Idx];
+    state.m1Times[state.m1Idx] = Math.max(0.4, (Date.now() - qShownAt) / 1000).toFixed(1);
+    state.m1Ans[state.m1Idx] = q.o.find(x => x.k === b.dataset.m1Pick);
+    saveState(); render();
+  }));
+  if ($('m1Prev')) $('m1Prev').onclick = () => { if (state.m1Idx > 0) { state.m1Idx--; qShownAt = Date.now(); saveState(); render(); } else go('arc'); };
+  const m1Adv = () => { if (state.m1Idx < M1_QUESTIONS.length - 1) { state.m1Idx++; qShownAt = Date.now(); saveState(); render(); } else { markDone('m1'); go('m2'); } };
+  if ($('m1Pass')) $('m1Pass').onclick = m1Adv;
+  if ($('m1Next')) $('m1Next').onclick = m1Adv;
+
+  // M2 Flip Card
+  document.querySelectorAll('[data-m2-vote]').forEach(b => b.addEventListener('click', () => {
+    state.m2Votes[M2_CARDS[state.m2Idx].id] = b.dataset.m2Vote; saveState(); render();
+  }));
+  if ($('m2Prev')) $('m2Prev').onclick = () => { if (state.m2Idx > 0) { state.m2Idx--; saveState(); render(); } else go('m1'); };
+  const m2Adv = () => { if (state.m2Idx < M2_CARDS.length - 1) { state.m2Idx++; saveState(); render(); } else { markDone('m2'); go('m3'); } };
+  if ($('m2Pass')) $('m2Pass').onclick = m2Adv;
+  if ($('m2Next')) $('m2Next').onclick = m2Adv;
+
+  // M3 Donut Energy Circle
+  document.querySelectorAll('[data-ek]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.ek, d = Number(b.dataset.ed), next = state.energy[k] + d;
+    if (next < 0 || d > (100 - energyTotal())) return;
+    state.energy[k] = next; if (energyTotal() === 100) markDone('m3'); saveState(); render();
+  }));
+  if ($('btnAutoBal')) $('btnAutoBal').onclick = () => {
+    const tot = energyTotal();
+    if (tot === 0) state.energy = { past: 25, work: 25, rest: 25, social: 25 };
+    else {
+      const ks = ['past', 'work', 'rest', 'social']; let sum = 0;
+      ks.forEach((k, i) => {
+        if (i < 3) { const sc = Math.round((state.energy[k] / tot) * 100); state.energy[k] = sc; sum += sc; }
+        else state.energy[k] = Math.max(0, 100 - sum);
+      });
+    }
+    markDone('m3'); saveState(); render(); showToast('၁၀၀ မှတ် အတိအကျ ညှိပြီးပါပြီ');
+  };
+  if ($('btnResetEnergy')) $('btnResetEnergy').onclick = () => {
+    state.energy = { past: 25, work: 25, rest: 25, social: 25 }; state.energyGoalPast = 15; saveState(); render();
+  };
+  const gs = $('goalSlider');
+  if (gs) gs.addEventListener('input', () => {
+    state.energyGoalPast = Number(gs.value);
+    const el = $('goalShiftText');
+    if (el) el.textContent = `လက်ရှိဘဝဘက် +${toMy(state.energy.past - state.energyGoalPast)}% ပြန်ရမယ်`;
+    saveState();
+  });
+  if ($('m3Pass')) $('m3Pass').onclick = () => go('m4');
+  if ($('m3Next')) $('m3Next').onclick = () => { markDone('m3'); go('m4'); };
+
+  // M4 Thermal Heart Reaction Map (Simple Burmese + Smooth Drag + Instant Save)
+  const tg = $('trigGrid');
+  if (tg) {
+    let dragging = false;
+    const putDot = (clientX, clientY) => {
+      const rect = tg.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      const pt = { x: Number((nx * 2 - 1).toFixed(3)), y: Number((1 - ny * 2).toFixed(3)), nx, ny };
+      state.m4Pts[state.m4Idx] = pt;
+      const mk = $('trigMarker');
+      if (mk) { mk.classList.remove('hide'); mk.style.left = `${nx * 100}%`; mk.style.top = `${ny * 100}%`; }
+      const ro = $('trigReadout');
+      if (ro) ro.textContent = describeZone(pt.x, pt.y).msg;
+      saveState();
+    };
+    tg.addEventListener('pointerdown', e => { dragging = true; tg.setPointerCapture(e.pointerId); putDot(e.clientX, e.clientY); });
+    tg.addEventListener('pointermove', e => { if (dragging) putDot(e.clientX, e.clientY); });
+    tg.addEventListener('pointerup', () => { dragging = false; });
+    tg.addEventListener('pointercancel', () => { dragging = false; });
+  }
+  if ($('m4Prev')) $('m4Prev').onclick = () => { if (state.m4Idx > 0) { state.m4Idx--; saveState(); render(); } else go('m3'); };
+  const m4Adv = () => { if (state.m4Idx < TRIGGER_SCENARIOS.length - 1) { state.m4Idx++; saveState(); render(); } else { markDone('m4'); go('m5'); } };
+  if ($('m4Pass')) $('m4Pass').onclick = m4Adv;
+  if ($('m4Next')) $('m4Next').onclick = m4Adv;
+
+  // M5
+  document.querySelectorAll('[data-b-act]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.bId, prev = state.m5Choices[id] || {};
+    state.m5Choices[id] = { action: b.dataset.bAct, note: prev.note || '' }; saveState(); render();
+  }));
+  document.querySelectorAll('[data-b-note]').forEach(inp => inp.addEventListener('input', () => {
+    const id = inp.dataset.bNote;
+    if (!state.m5Choices[id]) state.m5Choices[id] = { action: 'rewrite', note: '' };
+    state.m5Choices[id].note = inp.value; saveState();
+  }));
+  if ($('m5Pass')) $('m5Pass').onclick = () => go('letter');
+  if ($('m5Next')) $('m5Next').onclick = () => { markDone('m5'); go('letter'); };
+
+  // Unsent Letter with Particle Mist Dissolve!
+  const li = $('unsentInput');
+  if (li) li.addEventListener('input', () => { state.unsentLetter = li.value; state.letterReleased = false; saveState(); });
+  if ($('btnKeepLetter')) $('btnKeepLetter').onclick = () => { saveState(); showToast('စက်ထဲမှာ သီးသန့် သိမ်းထားပါပြီ'); };
+  if ($('btnReleaseLetter')) $('btnReleaseLetter').onclick = () => {
+    const paper = $('letterPaper'); if (paper) paper.classList.add('releasing');
+    launchMistDissolve(() => {
+      state.unsentLetter = ''; state.letterReleased = true; markDone('letter'); saveState(); render();
+    });
+  };
+  if ($('letterSkip')) $('letterSkip').onclick = () => go('postcheck');
+  if ($('letterNext')) $('letterNext').onclick = () => { markDone('letter'); go('postcheck'); };
+
+  // Report & Comfort Shuffle Deck
+  document.querySelectorAll('[data-rtab]').forEach(b => b.addEventListener('click', () => { state.reportTab = b.dataset.rtab; saveState(); render(); }));
+  if ($('btnNextComfort')) $('btnNextComfort').onclick = () => {
+    state.comfortIdx = (state.comfortIdx + 1) % COMFORT_CARDS.length;
+    const el = $('comfortQuote');
+    if (el) el.textContent = COMFORT_CARDS[state.comfortIdx];
+    saveState();
+  };
+  const us = $('urgeSelect');
+  if (us) us.addEventListener('change', () => { state.urgeScript = us.value; saveState(); render(); });
+  const nb = $('noteBox');
+  if (nb) nb.addEventListener('input', () => { state.takeaway = nb.value; saveState(); });
+  if ($('dlPage1')) $('dlPage1').onclick = generatePage1Png;
+  if ($('dlPage2')) $('dlPage2').onclick = generatePage2Png;
+  if ($('btnAskRestart')) $('btnAskRestart').onclick = () => { state.restartConfirm = true; render(); };
+  if ($('btnCancelRestart')) $('btnCancelRestart').onclick = () => { state.restartConfirm = false; render(); };
+  if ($('btnConfirmRestart')) $('btnConfirmRestart').onclick = () => {
+    const keepScreen = 'welcome';
+    state = freshState(); state.screen = keepScreen;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    render(); showToast('အသစ်ကနေ ပြန်စနိုင်ပါပြီ');
+  };
+}
+
+/* ===== CHROME & MODALS ===== */
+$('btnHome').onclick = () => { if (session && session.authenticated) go('welcome'); };
+if ($('toggleAdminPanelBtn')) {
+  $('toggleAdminPanelBtn').onclick = () => {
+    const d = $('adminDrawer');
+    if (!d) return;
+    const willOpen = d.classList.contains('hide');
+    d.classList.toggle('hide', !willOpen);
+    if (willOpen) refreshAdminCodesList();
+  };
+}
+$('logoutBtn').onclick = () => {
+  session = null; saveSession(null); state.screen = 'pwgate'; render();
+};
+$('btnClosePngModal').onclick = () => $('pngModal').classList.remove('open');
+$('pngModal').addEventListener('click', e => { if (e.target === $('pngModal')) $('pngModal').classList.remove('open'); });
+$('btnConfirmDownload').onclick = () => {
+  if (!pendingPng.dataUrl) return;
+  const a = document.createElement('a'); a.download = pendingPng.fileName; a.href = pendingPng.dataUrl; a.click();
+  showToast('PNG Download ဆွဲပြီးပါပြီ');
+};
+
+/* ===== 90s SYNCED 4-4-6 BREATHING PAUSE ===== */
+let timerSec = 90, timerInt = null, breathTick = 0;
+function updateBreathUI() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+  const s = String(timerSec % 60).padStart(2, '0');
+  $('timerDisplay').textContent = `${m}:${s}`;
+  $('btnTimerStart').textContent = timerInt ? 'ခဏရပ်မည်' : (timerSec === 0 ? 'ပြန်စမယ်' : 'စတင်မည်');
+  const ring = $('breathRing'); ring.classList.remove('inhale', 'hold', 'exhale');
+  if (!timerInt) {
+    $('breathPhase').textContent = timerSec === 0 ? 'ပြီးပါပြီ' : 'အဆင်သင့်';
+    $('timerGuide').textContent = timerSec === 0 ? 'စက္ကန့် ၉၀ ပြည့်ပါပြီ။ အခု ပြန်ဆုံးဖြတ်ဖို့ စိတ်ပိုတည်ငြိမ်လာပါပြီ။' : 'ပခုံးတွေကို လျှော့ချပြီး စတင်နှိပ်လိုက်ပါ။';
+    return;
+  }
+  const cyc = breathTick % 14;
+  if (cyc < 4) { ring.classList.add('inhale'); $('breathPhase').textContent = 'ရှူသွင်းပါ'; }
+  else if (cyc < 8) { ring.classList.add('hold'); $('breathPhase').textContent = 'ခဏထိန်း'; }
+  else { ring.classList.add('exhale'); $('breathPhase').textContent = 'ရှူထုတ်ပါ'; }
+  if (timerSec > 60) $('timerGuide').textContent = 'အခု ပေါ်နေတဲ့ စိတ်ခံစားချက်ဟာ လှိုင်းတစ်ခုလိုပဲ တဖြည်းဖြည်း ကျဆင်းသွားပါလိမ့်မယ်။';
+  else if (timerSec > 30) $('timerGuide').textContent = 'ဒီစာကို အခုချက်ချင်း ပို့လိုက်ရင် မနက်ဖြန် မင်း ဘယ်လို ခံစားရမလဲ?';
+  else $('timerGuide').textContent = 'နောက်ဆုံး စက္ကန့်အနည်းငယ်... ကိုယ့်စိတ်ထဲ ပိုငြိမ်လာတာကို သတိထားကြည့်ပါ။';
+}
+function stopTimer() { clearInterval(timerInt); timerInt = null; updateBreathUI(); }
+function openTimer() { $('timerModal').classList.add('open'); updateBreathUI(); }
+$('btnOpenTimer').onclick = openTimer;
+$('fabPause').onclick = openTimer;
+$('btnTimerClose').onclick = () => $('timerModal').classList.remove('open');
+$('timerModal').addEventListener('click', e => { if (e.target === $('timerModal')) $('timerModal').classList.remove('open'); });
+$('btnTimerStart').onclick = () => {
+  if (timerInt) stopTimer();
+  else {
+    if (timerSec <= 0) { timerSec = 90; breathTick = 0; }
+    timerInt = setInterval(() => { timerSec--; breathTick++; if (timerSec <= 0) { timerSec = 0; stopTimer(); } else updateBreathUI(); }, 1000);
+    updateBreathUI();
+  }
+};
+$('btnTimerReset').onclick = () => { stopTimer(); timerSec = 90; breathTick = 0; updateBreathUI(); };
+
+/* ===== INIT ===== */
+loadState();
+if (!session || !session.authenticated) {
+  state.screen = 'pwgate';
+} else if (state.screen === 'pwgate') {
+  state.screen = 'welcome';
+}
+render();
+</script>
+</body>
+</html>
